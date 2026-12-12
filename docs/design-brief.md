@@ -22,9 +22,10 @@ Modelled on the Toniebox, without its ear-squeeze volume and tilt gestures.
 | ---------------------------- | --------------------------------------------------------------------------------------------------------------- |
 | Puts a card in               | The card's content plays on her speaker.                                                                        |
 | Takes the card out           | The speaker pauses.                                                                                             |
-| Puts the same card back      | Playback continues where it paused.                                                                             |
+| Puts the same card back      | Playback continues where it paused, even the next morning.                                                      |
 | Puts a different card in     | That card's content starts. An audiobook resumes at its saved position; a playlist starts from the first track. |
 | Presses **Next**             | The next track.                                                                                                 |
+| Presses **Previous**         | The previous track.                                                                                             |
 | Puts in a card nobody mapped | The status light flashes; the parent gets a notification with the card's tag ID.                                |
 
 - Volume has no control on the box. Home Assistant sets it when a card starts and caps it.
@@ -45,9 +46,8 @@ Modelled on the Toniebox, without its ear-squeeze volume and tilt gestures.
 ## Box
 
 - Powered by a USB-C cable, always on. See [ADR 0002](adr/0002-usb-power-no-battery.md).
-- Buttons: a big **Next**, about 30 mm across, on one button plate held from inside, so there is no
-  cap to pry off.
-  Whether to add **Previous** is open.
+- Buttons: a big **Next** and a **Previous**, about 30 mm across, on one button plate held from
+  inside, so there is no cap to pry off.
 - One diffused status light.
 - No exposed screws, no openings a finger or a crumb can get lost in, rounded edges.
 - Heavy and grippy enough that pushing a card in does not slide or tip it.
@@ -69,7 +69,5 @@ Modelled on the Toniebox, without its ear-squeeze volume and tilt gestures.
 
 ## Open questions
 
-- A **Previous** button, or only **Next**?
 - What the status light shows, beyond "unknown card".
 - One fixed speaker, or a choice in Home Assistant?
-- Same card back after a long time (say, the next morning): continue, or treat it as a new start?

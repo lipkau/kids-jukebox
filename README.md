@@ -10,3 +10,9 @@ Work in progress: the design is being settled before any hardware or CAD.
 - [Concept A: cassette player](docs/concept-a-cassette-player.md)
 - [Prior art](docs/prior-art.md) and what we learned from it
 - [Decisions](docs/adr/)
+
+## Licence
+
+- Software (ESPHome firmware, Home Assistant configuration, build scripts): [MIT](LICENSE).
+- The hardware design (the CAD in `cad/`, its exported models and drawings) and the documentation:
+  [CC BY-SA 4.0](LICENSE-CC-BY-SA-4.0.txt), © 2026 Oliver Lipkau.

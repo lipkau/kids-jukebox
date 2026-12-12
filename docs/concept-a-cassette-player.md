@@ -2,8 +2,8 @@
 
 A box shaped like a children's cassette player. Where the cassette would sit, a pocket in the front
 holds the picture card upright, so the picture shows what is playing. The card goes in from the top
-and sticks out far enough to pull it out again. The **Next** button sits where a cassette player has
-its transport keys.
+and sticks out far enough to pull it out again. The **Previous** and **Next** buttons sit where a
+cassette player has its transport keys.
 
 Everything in [the design brief](design-brief.md) applies. This page adds what is specific to A.
 
@@ -30,8 +30,8 @@ Everything in [the design brief](design-brief.md) applies. This page adds what i
 
 - About the size of a small cassette player. The first CAD pass derives width and height from the
   pocket, the reader and the button.
-- The handle in the concept picture invites carrying a box that has a cable. Drop it, or make it a
-  solid moulded shape she can't get her hand through.
+- A handle shape on top, moulded solid and indented, with no gap she can get her hand through. A
+  real handle would invite carrying a box that has a cable.
 - The USB-C cable leaves at the back, low, with strain relief, so a pull drags the box instead of
   breaking the socket.
 - Weight in the base, away from the antenna, and rubber feet.
