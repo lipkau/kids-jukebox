@@ -45,7 +45,8 @@ Modelled on the Toniebox, without its ear-squeeze volume and tilt gestures.
 ## Box
 
 - Powered by a USB-C cable, always on. See [ADR 0002](adr/0002-usb-power-no-battery.md).
-- Buttons: a big **Next**, about 30 mm across, captive from inside so the cap can't be pried off.
+- Buttons: a big **Next**, about 30 mm across, on one button plate held from inside, so there is no
+  cap to pry off.
   Whether to add **Previous** is open.
 - One diffused status light.
 - No exposed screws, no openings a finger or a crumb can get lost in, rounded edges.

@@ -38,7 +38,13 @@ Everything in [the design brief](design-brief.md) applies. This page adds what i
 - A speaker grille as decoration only, without holes, or with holes too small for a finger and
   closed off behind.
 
+## Buttons
+
+- The buttons sit on one plate that moves as a unit, hinged or guided inside the case, instead of
+  separate caps. Separate caps rotated and stuck in radio-gaga (see [prior art](prior-art.md)).
+
 ## Printing
 
+- The front shell prints lying on its back, so the visible faces come out clean without supports.
 - The body prints in a few parts that screw together from below.
 - The CAD is code (build123d). See [ADR 0005](adr/0005-cad-as-code-with-build123d.md).
