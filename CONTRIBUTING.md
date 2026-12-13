@@ -1,0 +1,28 @@
+# Contributing
+
+## CAD
+
+The model is Python code using [build123d](https://build123d.readthedocs.io/), in `cad/`. Every
+dimension lives in `cad/jukebox/dims.py`; change a number there, not in the part code.
+
+You need [uv](https://docs.astral.sh/uv/) and `libGL.so.1` (Debian: `libgl1`), which OpenCascade's
+wheels load even though nothing is drawn with OpenGL. uv installs the right Python by itself.
+
+```sh
+cd cad
+uv sync
+uv run pytest -q                      # fit and child-safety checks, about 20 s
+uv run python -m jukebox.build out    # STL and STEP per part, PNG views, about 90 s
+uv run ruff check . && uv run ruff format --check .
+```
+
+`out/` gets one STL and one STEP per printed part, `assembly.step` with the bought parts in place,
+and rendered views (`front.png`, `back.png`, `section.png`, `exploded.png`, `inside.png`). CI
+builds the same files for every pull request and attaches them to the run as the `cad` artifact.
+
+When a change makes a requirement from the design brief checkable, add a test for it in
+`cad/tests/test_fit.py`.
+
+## Docs
+
+Run `npm ci` once, then `npm run lint` before committing.
