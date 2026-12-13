@@ -22,6 +22,9 @@ uv run ruff check . && uv run ruff format --check .
 `keys.png`, `exploded.png` and `inside.png`. CI builds the same files for every pull request and
 attaches them to the run as the `cad` artifact.
 
+The concept doc shows some of these views from `docs/images/concept-a/`. When a change alters how
+the player looks, copy the new PNGs there in the same commit.
+
 When a change makes a requirement from the design brief checkable, add a test for it in
 `cad/tests/test_fit.py`.
 
