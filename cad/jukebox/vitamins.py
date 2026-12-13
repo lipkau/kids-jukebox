@@ -3,7 +3,15 @@
 from build123d import Part
 
 from .dims import Dims
-from .parts import block, post, switch_pillar_xs, weight_box
+from .parts import (
+    _weight_lid_screws,
+    _weight_tray_top,
+    block,
+    cable_clamp_screws,
+    post,
+    rod,
+    weight_box,
+)
 
 
 def card(d: Dims, thickness: float | None = None) -> Part:
@@ -45,11 +53,12 @@ def reader_antenna(d: Dims) -> Part:
 def esp32(d: Dims) -> Part:
     half = d.esp_width / 2
     y1 = d.esp_usb_y
-    z0 = d.base_thickness
+    z0 = d.esp_board_z
     board = block(d.esp_x - half, d.esp_x + half, y1 - d.esp_length, y1, z0, z0 + d.esp_thickness)
+    socket = d.esp_socket_width / 2
     usb = block(
-        d.esp_x - 4.5,
-        d.esp_x + 4.5,
+        d.esp_x - socket,
+        d.esp_x + socket,
         y1 - 7.5,
         y1 + 0.5,
         z0 + d.esp_thickness,
@@ -59,9 +68,15 @@ def esp32(d: Dims) -> Part:
 
 
 def usb_plug(d: Dims) -> Part:
-    z = d.base_thickness + d.esp_thickness + d.esp_component_height / 2
     y0 = d.esp_usb_y + 0.5
-    return block(d.esp_x - 6, d.esp_x + 6, y0, y0 + d.usb_plug_length, z - 3.5, z + 3.5)
+    w, h = d.usb_plug_width / 2, d.usb_plug_height / 2
+    return block(d.esp_x - w, d.esp_x + w, y0, y0 + d.usb_plug_length, d.cable_z - h, d.cable_z + h)
+
+
+def cable(d: Dims) -> Part:
+    """The power cable, squeezed to the clamp's bore, running out through the back."""
+    y0 = d.esp_usb_y + 0.5 + d.usb_plug_length
+    return rod(d.esp_x, d.cable_z, y0, d.depth + 15, d.cable_diameter - d.cable_squeeze)
 
 
 def switches(d: Dims) -> list[Part]:
@@ -74,15 +89,19 @@ def switches(d: Dims) -> list[Part]:
     ]
 
 
+def led(d: Dims) -> Part:
+    s = d.led_size / 2
+    z0 = d.switch_board_top_z
+    return block(-s, s, d.key_y - s, d.key_y + s, z0, z0 + d.led_height)
+
+
 def switch_board(d: Dims) -> Part:
-    x = switch_pillar_xs(d)[1] + d.switch_pillar_diameter / 2 + 2
-    half_depth = d.switch_board_depth / 2
+    half = d.key_plate_half_width
+    y0, y1 = d.key_plate_y
     z1 = d.switch_board_top_z
-    board = block(
-        -x, x, d.key_y - half_depth, d.key_y + half_depth, z1 - d.switch_board_thickness, z1
-    )
-    for px in switch_pillar_xs(d):
-        board -= post(px, d.key_y, z1 - 5, z1 + 1, d.screw_diameter + 0.4)
+    board = block(-half, half, y0, y1, z1 - d.switch_board_thickness, z1)
+    for y in d.pillar_ys:
+        board -= post(0, y, z1 - 5, z1 + 1, d.screw_diameter + 0.4)
     return board
 
 
@@ -92,26 +111,24 @@ def weight(d: Dims) -> Part:
     return block(x0, x1, y0, y1, z0, z0 + d.weight_height)
 
 
+def _screw(d: Dims, x: float, y: float, head_z: float, up: bool = True) -> Part:
+    """A pan-head screw whose head's flat face is at head_z, its shank pointing up or down."""
+    shank = (head_z, head_z + d.screw_length) if up else (head_z - d.screw_length, head_z)
+    head = (head_z - d.screw_head_height, head_z) if up else (head_z, head_z + d.screw_head_height)
+    return post(x, y, *shank, d.screw_diameter) + post(x, y, *head, d.screw_head_diameter)
+
+
 def screws(d: Dims) -> list[Part]:
-    """Every metal screw: the base screws and the two that hold the switch board."""
-    z0 = d.foot_recess
-    found = []
-    for positions in d.boss_positions.values():
-        for x, y in positions:
-            found.append(
-                post(
-                    x,
-                    y,
-                    z0 + d.screw_head_height,
-                    z0 + d.screw_head_height + d.screw_length,
-                    d.screw_diameter,
-                )
-                + post(x, y, z0, z0 + d.screw_head_height, d.screw_head_diameter - 0.4)
-            )
-    bottom = d.switch_board_top_z - d.switch_board_thickness
-    for x in switch_pillar_xs(d):
-        found.append(
-            post(x, d.key_y, bottom, d.switch_board_top_z + 6, d.screw_diameter)
-            + post(x, d.key_y, bottom - d.screw_head_height, bottom, d.screw_head_diameter - 0.4)
-        )
+    """Every metal screw in the box."""
+    found = [
+        _screw(d, x, y, d.screw_head_height + 0.2)
+        for positions in d.boss_positions.values()
+        for x, y in positions
+    ]
+    board_bottom = d.switch_board_top_z - d.switch_board_thickness
+    found += [_screw(d, 0, y, board_bottom) for y in d.pillar_ys]
+    lid_top = _weight_tray_top(d) + d.weight_lid_thickness
+    found += [_screw(d, x, y, lid_top, up=False) for x, y in _weight_lid_screws(d)]
+    clamp_top = d.cable_z + d.cable_clamp_height - d.screw_head_height - 0.2
+    found += [_screw(d, x, y, clamp_top, up=False) for x, y in cable_clamp_screws(d)]
     return found

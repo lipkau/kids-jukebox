@@ -26,14 +26,18 @@ def main(out: Path) -> None:
         items, out / "section.png", 8, 180, "Section through the middle, from the left", cut_x=0.0
     )
     explode = {
-        "base": (0, 0, -40),
-        "key_plate": (0, 0, 30),
-        "key_bed": (0, -40, 0),
-        "body": (0, 50, 25),
-        "card": (0, 0, 60),
+        "sole": (0, 0, -30),
+        "key_bed": (0, -45, 25),
+        "key_plate": (0, 0, 40),
+        "key_spacer": (0, 0, 20),
+        "front": (0, 0, 70),
+        "body": (0, 60, 40),
+        "weight_lid": (0, 0, 15),
+        "cable_clamp": (0, 0, 15),
+        "card": (0, 0, 130),
     }
     render(items, out / "exploded.png", 25, -55, "Exploded", offsets=explode)
-    inside = [i for i in items if i.name not in ("body", "front", "key_bed")]
+    inside = [i for i in items if not i.outside or i.name in ("base", "key_plate")]
     render(inside, out / "inside.png", 40, -50, "Without the shell")
 
 
