@@ -1,8 +1,9 @@
-"""The printed parts of concept A.
+"""The printed parts of the player.
 
-The front and rear shells meet under the inset transport deck. The sole hides the base screws.
+The front (face, window, pocket, the top with the keys and the slot) and the back cover (with the
+handle's web) meet behind the keys. The base closes them from below; the sole hides its screws.
 Inside: the reader carrier (the pocket's back wall, with the reader's rails), the key plate on its
-spacer, the weight lid and the cable clamp.
+spacer, and the weight's lid. The cassette is in `cassette.py`.
 """
 
 from functools import cache
@@ -12,6 +13,7 @@ from build123d import (
     Align,
     Axis,
     Box,
+    Circle,
     Cylinder,
     Part,
     Plane,
@@ -20,9 +22,12 @@ from build123d import (
     Rectangle,
     RectangleRounded,
     Rot,
+    Sketch,
+    Vector,
     extrude,
     fillet,
     loft,
+    offset,
 )
 
 from .dims import Dims
@@ -48,67 +53,100 @@ def rod(x: float, z: float, y0: float, y1: float, diameter: float) -> Part:
     return Pos(x, y0, z) * Rot(-90, 0, 0) * Cylinder(diameter / 2, y1 - y0, align=BOTTOM)
 
 
+def face_slab(outline: Sketch, x: float, z: float, y0: float, y1: float) -> Part:
+    """An outline drawn as seen from the front, centred on (x, z), filled from y0 to y1."""
+    return Pos(0, y1, 0) * extrude(Plane.XZ * Pos(x, z) * outline, y1 - y0)
+
+
+def rounded_polygon(points: list[tuple[float, float]], radii: list[float]) -> Sketch:
+    """A polygon with each corner rounded by its own radius (0 keeps it sharp)."""
+    sketch = Sketch() + Polygon(*points, align=None)
+    for point, radius in zip(points, radii, strict=True):
+        if radius:
+            target = Vector(*point, 0)
+            corner = min(sketch.vertices(), key=lambda v: (Vector(v) - target).length)
+            sketch = fillet(corner, radius)
+    return sketch
+
+
 # ------------------------------------------------------------------------------------- shell
 
 
-def _envelope(d: Dims, inset: float, z0: float) -> Part:
-    """The outer shape of the shell, shrunk by `inset` for the inside of the walls."""
-    footprint = RectangleRounded(d.width - 2 * inset, d.depth - 2 * inset, d.corner_radius - inset)
-    solid = Pos(0, d.depth / 2, z0) * extrude(footprint, d.height - inset - z0)
-    return solid
+@cache
+def _profiles(d: Dims) -> tuple[Sketch, Sketch, Sketch]:
+    """The shell seen from above, from the side and from the front."""
+    w, h, dp = d.width / 2, d.height, d.depth
+    a, b = d.corner_bevel, d.edge_bevel
+    plan = rounded_polygon(
+        [(-w + a, 0), (w - a, 0), (w, a), (w, dp - a), (w - a, dp), (-w + a, dp), (-w, dp - a),
+         (-w, a)],
+        [d.bed_radius, d.bed_radius, d.corner_radius, d.corner_radius] * 2,
+    )  # fmt: skip
+    side = rounded_polygon(
+        [(0, -20), (dp, -20), (dp, h - b), (dp - b, h), (b, h), (0, h - b)],
+        [0, 0, d.bed_radius, d.edge_radius, d.edge_radius, d.bed_radius],
+    )
+    front = rounded_polygon(
+        [(-w, -20), (w, -20), (w, h), (-w, h)], [0, 0, d.edge_radius, d.edge_radius]
+    )
+    return plan, side, front
 
 
 @cache
-def _outer(d: Dims) -> Part:
-    shape = _envelope(d, 0, 0)
-    return fillet(shape.edges().group_by(Axis.Z)[-1], d.edge_radius)
+def envelope(d: Dims, inset: float = 0.0) -> Part:
+    """The shell's outer shape, shrunk by `inset`; open below the base."""
+    plan, side, front = _profiles(d)
+    if inset:
+        plan, side, front = (offset(s, -inset) for s in (plan, side, front))
+    return (
+        Pos(0, 0, -20) * extrude(plan, d.height + 40)
+        & extrude(Plane.YZ * side, d.width, both=True)
+        & extrude(Plane.XZ * front, 2 * d.depth, both=True)
+    )
+
+
+@cache
+def outer(d: Dims) -> Part:
+    return envelope(d) & block(-d.width, d.width, -1, d.depth + 1, 0, d.height + 1)
 
 
 @cache
 def _shell(d: Dims) -> Part:
-    shell = _outer(d) - _envelope(d, d.wall, -1)
-    half = d.key_plate_half_width - d.deck_margin
-    y0, y1 = d.key_plate_y
-    opening = block(
-        d.deck_x - half,
-        d.deck_x + half,
-        y0 + d.deck_margin,
-        y1 - d.deck_margin,
-        d.key_plate_top_z,
-        d.height + 1,
+    return (
+        outer(d)
+        - envelope(d, d.wall)
+        - block(-d.width, d.width, -1, d.depth + 1, -1, d.base_thickness)
     )
-    return shell - opening - block(-d.width, d.width, -1, d.depth + 1, -1, d.base_thickness)
 
 
 def _region(d: Dims, y0: float, y1: float) -> Part:
-    return block(-d.width, d.width, y0, y1, -1, d.height + d.handle_height + 1)
+    return block(-d.width, d.width, y0, y1, -1, d.height + 1)
 
 
-def _lip(d: Dims, seam: float, forward: bool, z1: float, z0: float | None = None) -> Part:
-    """A band just inside the shell walls that reaches across the seam at Y = `seam`.
+def _lip(d: Dims, seam: float, z1: float) -> Part:
+    """A band just inside the shell walls that reaches forward across the seam at Y = `seam`.
 
     It stands clear of the walls it reaches into, and is rooted to the walls of its own part.
     """
     inner = d.wall + d.lip_clearance + d.lip_thickness
-    reach = _envelope(d, d.wall + d.lip_clearance, -1) - _envelope(d, inner, -2)
-    root = _envelope(d, d.wall - 0.01, -1) - _envelope(d, inner, -2)
-    sign = -1 if forward else 1
-    z0 = d.base_thickness if z0 is None else z0
-    reach &= block(-d.width, d.width, seam, seam + sign * d.lip_length, z0, z1)
-    root &= block(-d.width, d.width, seam, seam - sign * 2.0, z0, z1)
+    reach = envelope(d, d.wall + d.lip_clearance) - envelope(d, inner)
+    root = envelope(d, d.wall - 0.01) - envelope(d, inner)
+    z0 = d.base_thickness
+    reach &= block(-d.width, d.width, seam, seam - d.lip_length, z0, z1)
+    root &= block(-d.width, d.width, seam, seam + 2.0, z0, z1)
     return reach + root
 
 
-def _boss(d: Dims, x: float, y: float, z1: float, end: float | None = None) -> Part:
-    """A screw boss, tied by webs to the side wall and, if `end` is given, a front or back wall."""
+def _boss(d: Dims, x: float, y: float, z1: float, end: float) -> Part:
+    """A screw boss, tied by webs to the side wall and to the front or back wall at Y = `end`."""
     r = d.boss_diameter / 2
     z0 = d.base_thickness
     side = d.width / 2 if x > 0 else -d.width / 2
-    boss = post(x, y, z0, z1, d.boss_diameter)
-    boss += block(x, side, y - r, y + r, z0, z1)
-    if end is not None:
-        boss += block(x - r, x + r, y, end, z0, z1)
-    return boss
+    return (
+        post(x, y, z0, z1, d.boss_diameter)
+        + block(x, side, y - r, y + r, z0, z1)
+        + block(x - r, x + r, y, end, z0, z1)
+    )
 
 
 def _pilot(d: Dims, x: float, y: float, z0: float, depth: float | None = None) -> Part:
@@ -116,83 +154,8 @@ def _pilot(d: Dims, x: float, y: float, z0: float, depth: float | None = None) -
     return post(x, y, z0 - 1, z0 + (depth or d.screw_length), d.screw_diameter * 0.85)
 
 
-# ----------------------------------------------------------------------------------- key bed
-
-
-def _key(d: Dims, x: float, z0: float, z1: float, gap: float = 0) -> Part:
-    outline = RectangleRounded(d.key_width + 2 * gap, d.key_depth + 2 * gap, d.key_radius + gap)
-    return Pos(x, d.key_y, z0) * extrude(outline, z1 - z0)
-
-
-def key_bed(d: Dims) -> Part:
-    half = d.key_plate_half_width
-    part = block(-half, half, *d.key_plate_y, d.key_plate_top_z, d.under_top_z)
-    for y in d.pillar_ys:
-        part += post(0, y, d.switch_board_top_z, d.key_plate_top_z + 0.1, d.pillar_diameter)
-        part -= _pilot(d, 0, y, d.switch_board_top_z, 7)
-    for x in d.key_xs:
-        part -= _key(d, x, d.key_plate_bottom_z, d.height, d.key_hole_clearance)
-    return part - post(0, d.key_y, d.key_plate_bottom_z, d.height, d.light_diameter + 0.6)
-
-
-def key_plate(d: Dims) -> Part:
-    """Both keys and the status light's lens on one plate; each key on a tongue."""
-    top, bottom = d.key_plate_top_z, d.key_plate_bottom_z
-    half = d.key_plate_half_width
-    y0, y1 = d.key_plate_y
-    plate = block(-half, half, y0, y1, bottom, top)
-    front, hinge = d.key_tongue_front_y, d.key_hinge_y
-    s, w = d.key_slot_width, d.key_tongue_width / 2
-    for x in d.key_xs:
-        plate -= block(x - w - s, x - w, front - s, hinge, bottom - 1, top + 1)
-        plate -= block(x + w, x + w + s, front - s, hinge, bottom - 1, top + 1)
-        plate -= block(x - w - s, x + w + s, front - s, front, bottom - 1, top + 1)
-        for root_x in (x - w - s / 2, x + w + s / 2):
-            plate -= post(root_x, hinge, bottom - 1, top + 1, d.key_slot_root_diameter)
-        cap_top = d.height + d.key_proud
-        cap = _key(d, x, top - 0.01, cap_top)
-        cap = fillet(cap.edges().group_by(Axis.Z)[-1], 2.0)
-        plate += cap + _symbol(d, x, cap_top)
-    plate += post(0, d.key_y, top - 0.01, d.height, d.light_diameter)
-    for y in d.pillar_ys:
-        plate -= post(0, y, bottom - 1, top + 1, d.pillar_diameter + 0.6)
-    return plate
-
-
-def _symbol(d: Dims, x: float, z: float) -> Part:
-    """Two raised triangles: pointing left on Previous, right on Next."""
-    sign = 1 if x > 0 else -1
-    size = 7.0
-    symbol = Part()
-    for shift in (-size * 0.65, size * 0.65):
-        back, tip = x + shift - sign * size / 2, x + shift + sign * size / 2
-        corners = [(back, d.key_y - size / 2), (tip, d.key_y), (back, d.key_y + size / 2)]
-        if sign < 0:
-            corners.reverse()  # keep the outline anticlockwise, so it extrudes upwards
-        tri = Polygon(*corners, align=None)
-        symbol += Pos(0, 0, z - 0.1) * extrude(tri, d.key_symbol_height + 0.1)
-    return symbol
-
-
-def key_spacer(d: Dims) -> Part:
-    """A frame between the switch board and the key plate, with stops under each tongue."""
-    z0, z1 = d.switch_board_top_z, d.key_plate_bottom_z
-    half = d.key_plate_half_width
-    y0, y1 = d.key_plate_y
-    t = d.spacer_wall
-    spacer = block(-half, half, y0, y1, z0, z1) - block(
-        -half + t, half - t, y0 + t, y1 - t, z0 - 1, z1 + 1
-    )
-    spacer += block(-6, 6, y0, y1, z0, z1)  # carries the pillars and shades the light
-    for x in d.key_xs:
-        for dx in (-12, 12):
-            spacer += block(
-                x + dx - 2, x + dx + 2, y0 + 0.01, d.key_tongue_front_y + 2, z0, z1 - d.key_stop_gap
-            )
-    for y in d.pillar_ys:
-        spacer -= post(0, y, z0 - 1, z1 + 1, d.pillar_diameter + 0.6)
-    spacer -= post(0, d.key_y, z0 - 1, z1 + 1, d.light_diameter)
-    return spacer
+def _clearance(d: Dims, x: float, y: float, z0: float, z1: float) -> Part:
+    return post(x, y, z0, z1, d.screw_diameter + 0.4)
 
 
 # ------------------------------------------------------------------------------------- front
@@ -207,33 +170,55 @@ def _collar_x(d: Dims) -> float:
     return d.rail_half_width + 0.5
 
 
-def front(d: Dims) -> Part:
-    shell = _shell(d) & _region(d, -1, d.body_front_y)
+def _collar_z(d: Dims) -> float:
+    return d.height - d.funnel_depth - d.collar_floor
+
+
+def _key_outline(d: Dims, gap: float = 0.0) -> RectangleRounded:
+    return RectangleRounded(d.key_width + 2 * gap, d.key_depth + 2 * gap, d.key_radius + gap)
+
+
+@cache
+def _front_shape(d: Dims) -> Part:
+    """The front, colours not yet split off."""
+    shell = _shell(d) & _region(d, -1, d.seam_y)
     for x, y in d.boss_positions["front"]:
-        shell += _boss(d, x, y, _front_boss_top(d), end=0) & _outer(d)
-    shell -= _grille(d)
-    # Work in the cassette frame until all of the window cuts are complete.
+        shell += _boss(d, x, y, _front_boss_top(d), end=0) & outer(d)
+    # The fins that hold the switch board up.
+    for x in d.hanger_xs:
+        w = d.hanger_width / 2
+        fin = block(x - w, x + w, 1.0, d.key_plate_y[0] - 0.4, d.switch_board_top_z, d.height)
+        shell += fin & outer(d)
+        shell -= _pilot(d, x, d.hanger_y, d.switch_board_top_z, 8.5)
+    for x in d.key_xs:
+        hole = extrude(_key_outline(d, d.key_hole_clearance), d.wall + 2)
+        shell -= Pos(x, d.key_y, d.under_top_z - 1) * hole
+    shell -= _dots(d)
+
+    # Work in the cassette's frame until the window is cut and rounded.
     part = Pos(-d.cassette_x, 0, 0) * shell
+    here = Pos(-d.cassette_x, 0, 0) * outer(d)
     pw = d.pocket_inner_width / 2
     sw = pw + d.pocket_side_wall
     z0, top = d.base_thickness, d.under_top_z
-    collar_z0 = d.height - d.funnel_depth - d.collar_floor
 
-    # The frame around the window, continuing down as the front of the crumb chute.
-    part += block(-sw, sw, d.window_face_y, d.pocket_front_y, z0, top)
-    # The pocket's side walls, holding the reader carrier in their grooves.
+    # The frame round the window, continuing down as the front of the crumb chute.
+    part += block(-sw, sw, 0, d.pocket_front_y, z0, top) & here
     for s in (-1, 1):
-        part += block(s * pw, s * sw, d.pocket_front_y, d.reader_front_y + 1.2, z0, top)
-        # Collar around the funnel's ends.
-        part += block(
-            s * _collar_x(d),
-            s * (pw + d.funnel_ends + 1.2),
-            d.pocket_front_y,
-            d.pocket_back_y + d.funnel_back + 1.2,
-            collar_z0,
-            top,
+        # The pocket's side walls, holding the reader carrier in their grooves.
+        part += block(s * pw, s * sw, d.pocket_front_y, d.reader_front_y + 1.2, z0, top) & here
+        # A collar round the funnel's ends.
+        part += (
+            block(
+                s * _collar_x(d),
+                s * (pw + d.funnel_ends + 1.2),
+                d.pocket_front_y,
+                d.pocket_back_y + d.funnel_back + 1.2,
+                _collar_z(d),
+                top,
+            )
+            & here
         )
-    part &= Pos(-d.cassette_x, 0, 0) * _outer(d)
     part -= block(-pw, pw, d.pocket_front_y, d.pocket_back_y, -1, d.height + 1)
     groove = pw + d.pocket_back_wall + d.carrier_groove_clearance
     for s in (-1, 1):
@@ -243,26 +228,21 @@ def front(d: Dims) -> Part:
             d.pocket_back_y,
             d.reader_front_y + d.carrier_groove_clearance,
             z0 - 1,
-            collar_z0,
+            _collar_z(d),
         )
     part -= _funnel(d)
-    # Between the collars, the slot's back edge is straight: the reader sits right behind it.
+    # Between the collars the slot's back edge is straight: the reader sits right behind it.
     cx = _collar_x(d)
-    part += (Pos(-d.cassette_x, 0, 0) * _outer(d)) & block(
+    part += here & block(
         -cx, cx, d.pocket_back_y, d.pocket_back_y + d.funnel_back + 0.01, top, d.height
     )
-    part -= block(
-        -d.window_width / 2,
-        d.window_width / 2,
-        d.window_face_y - 1,
+    window_h = d.window_top_z - d.window_bottom_z
+    part -= face_slab(
+        RectangleRounded(d.window_width, window_h, 4.0),
+        0,
+        (d.window_top_z + d.window_bottom_z) / 2,
+        -1,
         d.pocket_front_y + 0.01,
-        d.window_bottom_z,
-        d.window_top_z,
-    )
-    # The finger notch opens the frame's top bar into the window, in front of the cassette.
-    r = d.finger_notch_width / 2
-    part -= block(
-        -r, r, d.window_face_y - 1, d.pocket_front_y + 0.01, d.window_top_z - 0.01, d.height + 1
     )
     part = _round_window(d, part)
 
@@ -284,33 +264,34 @@ def front(d: Dims) -> Part:
     return part
 
 
-def _grille(d: Dims) -> Part:
-    r = d.grille_radius
-    cuts = rod(d.deck_x, d.grille_z, -1, d.grille_depth, 2 * (r + d.grille_slot)) - rod(
-        d.deck_x, d.grille_z, -2, d.wall, 2 * r
-    )
-    rows = int((r - d.grille_slot) / d.grille_pitch)
-    for i in range(-rows, rows + 1):
-        dz = i * d.grille_pitch
-        span = ((r - d.grille_slot) ** 2 - dz**2) ** 0.5
-        slot = (
-            Plane.XZ
-            * Pos(d.deck_x, d.grille_z + dz)
-            * RectangleRounded(2 * span, d.grille_slot, d.grille_slot * 0.49)
-        )
-        cuts += Pos(0, d.grille_depth, 0) * extrude(slot, d.grille_depth + 1)
-    return cuts
+def _dot_centres(d: Dims) -> list[tuple[float, float]]:
+    limit = d.grille_radius - d.dot_diameter / 2 - 1.5
+    row = d.dot_pitch * 3**0.5 / 2
+    n = int(limit / row) + 1
+    centres = []
+    for i in range(-n, n + 1):
+        shift = d.dot_pitch / 2 if i % 2 else 0.0
+        for j in range(-n - 1, n + 2):
+            u, v = j * d.dot_pitch + shift, i * row
+            if u * u + v * v <= limit * limit:
+                centres.append((d.deck_x + u, d.grille_z + v))
+    return centres
+
+
+def _dots(d: Dims) -> Part:
+    dots = Sketch() + [Pos(x - d.deck_x, z - d.grille_z) * Circle(d.dot_diameter / 2)
+                       for x, z in _dot_centres(d)]  # fmt: skip
+    return face_slab(dots, d.deck_x, d.grille_z, -1, d.dot_depth)
 
 
 def _round_window(d: Dims, part: Part) -> Part:
-    """Round the window's and the finger notch's edges on the front face."""
+    """Round the window's edge on the front face."""
     half = d.window_width / 2 + 0.1
+    z0, z1 = d.window_bottom_z - 0.1, d.window_top_z + 0.1
     edges = [
         e
-        for e in part.edges().filter_by_position(
-            Axis.Y, d.window_face_y - 0.01, d.window_face_y + 0.01
-        )
-        if abs(e.center().X) <= half and d.window_bottom_z - 0.1 <= e.center().Z <= d.height - 1
+        for e in part.edges().filter_by_position(Axis.Y, -0.01, 0.01)
+        if abs(e.center().X) <= half and z0 <= e.center().Z <= z1
     ]
     return fillet(edges, d.window_edge_radius)
 
@@ -335,6 +316,118 @@ def _funnel(d: Dims) -> Part:
     return loft([narrow, wide]) + above
 
 
+def _front_colours(d: Dims) -> dict[str, Part]:
+    """Where the front takes another colour: regions as deep as the inlays, at the face."""
+    y0, y1 = -1, d.inlay_depth
+    window_h = d.window_top_z - d.window_bottom_z
+    bezel = RectangleRounded(
+        d.window_width + 2 * d.bezel_width, window_h + 2 * d.bezel_width, d.bezel_radius
+    )
+    r = d.grille_radius
+    return {
+        "bezel": face_slab(bezel, d.cassette_x, (d.window_top_z + d.window_bottom_z) / 2, y0, y1),
+        "speaker_ring": face_slab(
+            Circle(r + d.grille_ring) - Circle(r), d.deck_x, d.grille_z, y0, y1
+        ),
+        "speaker": face_slab(Circle(r), d.deck_x, d.grille_z, y0, y1),
+    }
+
+
+@cache
+def front_inlays(d: Dims) -> dict[str, Part]:
+    shape = _front_shape(d)
+    return {name: shape & region for name, region in _front_colours(d).items()}
+
+
+def front(d: Dims) -> Part:
+    part = _front_shape(d)
+    for region in _front_colours(d).values():
+        part -= region
+    return part
+
+
+# --------------------------------------------------------------------------------------- keys
+
+
+def key_plate(d: Dims) -> Part:
+    """All three keys on one plate, each on a tongue that flexes at its back edge."""
+    top, bottom = d.key_plate_top_z, d.key_plate_bottom_z
+    half = d.key_plate_half_width
+    plate = block(d.deck_x - half, d.deck_x + half, *d.key_plate_y, bottom, top)
+    front, hinge = d.key_tongue_front_y, d.key_hinge_y
+    s, w = d.key_slot_width, d.key_tongue_width / 2
+    cap_top = d.height + d.key_proud
+    for x in d.key_xs:
+        plate -= block(x - w - s, x - w, front - s, hinge, bottom - 1, top + 1)
+        plate -= block(x + w, x + w + s, front - s, hinge, bottom - 1, top + 1)
+        plate -= block(x - w - s, x + w + s, front - s, front, bottom - 1, top + 1)
+        for root_x in (x - w - s / 2, x + w + s / 2):
+            plate -= post(root_x, hinge, bottom - 1, top + 1, d.key_slot_root_diameter)
+        cap = Pos(x, d.key_y, top - 0.01) * extrude(_key_outline(d), cap_top - top + 0.01)
+        plate += fillet(cap.edges().group_by(Axis.Z)[-1], d.key_round)
+    return plate
+
+
+def _triangle(x: float, y: float, size: float, pointing: int) -> Polygon:
+    back, tip = x - pointing * size / 2, x + pointing * size / 2
+    corners = [(back, y - size / 2), (tip, y), (back, y + size / 2)]
+    if pointing < 0:
+        corners.reverse()  # keep the outline anticlockwise, so it extrudes upwards
+    return Polygon(*corners, align=None)
+
+
+def key_symbols(d: Dims) -> Part:
+    """◀◀  ▶‖  ▶▶, raised on the caps: the plate's last layers, printed in another colour."""
+    size, y = 7.5, d.key_y
+    previous, play, following = d.key_xs
+    shapes = [
+        _triangle(previous - size * 0.45, y, size, -1),
+        _triangle(previous + size * 0.45, y, size, -1),
+        _triangle(play - 3.6, y, size, 1),
+        Pos(play + 3.0, y) * Rectangle(2.2, size),
+        Pos(play + 6.4, y) * Rectangle(2.2, size),
+        _triangle(following - size * 0.45, y, size, 1),
+        _triangle(following + size * 0.45, y, size, 1),
+    ]
+    z = d.height + d.key_proud
+    return Part() + [Pos(0, 0, z) * extrude(s, d.key_symbol_height) for s in shapes]
+
+
+def _board_box(d: Dims) -> tuple[float, float, float, float]:
+    half = d.key_plate_half_width
+    return (d.deck_x - half, d.deck_x + half, d.key_board_front_y, d.key_plate_y[1])
+
+
+def key_spacer(d: Dims) -> Part:
+    """A frame between the switch board and the key plate, with stops under each tongue.
+
+    Notches round the fins locate it; it prints standing on its board side.
+    """
+    z0, z1 = d.switch_board_top_z, d.key_plate_bottom_z
+    x0, x1, y0, y1 = _board_box(d)
+    t = d.spacer_wall
+    spacer = block(x0, x1, y0, y1, z0, z1) - block(x0 + t, x1 - t, y0 + t, y1 - t, z0 - 1, z1 + 1)
+    fin_back = d.key_plate_y[0] - 0.4
+    for x in d.hanger_xs:
+        w = d.hanger_width / 2 + 0.2
+        spacer += block(x - w - t, x + w + t, y0, fin_back + 0.2 + t, z0, z1)
+        spacer -= block(x - w, x + w, y0 - 1, fin_back + 0.2, z0 - 1, z1 + 1)
+    for x in d.key_xs:
+        for dx in (-10.5, 10.5):
+            spacer += block(
+                x + dx - 1.5,
+                x + dx + 1.5,
+                y0 + 0.01,
+                d.key_tongue_front_y + 2,
+                z0,
+                z1 - d.key_stop_gap,
+            )
+    return spacer
+
+
+# ---------------------------------------------------------------------------------- reader
+
+
 def reader_carrier(d: Dims) -> Part:
     """The pocket's back wall, with rails the reader board slides up into.
 
@@ -344,8 +437,7 @@ def reader_carrier(d: Dims) -> Part:
     half = d.pocket_inner_width / 2 + d.pocket_back_wall
     cx = _collar_x(d) - 0.2
     y0, y1 = d.pocket_back_y, d.reader_front_y
-    collar_z0 = d.height - d.funnel_depth - d.collar_floor
-    carrier = block(-half, half, y0, y1, d.base_thickness, collar_z0)
+    carrier = block(-half, half, y0, y1, d.base_thickness, _collar_z(d))
     carrier += block(-cx, cx, y0, y1, d.base_thickness, d.under_top_z)
     c = d.reader_clearance
     y_lip = y1 + d.reader_thickness + c
@@ -368,62 +460,87 @@ def reader_carrier(d: Dims) -> Part:
             d.reader_bottom_z,
             d.under_top_z,
         )
-    return carrier
+    return Pos(d.cassette_x, 0, 0) * carrier
 
 
-# -------------------------------------------------------------------------------------- body
+# ------------------------------------------------------------------------- back and handle
+
+
+def _handle_outline(d: Dims, z0: float, inner: float = 0.0) -> Sketch:
+    """The arch's outline; with `inner`, its opening, grown by `inner` beyond the bar."""
+    w, top = d.handle_width / 2, d.height + d.handle_height
+    r = d.handle_radius
+    if inner:
+        shrink = d.handle_bar - inner
+        w, top, r = w - shrink, top - shrink, r - shrink
+    return rounded_polygon([(-w, z0), (w, z0), (w, top), (-w, top)], [0, 0, r, r])
+
+
+WEB_REBATE = 1.5  # how far the web reaches into the arch, all round its opening
+
+
+def handle_screws(d: Dims) -> list[tuple[float, float]]:
+    x = d.handle_width / 2 - d.handle_bar / 2
+    return [(-x, d.handle_y + 3.0), (x, d.handle_y + 3.0)]
 
 
 def body(d: Dims) -> Part:
-    part = _shell(d) & _region(d, d.body_front_y, d.depth + 1)
-    part += _handle(d)
+    """The back cover: the back wall, the top behind the keys, and the web behind the handle."""
+    part = _shell(d) & _region(d, d.seam_y, d.depth + 1)
     for x, y in d.boss_positions["body"]:
         part += _boss(d, x, y, d.under_top_z, end=d.depth)
-    part += _lip(d, d.body_front_y, forward=True, z1=d.key_plate_top_z - 1)
-    part &= _outer(d) + block(
-        -d.width, d.width, -1, d.depth + 1, d.height - 1, d.height + d.handle_height + 1
-    )
+    part += _lip(d, d.seam_y, z1=d.switch_board_bottom_z - 4)
+    part &= outer(d)
+    # Behind the handle the back face runs straight up into the web: no rounded edge to bridge.
+    w = d.handle_width / 2
+    part += block(-w, w, d.depth - 8, d.depth, d.height - 8, d.height) - outer(d)
+    # The web fills the arch's opening, flush with the back, its edges in a rebate in the arch.
+    opening = _handle_outline(d, d.height - 8, inner=0.01 + WEB_REBATE)
+    part += Pos(0, d.depth, 0) * extrude(Plane.XZ * opening, d.web_thickness)
     for x, y in d.boss_positions["body"]:
         part -= _pilot(d, x, y, d.base_thickness)
-    gap = d.cable_diameter / 2 + 0.2
+    for x, y in handle_screws(d):
+        part -= _clearance(d, x, y, d.under_top_z - 1, d.height + 1)
+    # The socket's opening: a notch up from the wall's foot, so the wall drops over the socket.
+    c = d.socket_clearance
+    nose_w, nose_h = d.socket_nose_width / 2 + c, d.socket_nose_height / 2 + c
     part -= block(
-        d.esp_x - gap,
-        d.esp_x + gap,
+        d.socket_x - nose_w,
+        d.socket_x + nose_w,
         d.back_inner_y - 1,
         d.depth + 1,
         d.base_thickness - 1,
-        d.cable_z + gap,
+        d.socket_z + nose_h,
     )
     return part
 
 
-def _handle(d: Dims) -> Part:
-    """A solid handle shape on the top at the back, with a finger recess under its front."""
-    w = d.handle_width / 2
-    y0 = d.depth - d.handle_depth
-    handle = block(-w, w, y0, d.depth, d.height - d.wall, d.height + d.handle_height)
-    handle = fillet(handle.edges().filter_by(Axis.Y).group_by(Axis.Z)[-1], d.arch_radius)
-    handle = fillet(handle.edges().filter_by(Axis.X).group_by(Axis.Z)[-1], d.edge_radius)
-    rw = d.handle_recess_width / 2
-    recess = block(
-        -rw, rw, y0 - 1, y0 + d.handle_recess_depth, d.height - 1, d.height + d.handle_recess_height
-    )
-    recess = fillet(recess.edges().filter_by(Axis.Y).group_by(Axis.Z)[-1], d.arch_radius - (w - rw))
-    handle -= recess
-    # Keep the back face flush with the body, inside its rounded corners.
-    return handle & (
-        _outer(d)
-        + block(-d.width, d.width, -1, d.depth + 1, d.height - 1, d.height + d.handle_height + 1)
-    )
+def handle(d: Dims) -> Part:
+    """An arch on the top, flush with the back. Screws from inside the back cover hold it.
+
+    Prints lying on its back face.
+    """
+    arch = _handle_outline(d, d.height) - _handle_outline(d, d.height - 1, inner=0.01)
+    part = Pos(0, d.depth, 0) * extrude(Plane.XZ * arch, d.depth - d.handle_y)
+    rebate = _handle_outline(d, d.height - 1, inner=WEB_REBATE + 0.2)
+    part -= Pos(0, d.depth + 1, 0) * extrude(Plane.XZ * rebate, d.web_thickness + 1.2)
+    front_edges = [
+        e
+        for e in part.edges().filter_by_position(Axis.Y, d.handle_y - 0.01, d.handle_y + 0.01)
+        if d.height + 0.01 < e.center().Z
+    ]
+    part = fillet(front_edges, d.handle_round)
+    for x, y in handle_screws(d):
+        part -= _pilot(d, x, y, d.height, 8.0)
+    return part
 
 
 # -------------------------------------------------------------------------------------- base
 
 
-def _footprint(d: Dims, inset: float = 0.0) -> RectangleRounded:
-    return Pos(0, d.depth / 2) * RectangleRounded(
-        d.width - 2 * inset, d.depth - 2 * inset, d.corner_radius - inset
-    )
+def _footprint(d: Dims, inset: float = 0.0) -> Sketch:
+    plan = _profiles(d)[0]
+    return offset(plan, -inset) if inset else plan
 
 
 def base(d: Dims) -> Part:
@@ -440,7 +557,7 @@ def base(d: Dims) -> Part:
         )
     part += _esp_cradle(d)
     part += _weight_tray(d)
-    part += _cable_saddle(d)
+    part += _socket_fork(d)
 
     pw = d.pocket_inner_width / 2
     # Whatever falls down the chute leaves through here.
@@ -449,13 +566,10 @@ def base(d: Dims) -> Part:
     )
     for positions in d.boss_positions.values():
         for x, y in positions:
-            part -= post(x, y, -1, top + 1, d.screw_diameter + 0.4)
+            part -= _clearance(d, x, y, -1, top + 1)
             part -= post(x, y, -1, d.screw_head_height + 0.2, d.screw_head_diameter + 0.4)
-    for x, y in _weight_lid_screws(d):
+    for x, y in weight_lid_screws(d):
         part -= _pilot(d, x, y, top + 2)
-    for x, y in cable_clamp_screws(d):
-        part -= _pilot(d, x, y, top, d.cable_z - top)
-    part -= _cable_bore(d)
     return part
 
 
@@ -469,23 +583,52 @@ def sole(d: Dims) -> Part:
 
 
 def _esp_cradle(d: Dims) -> Part:
-    """Holds the ESP32 on two ledges, with clips over its short ends; the USB end stays open."""
+    """Holds the ESP32 on two ledges, with clips over its long edges; the socket end stays open."""
     c, t = 0.3, d.esp_cradle_wall
-    x0, x1 = d.esp_x - d.esp_width / 2 - c, d.esp_x + d.esp_width / 2 + c
-    y0, y1 = d.esp_usb_y - d.esp_length - c, d.esp_usb_y + c
+    x0, x1 = d.esp_x0 - c, d.esp_x1 + c
+    y0, y1 = d.esp_y - d.esp_width / 2 - c, d.esp_y + d.esp_width / 2 + c
     z0 = d.base_thickness - 0.1
     board_top = d.esp_board_z + d.esp_thickness
     z1 = board_top + 1.2
     cradle = block(x0 - t, x1 + t, y0 - t, y1 + t, z0, z1) - block(x0, x1, y0, y1, z0, z1 + 1)
-    plug = d.usb_plug_width + 0.5
-    cradle -= block(d.esp_x - plug / 2, d.esp_x + plug / 2, y1 - 0.01, y1 + t + 1, z0 + 0.1, z1 + 1)
-    for x in (x0, x1 - 1.5):
-        cradle += block(x, x + 1.5, y0, y1, z0, d.esp_board_z)
-    # Clips over the short ends, outside the socket.
-    cradle += block(x0, x1, y0 - 0.01, y0 + 1.0, board_top + 0.1, z1)
-    for x in (x0, d.esp_x + plug / 2):
-        cradle += block(x, x + (x1 - d.esp_x - plug / 2), y1 - 1.0, y1 + 0.01, board_top + 0.1, z1)
+    plug = d.usb_plug_width / 2 + 0.25
+    cradle -= block(x1 - 0.01, x1 + t + 1, d.esp_y - plug, d.esp_y + plug, z0 + 0.1, z1 + 1)
+    for y in (y0, y1 - 1.5):
+        cradle += block(x0, x1, y, y + 1.5, z0, d.esp_board_z)
+    for y in (y0 - 0.01, y1 - 1.0):
+        cradle += block(x0 + 3, x1 - 6, y, y + 1.01, board_top + 0.1, z1)
     return cradle
+
+
+def _socket_fork(d: Dims) -> Part:
+    """Holds the panel socket's flange against the back wall, and fills the notch under its nose."""
+    c = d.socket_clearance
+    flange_back = d.socket_flange_y - d.socket_flange_thickness - c
+    fw = d.socket_flange_width / 2
+    body_w = d.socket_body_width / 2 + c
+    z0, z1 = d.base_thickness - 0.1, d.socket_z + d.socket_flange_height / 2
+    fork = block(d.socket_x - fw, d.socket_x + fw, flange_back - d.socket_fork, flange_back, z0, z1)
+    fork -= block(
+        d.socket_x - body_w,
+        d.socket_x + body_w,
+        flange_back - d.socket_fork - 1,
+        flange_back + 1,
+        d.socket_z - d.socket_body_height / 2 - c,
+        z1 + 1,
+    )
+    # The flange stands on this ledge.
+    flange_bottom = d.socket_z - d.socket_flange_height / 2
+    fork += block(d.socket_x - fw, d.socket_x + fw, flange_back, d.back_inner_y, z0, flange_bottom)
+    nose_w = d.socket_nose_width / 2
+    fork += block(
+        d.socket_x - nose_w,
+        d.socket_x + nose_w,
+        d.back_inner_y - 0.01,
+        d.depth - 0.3,
+        z0,
+        d.socket_z - d.socket_nose_height / 2,
+    )
+    return fork
 
 
 def weight_box(d: Dims) -> tuple[float, float, float, float]:
@@ -499,11 +642,11 @@ def weight_box(d: Dims) -> tuple[float, float, float, float]:
     )
 
 
-def _weight_tray_top(d: Dims) -> float:
+def weight_tray_top(d: Dims) -> float:
     return d.base_thickness + d.weight_height + 0.3
 
 
-def _weight_lid_screws(d: Dims) -> list[tuple[float, float]]:
+def weight_lid_screws(d: Dims) -> list[tuple[float, float]]:
     x0, x1, y0, _ = weight_box(d)
     out = 0.3 + d.weight_tray_wall + 3.0
     return [(x0 - out, y0 + 5), (x1 + out, y0 + 5)]
@@ -512,11 +655,11 @@ def _weight_lid_screws(d: Dims) -> list[tuple[float, float]]:
 def _weight_tray(d: Dims) -> Part:
     x0, x1, y0, y1 = weight_box(d)
     t, c = d.weight_tray_wall, 0.3
-    z0, z1 = d.base_thickness - 0.1, _weight_tray_top(d)
+    z0, z1 = d.base_thickness - 0.1, weight_tray_top(d)
     tray = block(x0 - c - t, x1 + c + t, y0 - c - t, y1 + c + t, z0, z1) - block(
         x0 - c, x1 + c, y0 - c, y1 + c, z0 + 0.1, z1 + 1
     )
-    for x, y in _weight_lid_screws(d):
+    for x, y in weight_lid_screws(d):
         tray += post(x, y, z0, z1, 7.0)
     return tray
 
@@ -525,123 +668,22 @@ def weight_lid(d: Dims) -> Part:
     """Screwed over the weight tray, so the steel stays put when the box is dropped or upended."""
     x0, x1, y0, y1 = weight_box(d)
     out = 0.3 + d.weight_tray_wall
-    z0 = _weight_tray_top(d)
+    z0 = weight_tray_top(d)
     z1 = z0 + d.weight_lid_thickness
     lid = block(x0 - out, x1 + out, y0 - out, y1 + out, z0, z1)
-    for x, y in _weight_lid_screws(d):
+    for x, y in weight_lid_screws(d):
         lid += post(x, y, z0, z1, 8.0)
-        lid -= post(x, y, z0 - 1, z1 + 1, d.screw_diameter + 0.4)
+        lid -= _clearance(d, x, y, z0 - 1, z1 + 1)
     return lid
 
 
-def _clamp_y(d: Dims) -> tuple[float, float]:
-    y0 = d.esp_usb_y + 0.5 + d.usb_plug_length + 2.0
-    return (y0, y0 + d.cable_clamp_length)
+# ------------------------------------------------------------------------------------ reels
 
 
-def cable_clamp_screws(d: Dims) -> list[tuple[float, float]]:
-    y0, y1 = _clamp_y(d)
-    dx = d.cable_clamp_width / 2 - 3.0
-    return [(d.esp_x - dx, (y0 + y1) / 2), (d.esp_x + dx, (y0 + y1) / 2)]
-
-
-def _cable_bore(d: Dims) -> Part:
-    y0, y1 = _clamp_y(d)
-    return rod(d.esp_x, d.cable_z, y0 - 1, y1 + 1, d.cable_diameter - d.cable_squeeze)
-
-
-def _cable_saddle(d: Dims) -> Part:
-    """The lower half of the cable clamp, and a filler under the cable in the back wall's notch."""
-    y0, y1 = _clamp_y(d)
-    w = d.cable_clamp_width / 2
-    z0 = d.base_thickness - 0.1
-    saddle = block(d.esp_x - w, d.esp_x + w, y0, y1, z0, d.cable_z)
-    r = d.cable_diameter / 2
-    saddle += block(d.esp_x - r, d.esp_x + r, y1 - 0.01, d.depth - 0.3, z0, d.cable_z - r - 0.2)
-    return saddle
-
-
-def cable_clamp(d: Dims) -> Part:
-    y0, y1 = _clamp_y(d)
-    w = d.cable_clamp_width / 2
-    z0, z1 = d.cable_z, d.cable_z + d.cable_clamp_height
-    clamp = block(d.esp_x - w, d.esp_x + w, y0, y1, z0, z1) - _cable_bore(d)
-    for x, y in cable_clamp_screws(d):
-        clamp -= post(x, y, z0 - 1, z1 + 1, d.screw_diameter + 0.4)
-        clamp -= post(x, y, z1 - d.screw_head_height - 0.2, z1 + 1, d.screw_head_diameter + 0.4)
-    return clamp
-
-
-def _blank(d: Dims, y0: float, y1: float, outer: float) -> Part:
-    face = (
-        Plane.XZ
-        * Pos(d.cassette_x, d.cassette_bottom_z + d.cassette_height / 2)
-        * RectangleRounded(d.cassette_width, d.cassette_height, d.cassette_radius)
-    )
-    slab = Pos(0, y1, 0) * extrude(face, y1 - y0)
-    return fillet(slab.edges().filter_by_position(Axis.Y, outer - 0.01, outer + 0.01), d.rim_radius)
-
-
-def cassette_back(d: Dims) -> Part:
-    y = d.cassette_back_y
-    seat = y - d.back_skin
-    return _blank(d, seat, y, y) - rod(
-        d.cassette_x,
-        d.tag_z,
-        seat - 1,
-        seat + d.tag_thickness + d.tag_allowance,
-        d.tag_diameter + 2 * d.tag_allowance,
-    )
-
-
-def cassette(d: Dims) -> Part:
-    x, y, z = d.cassette_x, d.cassette_front_y, d.cassette_bottom_z
-    part = _blank(d, y, d.cassette_back_y - d.back_skin, y)
-    half = d.label_width / 2
-    bottom = z + d.label_bottom
-    part -= block(x - half, x + half, y - 1, y + d.relief, bottom, bottom + d.label_height)
+def reel_teeth(diameter: float) -> list[tuple[float, float]]:
+    """A toothed hub, like a cassette reel's, as an outline round (0, 0)."""
     teeth = []
     for i in range(12):
-        radius = d.reel_diameter * (0.16 if i % 2 else 0.25)
+        radius = diameter * (0.16 if i % 2 else 0.25)
         teeth.append((radius * cos(i * pi / 6), radius * sin(i * pi / 6)))
-    for cx in (x - d.reel_offset, x + d.reel_offset):
-        wheel = rod(cx, z + d.reel_z, y - 1, y + d.relief, d.reel_diameter)
-        wheel -= rod(cx, z + d.reel_z, y - 2, y + 2 * d.relief, d.reel_diameter * 0.65)
-        part -= wheel
-        hub = Plane.XZ * Pos(cx, z + d.reel_z) * Polygon(*teeth)
-        part -= Pos(0, y + d.relief, 0) * extrude(hub, 1 + d.relief)
-    gauge = (
-        Plane.XZ
-        * Pos(x, z + d.reel_z)
-        * RectangleRounded(d.tape_window, d.reel_diameter / 2, d.rim_radius)
-    )
-    part -= Pos(0, y + d.relief, 0) * extrude(gauge, 1 + d.relief)
-    for i in range(1, 4):
-        groove = (
-            Plane.XZ
-            * Pos(x, z + d.cassette_height - i * d.grip_pitch)
-            * RectangleRounded(d.finger_notch_width, d.grip_pitch / 2, d.grip_pitch / 5)
-        )
-        part -= Pos(0, y + d.relief, 0) * extrude(groove, 1 + d.relief)
-    w, h = d.shoe_width / 2, d.shoe_height
-    shoe = Plane.XZ * Pos(x, z) * Polygon((-w, -1), (w, -1), (w - h, h), (-w + h, h), align=None)
-    return part - Pos(0, y + d.relief, 0) * extrude(shoe, d.relief + 1)
-
-
-OUTSIDE = {
-    "sole": sole,
-    "cassette": cassette,
-    "cassette_back": cassette_back,
-    "base": base,
-    "key_bed": lambda d: Pos(d.deck_x, 0, 0) * key_bed(d),
-    "key_plate": lambda d: Pos(d.deck_x, 0, 0) * key_plate(d),
-    "front": front,
-    "body": body,
-}
-INSIDE = {
-    "key_spacer": lambda d: Pos(d.deck_x, 0, 0) * key_spacer(d),
-    "reader_carrier": lambda d: Pos(d.cassette_x, 0, 0) * reader_carrier(d),
-    "weight_lid": weight_lid,
-    "cable_clamp": cable_clamp,
-}
-PRINTED = OUTSIDE | INSIDE
+    return teeth

@@ -1,7 +1,7 @@
 # Design brief
 
-A screen-free music player for a two-year-old. She puts a picture cassette into the box, and her speaker
-plays the music or audiobook that belongs to the cassette. The box makes no sound itself: it reads the
+A screen-free music player for a two-year-old. She puts a picture cassette into the box, presses Play,
+and her speaker plays the music or audiobook that belongs to the cassette. The box makes no sound itself: it reads the
 cassette and Home Assistant does the rest.
 
 Two concepts share this brief and the electronics. [Concept A](concept-a-cassette-player.md) (a
@@ -16,37 +16,41 @@ buttons) follows.
 
 ## Behaviour
 
-Modelled on the Toniebox, without its ear-squeeze volume and tilt gestures.
+Modelled on the Toniebox, without its ear-squeeze volume and tilt gestures, and with a tape deck's
+Play key: a cassette going in only loads it. See [ADR 0008](adr/0008-play-key-no-auto-play.md).
 
-| She does                         | What happens                                                                                                        |
-| -------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| Puts a cassette in               | The cassette's content plays on her speaker.                                                                        |
-| Takes the cassette out           | The speaker pauses.                                                                                                 |
-| Puts the same cassette back      | Playback continues where it paused, even the next morning.                                                          |
-| Puts a different cassette in     | That cassette's content starts. An audiobook resumes at its saved position; a playlist starts from the first track. |
-| Presses **Next**                 | The next track.                                                                                                     |
-| Presses **Previous**             | The previous track.                                                                                                 |
-| Puts in a cassette nobody mapped | The status light flashes; the parent gets a notification with the cassette's tag ID.                                |
+| She does                         | What happens                                                                                    |
+| -------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Puts a cassette in               | Its title loads and the **Play** key lights up. Nothing plays yet.                              |
+| Presses **Play/Pause**           | The loaded title plays on her speaker. Pressed again, it pauses.                                |
+| Takes the cassette out           | The speaker pauses and the **Play** key goes dark.                                              |
+| Puts the same cassette back      | **Play** continues where it paused, even the next morning.                                      |
+| Puts a different cassette in     | **Play** starts it. An audiobook resumes at its saved position; a playlist starts from track 1. |
+| Presses **Next**                 | The next track.                                                                                 |
+| Presses **Previous**             | The previous track.                                                                             |
+| Puts in a cassette nobody mapped | The **Play** key flashes; the parent gets a notification with the cassette's tag ID.            |
 
-- Volume has no control on the box. Home Assistant sets it when a cassette starts and caps it.
-- Taking the cassette out is the only pause. There is no play/pause button.
+- Volume has no control on the box. Home Assistant sets it when a title starts and caps it.
+- Without a cassette, the keys do nothing.
 - A short loss of the tag (a wobbling cassette) must not pause: the box reports a removal only after the
   tag has been missing for a while (tuned on the prototype, around 0.5 s).
 
 ## Physical media
 
-- For concept A, each title gets a printed cassette, 100 × 70 × 14 mm. Glue an 80 × 30 mm
-  picture into the recessed face. The print and any laminate must fit within the recess.
-- Seal a round 25 mm NTAG213/215 inside the cassette under a permanently bonded back.
-  Removing the picture must never expose the tag. See [ADR 0007](adr/0007-picture-cassettes.md).
+- For concept A, each title gets a printed cassette, 100 × 76 × 12 mm, with a thick lip along its
+  top edge to hold it by. Stick an 80 × 26 mm picture into the recess in its face. The picture
+  and any laminate must fit within the 0.6 mm recess.
+- A round 25 mm NTAG213/215 lies sealed inside, held in a ring under a back that snaps in for
+  good: no glue, and removing the picture never exposes the tag. See
+  [ADR 0007](adr/0007-picture-cassettes.md).
 - The tag carries only its ID (NTAG213/215). See [ADR 0003](adr/0003-tag-is-only-an-id.md).
 
 ## Box
 
 - Powered by a USB-C cable, always on. See [ADR 0002](adr/0002-usb-power-no-battery.md).
-- Buttons: a big **Next** and a **Previous**, about 30 mm across, on one button plate held from
-  inside, so there is no cap to pry off.
-- One diffused status light.
+- Three keys, **Previous**, **Play/Pause** and **Next**, about 27 × 24 mm, on one key plate held
+  from inside, so there is no cap to pry off.
+- One status light, shining through the translucent **Play** key.
 - No exposed screws, no openings a finger or a crumb can get lost in, rounded edges.
 - Heavy and grippy enough that pushing a cassette in does not slide or tip it.
 
@@ -67,5 +71,5 @@ Modelled on the Toniebox, without its ear-squeeze volume and tilt gestures.
 
 ## Open questions
 
-- What the status light shows, beyond "unknown cassette".
+- How the Play key's light tells loaded from playing (steady and breathing, perhaps).
 - One fixed speaker, or a choice in Home Assistant?

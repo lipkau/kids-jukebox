@@ -1,7 +1,7 @@
 """Every dimension of concept A, in millimetres.
 
-Axes: X runs left to right as she faces the box, centred on 0. Y runs from the front of the player
-(0) to the back. Z runs up from the underside of the base (0); the rubber sole hangs below it.
+Axes: X runs left to right as she faces the player, centred on 0. Y runs from the front face (0)
+to the back. Z runs up from the underside of the base (0); the rubber sole hangs below it.
 """
 
 from dataclasses import dataclass
@@ -9,162 +9,193 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True)
 class Dims:
-    cassette_x: float = 54
-    cassette_width: float = 100
-    cassette_height: float = 70
-    cassette_depth: float = 14
-    cassette_radius: float = 5
-    rim_radius: float = 1
-    back_skin: float = 1.6
-    tag_diameter: float = 25
-    tag_thickness: float = 0.4
-    tag_allowance: float = 0.2
-    label_width: float = 80
-    label_height: float = 30
-    label_bottom: float = 21
-    relief: float = 0.6
-    reel_offset: float = 22
-    reel_z: float = 12
-    reel_diameter: float = 14
-    tape_window: float = 21
-    grip_pitch: float = 3
-    shoe_width: float = 66
-    shoe_height: float = 4
-    cassette_protrusion: float = 12
-    finger_notch_width: float = 38
-    grille_radius: float = 40
-    grille_pitch: float = 5
-    grille_slot: float = 3
-    grille_depth: float = 1
-    grille_z: float = 51
-
-    # --- Cassette pocket
-    pocket_side_clearance: float = 0.8  # each end of the cassette
-    pocket_face_clearance: float = 0.5  # each face of the cassette
-    # The side walls carry the grooves the pocket's back wall slides up into.
-    pocket_side_wall: float = 3.2
-    # The pocket's back wall is its own part, the reader carrier: printed flat, it needs no bridge.
-    # Thin, so the antenna sits close to the cassette.
-    pocket_back_wall: float = 1.2
-    carrier_groove_clearance: float = 0.2
-    # The frame around the window. Thicker than the shell wall so the slot clears the rounded
-    # front edge of the top by a flat land.
-    window_frame_thickness: float = 6.0
-    # The window frame covers this much of the cassette's ends and bottom edge.
-    window_overlap: float = 4.0
-    window_edge_radius: float = 1.5
-    # Below the funnel, the frame keeps this much material above the window.
-    window_top_margin: float = 2.0
-    # The funnel tapers from the top surface to the slot over this depth.
-    funnel_depth: float = 4.0
-    funnel_back: float = 4.0  # at the ends only: the reader sits right behind the middle
-    funnel_front: float = 1.0
-    funnel_ends: float = 4.0
-    # Material under the funnel's ends.
-    collar_floor: float = 1.0
-    # The cassette rests on ribs; crumbs fall between them, down the chute and out of the base.
-    ledge_rib_width: float = 2.0
-    ledge_rib_pitch: float = 10.0
-    ledge_rib_height: float = 2.0
-
-    # --- Shell
-    width: float = 228.0
-    height: float = 100.0  # top surface, without the handle
-    depth: float = 68.0
+    # --- Player shell: a soft, chunky box.
+    width: float = 240.0
+    height: float = 112.0  # the top surface, without the handle
+    depth: float = 64.0
     wall: float = 2.4
-    # The base covers the whole footprint; the walls stand on it.
     base_thickness: float = 4.0
-    # The front part's top strip runs this far back from the window face.
-    top_strip_depth: float = 34.0
-    edge_radius: float = 4.0
-    corner_radius: float = 8.0
-    # Lips that reach from one part into the next across a seam, so the seam cannot open or shift.
+    # Rounded edges that still print without supports. The front prints face down and the back
+    # cover back down, so where an edge meets the print bed it turns into a 45° bevel before it
+    # rounds over: seen from above, the corners; seen from the side, the top edges.
+    corner_radius: float = 16.0
+    corner_bevel: float = 10.0
+    edge_radius: float = 7.0
+    edge_bevel: float = 4.5
+    bed_radius: float = 1.5  # where a bevel meets the face on the bed
+    # The front reaches back to here; the back cover starts here.
+    seam_y: float = 46.0
+    # Lips reach from the back cover into the front, so the seam cannot open or shift.
     lip_thickness: float = 1.2
     lip_length: float = 4.0
     lip_clearance: float = 0.2
 
-    # --- Rubber sole: one TPU sheet over the whole underside, stuck on. It covers every screw and
-    # is too big to swallow, where separate feet would be small parts.
+    # --- Rubber sole: one TPU sheet over the whole underside, stuck on (ADR 0006).
     sole_thickness: float = 1.5
     sole_inset: float = 1.0
 
-    deck_x: float = -55
-    deck_margin: float = 3
-    key_depth: float = 25
-    key_radius: float = 4
-    arch_radius: float = 30
-    key_width: float = 30.0
+    # --- Cassette: a chunky body with a thick lip along its top edge, like a real cassette's.
+    # The lip is the grip, and it only fits above the slot, so the cassette goes in lip up.
+    cassette_width: float = 100.0
+    cassette_body_height: float = 64.0  # below the lip
+    cassette_thickness: float = 12.0
+    lip_height: float = 12.0
+    lip_back: float = 4.0  # how far the lip stands out behind the body
+    cassette_radius: float = 5.0
+    cassette_edge_radius: float = 1.0
+    cassette_skin: float = 1.6  # face and walls
+    # The back snaps into a rebate in the shell for good: hooks on the back spring into grooves
+    # inside the walls, where nothing can reach to release them.
+    back_thickness: float = 1.6
+    back_rim: float = 0.8  # the shell wall left outside the rebate
+    back_clearance: float = 0.1
+    hook_width: float = 8.0
+    hook_thickness: float = 1.2
+    hook_length: float = 8.0
+    hook_barb: float = 0.8
+    hook_pad: float = 2.0  # the wall is thickened here, so the groove leaves it strong
+    # The face details are recessed, so the shell prints face down. Print the first `relief` in a
+    # second colour and the details show in the shell's colour.
+    relief: float = 0.6
+    label_width: float = 82.0
+    label_height: float = 28.0
+    label_bottom: float = 24.0  # from the cassette's bottom edge
+    reel_z: float = 13.0
+    reel_offset: float = 24.0
+    reel_diameter: float = 15.0
+    tape_window: float = 22.0
+    shoe_width: float = 64.0  # the trapezoid along the bottom edge
+    shoe_height: float = 5.0
+    # NTAG213/215, 25 mm round. A ring on the back's inside holds it; a tube from the face stops
+    # it lifting out of the ring.
+    tag_diameter: float = 25.0
+    tag_thickness: float = 0.4
+    tag_clearance: float = 0.2
+    tag_ring_wall: float = 1.2
+    tag_ring_height: float = 1.4
+    presser_diameter: float = 22.0
+    # The lip floats this far above the player's top, so the cassette rests on its bottom edge.
+    lip_float: float = 1.0
+
+    # --- Cassette window and pocket
+    cassette_x: float = 46.0  # the pocket's centre line
+    pocket_side_clearance: float = 0.8
+    pocket_face_clearance: float = 0.5
+    pocket_side_wall: float = 3.2
+    pocket_back_wall: float = 1.2  # the reader carrier, between the cassette and the antenna
+    carrier_groove_clearance: float = 0.2
+    # The frame in front of the slot: deeper than the top edge's bevel, so a flat land remains.
+    window_frame_thickness: float = 9.5
+    window_overlap: float = 4.0
+    window_edge_radius: float = 2.0
+    window_top_gap: float = 12.0  # from the top surface
+    funnel_depth: float = 3.0
+    funnel_back: float = 3.0  # at the ends only: the reader sits right behind the middle
+    funnel_front: float = 0.8
+    funnel_ends: float = 2.5
+    collar_floor: float = 1.0
+    ledge_rib_width: float = 2.0
+    ledge_rib_pitch: float = 10.0
+    ledge_rib_height: float = 2.0
+
+    # --- Colour. The front prints face down, so its coloured shapes are inlays as deep as its
+    # first layers; the slicer gives them their colour.
+    inlay_depth: float = 0.8
+    bezel_width: float = 5.0  # round the window
+    bezel_radius: float = 8.0
+    # Speaker: a dark disc dotted with blind holes, in a light ring. Decoration only.
+    grille_radius: float = 36.0
+    grille_ring: float = 4.0
+    dot_diameter: float = 3.6
+    dot_pitch: float = 6.0
+    dot_depth: float = 1.6  # through the disc's colour into the shell's
+
+    # --- Keys on top: Previous, Play/Pause, Next, like a tape deck's. One plate carries all three
+    # on tongues that flex at their back edge. Print it in translucent PETG: the status light shines
+    # up through the Play key. The symbols are the plate's last layers, in another colour.
+    deck_x: float = -61.0  # the Play key's centre
+    key_y: float = 30.0
+    key_width: float = 27.0
+    key_depth: float = 24.0
+    key_radius: float = 6.0
+    key_pitch: float = 32.0
+    key_proud: float = 5.0
+    key_round: float = 3.0  # the caps' top edges
     key_hole_clearance: float = 0.6
-    key_spacing: float = 53.0  # centre to centre
-    key_proud: float = 5.0  # above the key bed top
-    key_symbol_height: float = 0.8
-    # The key plate: one printed part, both keys on tongues that flex at their back edge. Flat
-    # underneath, so it prints without supports; print it in translucent PETG so the status light
-    # shows through its lens.
+    key_symbol_height: float = 1.0
     key_plate_thickness: float = 1.6
-    key_tongue_width: float = 36.0
-    key_slot_width: float = 1.2  # the cut that frees each tongue
-    key_slot_root_diameter: float = 2.4  # a round end, so the flexing tongue does not crack there
-    # A stop under each tongue's free end, measured there. The cap centre, halfway along the
-    # tongue, moves half as far.
-    key_stop_gap: float = 1.4
-    switch_gap: float = 0.3  # between the tongue and the switch at rest
-    # Below the key plate, a spacer frame stands on the switch board and holds the plate up against
-    # the key bed top.
+    key_tongue_width: float = 29.0
+    key_tongue_length: float = 28.0
+    key_slot_width: float = 1.2
+    key_slot_root_diameter: float = 2.4
+    key_plate_frame: float = 2.0
+    key_stop_gap: float = 1.4  # under each tongue's free end
+    switch_gap: float = 0.3
     spacer_wall: float = 2.0
-    light_diameter: float = 10.0
-    pillar_diameter: float = 6.0
+    key_board_front_y: float = 5.0  # clear of the bevelled corners
+    # Fins on the front wall hold the switch board up: screws from below clamp the board, the
+    # spacer and the key plate against the top.
+    hanger_width: float = 6.0
+    hanger_y: float = 8.5  # the screw's centre
 
     # --- Tactile switches: 12 x 12 mm, 7.3 mm tall with the plunger. Verify against your part.
     switch_size: float = 12.0
     switch_height: float = 7.3
     switch_travel: float = 0.25
     switch_board_thickness: float = 1.6
-    # --- Status light: a WS2812B-style RGB LED on the switch board, under the lens.
+    # --- Status light: a WS2812B-style RGB LED under the Play key, in front of its switch.
     led_size: float = 5.0
     led_height: float = 1.6
+    led_offset: float = -9.0
 
     # --- NFC reader: Elechouse PN532 V3 module. Verify against your part.
     reader_width: float = 42.7
     reader_height: float = 40.4
     reader_thickness: float = 1.6
-    reader_component_height: float = 3.5  # on the back, away from the cassette
-    reader_header_length: float = 22.0  # pins and Dupont housings below the board
+    reader_component_height: float = 3.5
+    reader_header_length: float = 22.0
     reader_top_clearance: float = 0.5
     reader_rail_wall: float = 1.2
-    reader_rail_depth: float = 3.0  # how far the rail lips cover the board edge
+    reader_rail_depth: float = 3.0
     reader_clearance: float = 0.3
 
-    # --- ESP32: ESP32-C3 SuperMini. Verify against your part.
+    # --- ESP32-C3 SuperMini, lying along X with its USB-C socket to the right. Verify.
     esp_length: float = 22.5
     esp_width: float = 18.0
     esp_thickness: float = 1.2
-    esp_component_height: float = 3.2  # the USB-C socket is the tallest part
+    esp_component_height: float = 3.2
     esp_socket_width: float = 9.0
-    esp_standoff: float = 2.5  # room under the board for solder joints and the plug
+    esp_standoff: float = 2.5
     esp_cradle_wall: float = 1.6
-    esp_x: float = -18.0
-    esp_usb_y: float = 36.0  # the board's USB end; the plug runs back from here
-    usb_plug_length: float = 16.0  # plug and its strain boot
-    usb_plug_height: float = 7.0
+    esp_x0: float = 70.0  # the end away from the socket
+    esp_y: float = 35.0
+    usb_plug_length: float = 16.0  # the pigtail's plug and strain relief
+    usb_plug_height: float = 6.5
     usb_plug_width: float = 12.0
 
-    # --- Power cable: clamped between a saddle on the base and a screwed bar, so a pull drags
-    # the box and never reaches the plug.
-    cable_diameter: float = 4.0
-    cable_squeeze: float = 0.4  # the clamp's bore is this much smaller than the cable
-    cable_clamp_length: float = 8.0
-    cable_clamp_width: float = 20.0
-    cable_clamp_height: float = 5.0
+    # --- USB-C panel socket, low in the back wall, on a short pigtail to the ESP32. Its flange
+    # sits behind the wall, held there by a fork on the base: a pull on the cable loads the shell.
+    socket_x: float = 60.0
+    socket_z: float = 10.0
+    socket_flange_width: float = 30.0
+    socket_flange_height: float = 11.0
+    socket_flange_thickness: float = 1.6
+    socket_body_width: float = 12.5
+    socket_body_height: float = 7.5
+    socket_body_length: float = 14.0
+    socket_nose_width: float = 9.4
+    socket_nose_height: float = 3.6
+    socket_clearance: float = 0.2
+    socket_fork: float = 3.0
 
-    # --- Weight: steel in a tray at the back of the base, far from the antenna, under a lid.
-    weight_length: float = 40.0
-    weight_depth: float = 35.0
-    weight_height: float = 10.0
+    # --- Weight: steel in a tray behind the reader, under a screwed lid.
+    weight_length: float = 50.0
+    weight_depth: float = 24.0
+    weight_height: float = 12.0
+    weight_x: float = 15.0
     weight_tray_wall: float = 1.6
     weight_lid_thickness: float = 2.0
-    weight_x: float = -67.0  # centre; left of the cable and the ESP32, clear of the back boss
-    weight_back_gap: float = 4.0  # from the inside of the back wall
+    weight_back_gap: float = 4.0
 
     # --- Fasteners
     screw_diameter: float = 2.5  # M2.5 self-tapping into printed bosses
@@ -172,52 +203,56 @@ class Dims:
     screw_head_diameter: float = 5.0
     screw_head_height: float = 1.6
     boss_diameter: float = 7.0
-    boss_inset: float = 7.0  # boss centre from the outer wall faces
 
-    # --- Handle: solid, indented, no gap a hand fits through.
-    handle_width: float = 210.0
-    handle_depth: float = 14.0
+    # --- Handle: a light arch screwed on from inside. A web on the back cover closes it, because
+    # the player stays on its cable: a handle she can carry it by would pull the cable.
+    handle_width: float = 200.0
     handle_height: float = 36.0
-    handle_recess_width: float = 182.0
-    handle_recess_height: float = 23.0
-    handle_recess_depth: float = 8.0
+    handle_y: float = 50.0  # its front face
+    handle_bar: float = 11.0
+    handle_radius: float = 26.0
+    handle_round: float = 3.0
+    web_thickness: float = 2.4
 
     # --- Child safety limits (small-parts cylinder, 16 CFR 1501).
     small_parts_diameter: float = 31.7
     small_parts_depth: float = 57.0
-    # No metal closer than this to the reader's antenna.
-    metal_keepout: float = 20.0
+    metal_keepout: float = 20.0  # no metal this close to the reader's antenna
 
-    # ---------------------------------------------------------------- derived positions
-
-    @property
-    def cassette_back_y(self) -> float:
-        return self.pocket_back_y - self.pocket_face_clearance
+    # ---------------------------------------------------------------- shell
 
     @property
-    def cassette_front_y(self) -> float:
-        return self.cassette_back_y - self.cassette_depth
+    def under_top_z(self) -> float:
+        return self.height - self.wall
 
     @property
-    def tag_z(self) -> float:
-        return (self.reader_top_z + self.reader_bottom_z) / 2
+    def back_inner_y(self) -> float:
+        return self.depth - self.wall
+
+    @property
+    def boss_positions(self) -> dict[str, list[tuple[float, float]]]:
+        """Screw bosses, by the part that carries them. Screws go up through the base."""
+        corner = self.width / 2 - 9.5
+        side = self.width / 2 - 5.5
+        back = self.width / 2 - 12.0
+        return {
+            "front": [(-corner, 9.5), (corner, 9.5), (-side, 38.0), (side, 38.0)],
+            "body": [(-back, self.seam_y + 6), (back, self.seam_y + 6)],
+        }
+
+    # ---------------------------------------------------------------- pocket and cassette
 
     @property
     def pocket_gap(self) -> float:
-        return self.cassette_depth + 2 * self.pocket_face_clearance
+        return self.cassette_thickness + 2 * self.pocket_face_clearance
 
     @property
     def pocket_inner_width(self) -> float:
         return self.cassette_width + 2 * self.pocket_side_clearance
 
     @property
-    def window_face_y(self) -> float:
-        """The front face of the window frame."""
-        return 0.0
-
-    @property
     def pocket_front_y(self) -> float:
-        return self.window_face_y + self.window_frame_thickness
+        return self.window_frame_thickness
 
     @property
     def pocket_back_y(self) -> float:
@@ -228,12 +263,23 @@ class Dims:
         return self.pocket_back_y + self.pocket_back_wall
 
     @property
+    def cassette_front_y(self) -> float:
+        return self.pocket_front_y + self.pocket_face_clearance
+
+    @property
+    def cassette_back_y(self) -> float:
+        return self.cassette_front_y + self.cassette_thickness
+
+    @property
+    def cassette_height(self) -> float:
+        return self.cassette_body_height + self.lip_height
+
+    @property
     def cassette_bottom_z(self) -> float:
-        return self.height + self.cassette_protrusion - self.cassette_height
+        return self.height + self.lip_float - self.cassette_body_height
 
     @property
     def ledge_z(self) -> float:
-        """Top of the ledge ribs: the cassette rests here."""
         return self.cassette_bottom_z
 
     @property
@@ -242,15 +288,11 @@ class Dims:
 
     @property
     def window_top_z(self) -> float:
-        return self.height - self.funnel_depth - self.window_top_margin
+        return self.height - self.window_top_gap
 
     @property
     def window_width(self) -> float:
         return self.cassette_width - 2 * self.window_overlap
-
-    @property
-    def under_top_z(self) -> float:
-        return self.height - self.wall
 
     @property
     def reader_top_z(self) -> float:
@@ -261,22 +303,35 @@ class Dims:
         return self.reader_top_z - self.reader_height
 
     @property
+    def tag_z(self) -> float:
+        """The tag's centre, level with the reader's."""
+        return (self.reader_top_z + self.reader_bottom_z) / 2
+
+    @property
+    def tag_y(self) -> float:
+        """The tag's back face, on the inside of the cassette's back."""
+        return self.cassette_back_y - self.back_thickness
+
+    @property
     def rail_half_width(self) -> float:
-        """Half the width the reader and its rails take up behind the pocket."""
         return self.reader_width / 2 + self.reader_clearance + self.reader_rail_wall
 
-    @property
-    def key_y(self) -> float:
-        return 28.0
+    # ---------------------------------------------------------------- grille
 
     @property
-    def key_xs(self) -> tuple[float, float]:
-        """Previous on the left, Next on the right."""
-        return (-self.key_spacing / 2, self.key_spacing / 2)
+    def grille_z(self) -> float:
+        return (self.base_thickness + self.height) / 2
+
+    # ---------------------------------------------------------------- keys
+
+    @property
+    def key_xs(self) -> tuple[float, float, float]:
+        """Previous, Play/Pause, Next."""
+        return (self.deck_x - self.key_pitch, self.deck_x, self.deck_x + self.key_pitch)
 
     @property
     def key_plate_top_z(self) -> float:
-        return self.height - 2 * self.wall
+        return self.under_top_z
 
     @property
     def key_plate_bottom_z(self) -> float:
@@ -287,53 +342,56 @@ class Dims:
         return self.key_plate_bottom_z - self.switch_gap - self.switch_height
 
     @property
-    def key_plate_half_width(self) -> float:
-        return self.key_spacing / 2 + self.key_tongue_width / 2 + self.key_slot_width + 4.0
-
-    @property
-    def key_plate_y(self) -> tuple[float, float]:
-        return (5.0, 51.0)
-
-    @property
-    def key_hinge_y(self) -> float:
-        return self.key_y + self.key_tongue_width / 2
+    def switch_board_bottom_z(self) -> float:
+        return self.switch_board_top_z - self.switch_board_thickness
 
     @property
     def key_tongue_front_y(self) -> float:
-        return self.key_y - self.key_tongue_width / 2
+        return self.key_y - self.key_tongue_length / 2
 
     @property
-    def pillar_ys(self) -> tuple[float, float]:
-        """Pillars at X = 0, between the keys, in front of and behind the light. The back one stays
-        far enough forward that its screw keeps clear of the antenna."""
-        return (13.0, 43.0)
+    def key_hinge_y(self) -> float:
+        return self.key_tongue_front_y + self.key_tongue_length
 
     @property
-    def body_front_y(self) -> float:
-        """Where the body meets the front part."""
-        return self.window_face_y + self.top_strip_depth
+    def key_plate_half_width(self) -> float:
+        return (
+            self.key_pitch + self.key_tongue_width / 2 + self.key_slot_width + self.key_plate_frame
+        )
 
     @property
-    def back_inner_y(self) -> float:
-        return self.depth - self.wall
+    def key_plate_y(self) -> tuple[float, float]:
+        front = self.key_tongue_front_y - self.key_slot_width - self.key_plate_frame
+        return (front, self.key_hinge_y + 1.5)
+
+    @property
+    def hanger_xs(self) -> tuple[float, float]:
+        """Between the keys."""
+        return (self.deck_x - self.key_pitch / 2, self.deck_x + self.key_pitch / 2)
+
+    @property
+    def led_y(self) -> float:
+        return self.key_y + self.led_offset
+
+    # ---------------------------------------------------------------- electronics
 
     @property
     def esp_board_z(self) -> float:
         return self.base_thickness + self.esp_standoff
 
     @property
-    def cable_z(self) -> float:
-        """The cable's centre line, level with the USB socket."""
+    def esp_x1(self) -> float:
+        """The socket end."""
+        return self.esp_x0 + self.esp_length
+
+    @property
+    def esp_plug_z(self) -> float:
         return self.esp_board_z + self.esp_thickness + self.esp_component_height / 2
 
     @property
-    def boss_positions(self) -> dict[str, list[tuple[float, float]]]:
-        """Screw bosses, by the part that carries them. Screws go up through the base."""
-        x = self.width / 2 - self.boss_inset
-        return {
-            "front": [(-x, self.boss_inset), (x, self.boss_inset)],
-            "body": [(-x, self.depth - self.boss_inset), (x, self.depth - self.boss_inset)],
-        }
+    def socket_flange_y(self) -> float:
+        """The flange's face against the back wall."""
+        return self.back_inner_y
 
 
 DIMS = Dims()

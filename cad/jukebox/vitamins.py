@@ -4,26 +4,25 @@ from build123d import Part, Pos
 
 from .dims import Dims
 from .parts import (
-    _weight_lid_screws,
-    _weight_tray_top,
     block,
-    cable_clamp_screws,
+    handle_screws,
     post,
     rod,
     weight_box,
+    weight_lid_screws,
+    weight_tray_top,
 )
 
 
 def tag(d: Dims) -> Part:
-    seat = d.cassette_back_y - d.back_skin
-    return rod(d.cassette_x, d.tag_z, seat, seat + d.tag_thickness, d.tag_diameter)
+    return rod(d.cassette_x, d.tag_z, d.tag_y - d.tag_thickness, d.tag_y, d.tag_diameter)
 
 
 def picture(d: Dims) -> Part:
+    """The paper picture in the label recess."""
     x, y, z = d.cassette_x, d.cassette_front_y, d.cassette_bottom_z + d.label_bottom
-    return block(
-        x - d.label_width / 2, x + d.label_width / 2, y, y + d.relief, z, z + d.label_height
-    )
+    w = d.label_width / 2 - 1.0
+    return block(x - w, x + w, y + 0.2, y + d.relief, z + 1.0, z + d.label_height - 1.0)
 
 
 def reader(d: Dims) -> Part:
@@ -58,15 +57,14 @@ def reader_antenna(d: Dims) -> Part:
 
 def esp32(d: Dims) -> Part:
     half = d.esp_width / 2
-    y1 = d.esp_usb_y
     z0 = d.esp_board_z
-    board = block(d.esp_x - half, d.esp_x + half, y1 - d.esp_length, y1, z0, z0 + d.esp_thickness)
+    board = block(d.esp_x0, d.esp_x1, d.esp_y - half, d.esp_y + half, z0, z0 + d.esp_thickness)
     socket = d.esp_socket_width / 2
     usb = block(
-        d.esp_x - socket,
-        d.esp_x + socket,
-        y1 - 7.5,
-        y1 + 0.5,
+        d.esp_x1 - 7.5,
+        d.esp_x1 + 0.5,
+        d.esp_y - socket,
+        d.esp_y + socket,
         z0 + d.esp_thickness,
         z0 + d.esp_thickness + d.esp_component_height,
     )
@@ -74,15 +72,27 @@ def esp32(d: Dims) -> Part:
 
 
 def usb_plug(d: Dims) -> Part:
-    y0 = d.esp_usb_y + 0.5
+    """The pigtail's plug in the ESP32. Its cable loops back to the panel socket."""
+    x0 = d.esp_x1 + 0.5
     w, h = d.usb_plug_width / 2, d.usb_plug_height / 2
-    return block(d.esp_x - w, d.esp_x + w, y0, y0 + d.usb_plug_length, d.cable_z - h, d.cable_z + h)
+    z = d.esp_plug_z
+    return block(x0, x0 + d.usb_plug_length, d.esp_y - w, d.esp_y + w, z - h, z + h)
 
 
-def cable(d: Dims) -> Part:
-    """The power cable, squeezed to the clamp's bore, running out through the back."""
-    y0 = d.esp_usb_y + 0.5 + d.usb_plug_length
-    return rod(d.esp_x, d.cable_z, y0, d.depth + 15, d.cable_diameter - d.cable_squeeze)
+def usb_socket(d: Dims) -> Part:
+    """A USB-C panel socket: its nose through the back wall, its flange behind it."""
+    x, z = d.socket_x, d.socket_z
+    y = d.socket_flange_y
+    fw, fh = d.socket_flange_width / 2, d.socket_flange_height / 2
+    bw, bh = d.socket_body_width / 2, d.socket_body_height / 2
+    nw, nh = d.socket_nose_width / 2, d.socket_nose_height / 2
+    flange_back = y - d.socket_flange_thickness
+    body_front = flange_back - d.socket_body_length
+    return (
+        block(x - fw, x + fw, flange_back, y, z - fh, z + fh)
+        + block(x - nw, x + nw, y - 0.01, d.depth, z - nh, z + nh)
+        + block(x - bw, x + bw, body_front, flange_back + 0.01, z - bh, z + bh)
+    )
 
 
 def switches(d: Dims) -> list[Part]:
@@ -91,24 +101,30 @@ def switches(d: Dims) -> list[Part]:
     return [
         block(x - s, x + s, d.key_y - s, d.key_y + s, z0, z0 + 3.5)
         + post(x, d.key_y, z0 + 3.5, z0 + d.switch_height, 7.0)
-        for x in (d.deck_x + dx for dx in d.key_xs)
+        for x in d.key_xs
     ]
 
 
 def led(d: Dims) -> Part:
     s = d.led_size / 2
     z0 = d.switch_board_top_z
-    return Pos(d.deck_x, 0, 0) * block(-s, s, d.key_y - s, d.key_y + s, z0, z0 + d.led_height)
+    return block(d.deck_x - s, d.deck_x + s, d.led_y - s, d.led_y + s, z0, z0 + d.led_height)
 
 
 def switch_board(d: Dims) -> Part:
     half = d.key_plate_half_width
-    y0, y1 = d.key_plate_y
     z1 = d.switch_board_top_z
-    board = block(-half, half, y0, y1, z1 - d.switch_board_thickness, z1)
-    for y in d.pillar_ys:
-        board -= post(0, y, z1 - 5, z1 + 1, d.screw_diameter + 0.4)
-    return Pos(d.deck_x, 0, 0) * board
+    board = block(
+        d.deck_x - half,
+        d.deck_x + half,
+        d.key_board_front_y,
+        d.key_plate_y[1],
+        d.switch_board_bottom_z,
+        z1,
+    )
+    for x in d.hanger_xs:
+        board -= post(x, d.hanger_y, z1 - 5, z1 + 1, d.screw_diameter + 0.4)
+    return board
 
 
 def weight(d: Dims) -> Part:
@@ -131,10 +147,8 @@ def screws(d: Dims) -> list[Part]:
         for positions in d.boss_positions.values()
         for x, y in positions
     ]
-    board_bottom = d.switch_board_top_z - d.switch_board_thickness
-    found += [_screw(d, d.deck_x, y, board_bottom) for y in d.pillar_ys]
-    lid_top = _weight_tray_top(d) + d.weight_lid_thickness
-    found += [_screw(d, x, y, lid_top, up=False) for x, y in _weight_lid_screws(d)]
-    clamp_top = d.cable_z + d.cable_clamp_height - d.screw_head_height - 0.2
-    found += [_screw(d, x, y, clamp_top, up=False) for x, y in cable_clamp_screws(d)]
+    found += [_screw(d, x, d.hanger_y, d.switch_board_bottom_z) for x in d.hanger_xs]
+    lid_top = weight_tray_top(d) + d.weight_lid_thickness
+    found += [_screw(d, x, y, lid_top, up=False) for x, y in weight_lid_screws(d)]
+    found += [_screw(d, x, y, d.under_top_z) for x, y in handle_screws(d)]
     return found

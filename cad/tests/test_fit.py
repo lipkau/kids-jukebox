@@ -6,9 +6,9 @@ import pytest
 from build123d import Part, Pos
 
 from jukebox import vitamins
-from jukebox.assembly import Item, assemble
+from jukebox.assembly import COLOURED, PRINTED, Item, assemble
 from jukebox.dims import DIMS as D
-from jukebox.parts import OUTSIDE, PRINTED, block, post
+from jukebox.parts import block, handle_screws, post
 
 
 @pytest.fixture(scope="module")
@@ -46,6 +46,13 @@ def test_each_printed_part_is_one_valid_solid(items, name):
     assert len(shape.solids()) == 1
 
 
+@pytest.mark.parametrize("name", list(COLOURED))
+def test_each_colour_lies_against_its_part(items, name):
+    colour, owner = items[name], items[COLOURED[name][2]]
+    assert colour.shape.is_valid
+    assert colour.shape.distance_to(owner.shape) < 0.01
+
+
 def test_no_two_parts_occupy_the_same_space(items):
     clashes = []
     for a, b in combinations(items.values(), 2):
@@ -67,50 +74,72 @@ def test_screws_touch_no_bought_part(items):
     assert not clashes, clashes
 
 
+# ------------------------------------------------------------------------------- cassette
+
+
 def test_cassette_slides_through_well(items):
-    assert 0.8 <= D.pocket_gap - D.cassette_depth <= 2
+    assert 0.8 <= D.pocket_gap - D.cassette_thickness <= 2
     assert D.pocket_inner_width - D.cassette_width >= 1.2
     half = D.cassette_width / 2 + 0.5
-    sweep = block(
+    lip_z = D.cassette_bottom_z + D.cassette_body_height
+    body = block(
         D.cassette_x - half,
         D.cassette_x + half,
         D.cassette_front_y - 0.4,
         D.cassette_back_y + 0.4,
         D.ledge_z,
-        D.height + D.cassette_height,
+        lip_z + D.height,
     )
-    for name in ("front", "reader_carrier", "body"):
-        assert _overlap(sweep, items[name].shape) < 0.01
+    lip = block(
+        D.cassette_x - half,
+        D.cassette_x + half,
+        D.cassette_front_y - 0.4,
+        D.cassette_back_y + D.lip_back + 0.4,
+        lip_z,
+        lip_z + D.height,
+    )
+    for name in ("front", "reader_carrier", "body", "handle", "bezel"):
+        assert _overlap(body + lip, items[name].shape) < 0.01, name
 
 
-def test_sealed_tag(items):
-    tape = items["cassette"].shape + items["cassette_back"].shape
+def test_the_lip_is_a_grip_that_only_fits_above_the_slot(items):
+    top = items["cassette"].shape.bounding_box().max.Z
+    assert top - D.height >= D.lip_height
+    # Upside down, the lip is too thick for the slot.
+    assert D.cassette_thickness + D.lip_back > D.pocket_gap + 2.0
+    # With the cassette in, the lip floats over the top: nothing under it to pinch on.
+    assert D.lip_float >= 1.0
+
+
+def test_the_back_clicks_in_for_good(items):
+    shell = items["cassette"].shape
+    back = items["cassette_back"].shape
+    assert _overlap(shell, back) < 0.01
+    # Pulled 0.3 mm outwards, the barbs bite into their grooves' square faces.
+    assert _overlap(shell, Pos(0, 0.3, 0) * back) > 1.0
+    # The hooks flex without yielding as they snap in.
+    strain = 1.5 * D.hook_thickness * D.hook_barb / D.hook_length**2
+    assert strain <= 0.025
+
+
+def test_the_tag_is_sealed_in_and_cannot_rattle_out(items):
+    tape = items["cassette"].shape + items["cassette_face"].shape + items["cassette_back"].shape
     assert len(tape.solids()) == 1
-    assert len(tape.shells()) == 2
-    assert max(tape.shells(), key=lambda shell: shell.area).distance_to(items["tag"].shape) >= 0.99
+    # One outside skin; the tag lies in the hollow inside it.
+    outside = max(tape.shells(), key=lambda shell: shell.area)
+    assert outside.distance_to(items["tag"].shape) >= 1.0
+    # The tube from the face stops the tag before it can leave its ring.
+    loose = D.tag_clearance
+    assert D.tag_thickness + loose < D.tag_ring_height
+    assert D.presser_diameter < D.tag_diameter < D.presser_diameter + 2 * 3.0
 
 
-def test_picture_visible(items):
-    assert (
-        _overlap(Pos(0, -D.pocket_front_y, 0) * items["picture"].shape, items["front"].shape) < 0.01
-    )
+def test_the_picture_shows_through_the_window(items):
+    picture = items["picture"].shape.bounding_box()
+    sight = block(picture.min.X, picture.max.X, -5, picture.min.Y, picture.min.Z, picture.max.Z)
+    for name in ("front", "bezel"):
+        assert _overlap(sight, items[name].shape) < 0.01, name
     assert D.label_width > D.small_parts_depth
-
-
-def test_grille_is_blind(items):
-    r = D.grille_radius
-    probe = block(
-        D.deck_x - r, D.deck_x + r, D.grille_depth, D.wall, D.grille_z - r, D.grille_z + r
-    )
-    assert _overlap(probe, items["front"].shape) == pytest.approx(probe.volume)
-
-
-def test_the_cassette_can_be_gripped(items):
-    cassette_top = items["cassette"].shape.bounding_box().max.Z
-    # What sticks out, plus the finger notch in front of it.
-    assert cassette_top - D.height >= 10.0
-    assert cassette_top - D.window_top_z >= 15.0
-    assert D.finger_notch_width >= 20.0
 
 
 def test_the_cassette_rests_on_the_ledge(items):
@@ -133,47 +162,42 @@ def test_the_cassette_rests_on_the_ledge(items):
 def test_the_window_frame_holds_the_cassette_and_shows_the_picture():
     assert D.window_overlap >= 3.0
     assert D.window_bottom_z - D.cassette_bottom_z >= 3.0
-    shown = (
-        D.window_width * (D.window_top_z - D.window_bottom_z)
-        + D.cassette_width * D.cassette_protrusion
+    shown = D.window_width * (D.window_top_z - D.window_bottom_z) + D.cassette_width * (
+        D.lip_float + D.lip_height
     )
     assert shown / (D.cassette_width * D.cassette_height) >= 0.6
 
 
 def test_the_slot_has_no_knife_edge_at_the_front(items):
-    # Just under the top surface, away from the finger notch: frame material in front of the slot.
-    x = D.cassette_x + D.finger_notch_width / 2 + 10
-    probe = block(
-        x - 0.5, x + 0.5, D.window_face_y - 5, D.pocket_front_y, D.height - 0.6, D.height - 0.4
-    )
+    # Just under the top surface: frame material in front of the slot.
+    x = D.cassette_x + 30
+    probe = block(x - 0.5, x + 0.5, -5, D.pocket_front_y, D.height - 0.6, D.height - 0.4)
     land = probe & items["front"].shape
     assert land.solids()
     assert land.bounding_box().size.Y >= 1.0
 
 
 def test_crumbs_fall_through_the_ledge_and_out_of_the_base(items):
-    gap_x = (
-        D.cassette_x - D.pocket_inner_width / 2 + D.ledge_rib_pitch
-    )  # between the first two ribs
+    gap_x = D.cassette_x - D.pocket_inner_width / 2 + D.ledge_rib_pitch
     probe = block(
         gap_x - 1, gap_x + 1, D.pocket_front_y + 0.2, D.pocket_back_y - 0.2, -5, D.ledge_z + 1
     )
-    for name in ("front", "reader_carrier", "base", "sole", "key_bed", "body"):
+    for name in ("front", "reader_carrier", "base", "sole", "body"):
         assert _overlap(probe, items[name].shape) < 0.01, name
 
 
-def test_the_reader_antenna_sits_close_behind_the_cassette():
-    # Push the cassette all the way forward.
-    assert D.reader_front_y - D.pocket_front_y - D.cassette_depth + D.back_skin <= 5.0
+# --------------------------------------------------------------------------------- reader
+
+
+def test_the_reader_antenna_sits_close_behind_the_tag():
+    assert D.reader_front_y - D.tag_y <= 5.0
 
 
 def test_the_antenna_faces_the_middle_of_the_cassette():
     assert D.tag_z == pytest.approx((D.reader_top_z + D.reader_bottom_z) / 2)
-    cassette_middle = D.cassette_bottom_z + D.cassette_height / 2
-    reader_middle = (D.reader_top_z + D.reader_bottom_z) / 2
-    assert abs(cassette_middle - reader_middle) <= 10.0
-    tag_radius = 12.5  # a 25 mm round tag
-    assert D.reader_top_z >= cassette_middle + tag_radius - 1.0
+    middle = D.cassette_bottom_z + D.cassette_body_height / 2
+    assert abs(middle - D.tag_z) <= 10.0
+    assert D.reader_top_z >= D.tag_z + D.tag_diameter / 2
     assert D.reader_width <= D.cassette_width - 2 * D.window_overlap
 
 
@@ -184,7 +208,12 @@ def test_no_metal_near_the_antenna(items):
             assert item.shape.distance_to(antenna) >= D.metal_keepout, item.name
 
 
-@pytest.mark.parametrize("name", [*OUTSIDE, "picture", "reader_carrier"])
+# ------------------------------------------------------------------------------- safety
+
+
+@pytest.mark.parametrize(
+    "name", [*(n for n, (_, _, outside) in PRINTED.items() if outside), "picture"]
+)
 def test_nothing_she_can_reach_fits_the_small_parts_cylinder(items, name):
     size = items[name].shape.bounding_box().size
     dims = sorted((size.X, size.Y, size.Z))
@@ -206,17 +235,55 @@ def test_every_screw_from_below_is_recessed_and_under_the_sole(items):
         assert _overlap(column, sole) > 0, f"{item.name} is not under the sole"
 
 
-def test_the_keys_are_big_and_cannot_be_pulled_out():
-    assert D.key_width >= 30.0
-    # The tongue under each key is wider than the hole it pokes through.
+def test_the_handle_is_screwed_on_from_inside(items):
+    for x, y in handle_screws(D):
+        # Blind in the arch: solid plastic above the pilot's end.
+        above = post(x, y, D.height + D.screw_length - 1.5, D.height + D.screw_length + 1, 3.0)
+        assert _overlap(above, items["handle"].shape) == pytest.approx(above.volume, rel=0.01)
+    heads = [
+        i.shape.bounding_box()
+        for i in items.values()
+        if i.name.startswith("screw") and D.height < i.shape.bounding_box().max.Z
+    ]
+    assert len(heads) == len(handle_screws(D))
+    assert all(D.under_top_z > box.min.Z for box in heads)
+
+
+def test_the_handle_is_closed_by_the_web(items):
+    inner = D.handle_width / 2 - D.handle_bar
+    # Up to where the opening's corners start to round.
+    web = block(-inner + 1, inner - 1, D.depth - D.web_thickness, D.depth, D.height, D.height + 15)
+    assert _overlap(web, items["body"].shape) == pytest.approx(web.volume)
+
+
+# ----------------------------------------------------------------------------------- keys
+
+
+def test_three_big_keys_that_cannot_be_pulled_out():
+    assert len(D.key_xs) == 3
+    assert min(D.key_width, D.key_depth) >= 24.0
+    assert D.key_pitch - D.key_width >= 4.0
+    # The tongue under each key is wider and longer than the hole it pokes through.
     assert D.key_tongue_width > D.key_width + 2 * D.key_hole_clearance
+    assert D.key_tongue_front_y < D.key_y - D.key_depth / 2 - D.key_hole_clearance
 
 
 @pytest.mark.parametrize("x", D.key_xs)
 def test_each_key_stands_proud_with_its_raised_symbol(items, x):
-    plate = Pos(-D.deck_x, 0, 0) * items["key_plate"].shape
-    cap = plate & block(x - 16, x + 16, D.key_y - 16, D.key_y + 16, D.height, D.height + 10)
-    assert D.height + D.key_proud + D.key_symbol_height - 0.01 <= cap.bounding_box().max.Z
+    def top(name: str) -> float:
+        region = block(x - 16, x + 16, D.key_y - 16, D.key_y + 16, D.height, D.height + 20)
+        return (items[name].shape & region).bounding_box().max.Z
+
+    assert top("key_plate") == pytest.approx(D.height + D.key_proud)
+    assert top("key_symbols") == pytest.approx(D.height + D.key_proud + D.key_symbol_height)
+
+
+def test_the_play_key_glows():
+    """The status light sits under the Play key, clear of its switch."""
+    play = D.key_xs[1]
+    assert play == D.deck_x
+    assert abs(D.led_offset) + D.led_size / 2 <= D.key_depth / 2
+    assert abs(D.led_offset) - D.led_size / 2 >= D.switch_size / 2
 
 
 def test_the_stops_let_the_switch_click_but_take_a_slammed_key():
@@ -224,6 +291,15 @@ def test_the_stops_let_the_switch_click_but_take_a_slammed_key():
     cap_travel = D.key_stop_gap * lever
     needed = D.switch_gap + D.switch_travel
     assert needed + 0.1 <= cap_travel <= needed + 0.6
+
+
+def test_the_keys_sit_on_top_clear_of_the_pocket():
+    assert D.key_plate_top_z == D.height - D.wall
+    right = D.deck_x + D.key_plate_half_width
+    assert right < D.cassette_x - D.pocket_inner_width / 2 - D.pocket_side_wall
+
+
+# ------------------------------------------------------------------------------ the rest
 
 
 def test_the_weight_is_shut_in(items):
@@ -234,33 +310,30 @@ def test_the_weight_is_shut_in(items):
     assert lid.min.Y <= weight.min.Y and lid.max.Y >= weight.max.Y
 
 
-def test_the_cable_clamp_grips_the_cable():
-    assert 0.2 <= D.cable_squeeze <= 0.8
+def test_a_pull_on_the_cable_loads_the_shell(items):
+    socket = items["usb_socket"].shape.bounding_box()
+    assert abs(socket.max.Y - D.depth) < 0.01  # flush with the back
+    # The flange is bigger than the opening, and sits right against the wall's inside.
+    assert D.socket_flange_width > D.socket_nose_width + 10
+    assert D.socket_flange_height > D.socket_nose_height + 4
+    flange = block(
+        D.socket_x - D.socket_flange_width / 2,
+        D.socket_x + D.socket_flange_width / 2,
+        D.back_inner_y,
+        D.back_inner_y + 0.5,
+        D.socket_z - D.socket_flange_height / 2,
+        D.socket_z + D.socket_flange_height / 2,
+    )
+    assert _overlap(flange, items["body"].shape) > 0.5 * flange.volume
 
 
-def test_the_cable_leaves_through_the_back(items):
-    body = items["body"].shape
-    cable = items["cable"].shape
-    assert D.depth < cable.bounding_box().max.Y
-    assert _overlap(cable, body) < 0.01
-
-
-@pytest.mark.parametrize(
-    ("owner", "seam", "reach"),
-    [("body", D.body_front_y, -1)],
-)
+@pytest.mark.parametrize("owner,seam,reach", [("body", D.seam_y, -1)])
 def test_lips_reach_across_the_seams(items, owner, seam, reach):
     side = D.width / 2 - D.wall - D.lip_clearance - D.lip_thickness / 2
     y = seam + reach * D.lip_length / 2
     # The full thickness of the lip, part way up the side wall.
     probe = block(side - 0.5, side + 0.5, y - 0.2, y + 0.2, 25, 26)
     assert _overlap(probe, items[owner].shape) == pytest.approx(0.4, rel=0.01)
-
-
-def test_handle_is_closed_behind_indent(items):
-    half = D.handle_recess_width / 2
-    web = block(-half, half, D.depth - D.wall, D.depth, D.height, D.height + D.handle_recess_height)
-    assert _overlap(web, items["body"].shape) == pytest.approx(web.volume)
 
 
 def test_pilots_stay_open_where_the_well_meets_a_boss(items):
@@ -270,7 +343,6 @@ def test_pilots_stay_open_where_the_well_meets_a_boss(items):
             assert _overlap(pilot, items[name].shape) < 0.01
 
 
-def test_slim_player_with_keys_on_the_roof():
+def test_a_slim_chunky_player():
     assert D.depth <= 70
-    assert D.key_plate_top_z == D.height - 2 * D.wall
-    assert D.deck_x + max(D.key_xs) + D.key_width / 2 < D.cassette_x - D.pocket_inner_width / 2
+    assert D.height >= D.depth * 1.5
