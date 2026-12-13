@@ -26,8 +26,9 @@ even if the picture tears off. The owner asked for a cassette made of as few pie
 with the tag held without glue, and for the lip of a real cassette instead of grip grooves.
 
 Each title costs print time, about 45 cm³ of plastic if printed solid, and two parts. The hooks need
-testing: they bend less than 2 % as they snap in, well within what PETG takes, but their grip after
-drops and chewing is unproven.
+testing: they bend less than 2 % as they snap in, but the back prints flat, so they bend across
+their layer lines, PETG's weak direction. Print a back and a shell, click them together and pull
+before printing a library, and test the grip after drops and chewing.
 
 ## Alternatives
 

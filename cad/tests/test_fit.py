@@ -8,7 +8,7 @@ from build123d import Part, Pos
 from jukebox import vitamins
 from jukebox.assembly import COLOURED, PRINTED, Item, assemble
 from jukebox.dims import DIMS as D
-from jukebox.parts import block, handle_screws, post
+from jukebox.parts import block, handle_screws, post, weight_lid_screws, weight_tray_top
 
 
 @pytest.fixture(scope="module")
@@ -115,11 +115,11 @@ def test_the_back_clicks_in_for_good(items):
     shell = items["cassette"].shape
     back = items["cassette_back"].shape
     assert _overlap(shell, back) < 0.01
-    # Pulled 0.3 mm outwards, the barbs bite into their grooves' square faces.
-    assert _overlap(shell, Pos(0, 0.3, 0) * back) > 1.0
-    # The hooks flex without yielding as they snap in.
-    strain = 1.5 * D.hook_thickness * D.hook_barb / D.hook_length**2
-    assert strain <= 0.025
+    # Pulled 0.5 mm outwards, the barbs bite into their grooves' square faces.
+    assert _overlap(shell, Pos(0, 0.5, 0) * back) > 1.0
+    # The hooks flex without yielding as they snap in, with a printing error to spare.
+    assert D.hook_strain <= 0.02
+    assert D.groove_clearance >= 0.2 and D.back_clearance >= 0.2
 
 
 def test_the_tag_is_sealed_in_and_cannot_rattle_out(items):
@@ -287,10 +287,13 @@ def test_the_play_key_glows():
 
 
 def test_the_stops_let_the_switch_click_but_take_a_slammed_key():
-    lever = (D.key_hinge_y - D.key_y) / (D.key_hinge_y - D.key_tongue_front_y)
-    cap_travel = D.key_stop_gap * lever
+    # A tactile switch has no overtravel: the stop must land just after it bottoms out.
     needed = D.switch_gap + D.switch_travel
-    assert needed + 0.1 <= cap_travel <= needed + 0.6
+    assert needed + 0.05 <= D.key_cap_travel <= needed + 0.25
+
+
+def test_the_key_hinges_survive_years_of_presses():
+    assert D.key_hinge_strain <= 0.015
 
 
 def test_the_keys_sit_on_top_clear_of_the_pocket():
@@ -308,6 +311,22 @@ def test_the_weight_is_shut_in(items):
     assert 0 <= lid.min.Z - weight.max.Z <= 0.5
     assert lid.min.X <= weight.min.X and lid.max.X >= weight.max.X
     assert lid.min.Y <= weight.min.Y and lid.max.Y >= weight.max.Y
+
+
+def test_the_esp32_clips_in_and_stays(items):
+    assert D.clip_strain <= 0.02
+    assert D.clip_barb - 0.2 >= 0.5  # how far each barb reaches over the board
+    # The clips stand free, so they can spring: nothing else of the base is within reach.
+    base = items["base"].shape
+    probe = block(
+        D.esp_x0 + 3,
+        D.esp_x0 + 7,
+        D.esp_y - D.esp_width / 2 - 3.0,
+        D.esp_y - D.esp_width / 2 - D.clip_thickness - 0.2,
+        D.base_thickness + 1,
+        D.esp_board_z,
+    )
+    assert _overlap(probe, base) < 0.01
 
 
 def test_a_pull_on_the_cable_loads_the_shell(items):
@@ -334,6 +353,13 @@ def test_lips_reach_across_the_seams(items, owner, seam, reach):
     # The full thickness of the lip, part way up the side wall.
     probe = block(side - 0.5, side + 0.5, y - 0.2, y + 0.2, 25, 26)
     assert _overlap(probe, items[owner].shape) == pytest.approx(0.4, rel=0.01)
+
+
+def test_the_weight_lid_screws_find_open_pilots(items):
+    top = weight_tray_top(D)
+    for x, y in weight_lid_screws(D):
+        mouth = post(x, y, top - 2, top + 0.1, D.screw_diameter * 0.8)
+        assert _overlap(mouth, items["base"].shape) < 0.01
 
 
 def test_pilots_stay_open_where_the_well_meets_a_boss(items):

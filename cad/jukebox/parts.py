@@ -568,8 +568,10 @@ def base(d: Dims) -> Part:
         for x, y in positions:
             part -= _clearance(d, x, y, -1, top + 1)
             part -= post(x, y, -1, d.screw_head_height + 0.2, d.screw_head_diameter + 0.4)
+    # Open at the posts' tops, where the lid's screws come down into them.
+    pilot_bottom = weight_tray_top(d) + d.weight_lid_thickness - d.screw_length - 1
     for x, y in weight_lid_screws(d):
-        part -= _pilot(d, x, y, top + 2)
+        part -= _pilot(d, x, y, pilot_bottom, weight_tray_top(d) - pilot_bottom + 1)
     return part
 
 
@@ -583,20 +585,35 @@ def sole(d: Dims) -> Part:
 
 
 def _esp_cradle(d: Dims) -> Part:
-    """Holds the ESP32 on two ledges, with clips over its long edges; the socket end stays open."""
-    c, t = 0.3, d.esp_cradle_wall
+    """Holds the ESP32 on two ledges, between an end stop and two corner stops, under four clips.
+
+    The clips stand free of everything else, tall enough to spring aside as the board is pushed
+    down past them.
+    """
+    c, t = 0.2, d.clip_thickness
     x0, x1 = d.esp_x0 - c, d.esp_x1 + c
-    y0, y1 = d.esp_y - d.esp_width / 2 - c, d.esp_y + d.esp_width / 2 + c
+    y0, y1 = d.esp_y - d.esp_width / 2, d.esp_y + d.esp_width / 2
     z0 = d.base_thickness - 0.1
     board_top = d.esp_board_z + d.esp_thickness
-    z1 = board_top + 1.2
-    cradle = block(x0 - t, x1 + t, y0 - t, y1 + t, z0, z1) - block(x0, x1, y0, y1, z0, z1 + 1)
-    plug = d.usb_plug_width / 2 + 0.25
-    cradle -= block(x1 - 0.01, x1 + t + 1, d.esp_y - plug, d.esp_y + plug, z0 + 0.1, z1 + 1)
+    cradle = Part()
     for y in (y0, y1 - 1.5):
-        cradle += block(x0, x1, y, y + 1.5, z0, d.esp_board_z)
-    for y in (y0 - 0.01, y1 - 1.0):
-        cradle += block(x0 + 3, x1 - 6, y, y + 1.01, board_top + 0.1, z1)
+        cradle += block(x0 + 0.5, x1 - 0.5, y, y + 1.5, z0, d.esp_board_z)
+    cradle += block(x0 - t, x0, y0, y1, z0, board_top + 1.0)
+    for y in (y0, y1 - 2.0):
+        cradle += block(x1, x1 + t, y, y + 2.0, z0, board_top + 1.0)
+    w = d.clip_width / 2
+    for x in (x0 + 5.0, x1 - 7.0):
+        for side, edge in ((-1, y0), (1, y1)):
+            inner = edge + side * c
+            outer = inner + side * t
+            cradle += block(x - w, x + w, inner, outer, z0, board_top + 0.1)
+            barb = Polygon(
+                (outer, board_top + 0.1),
+                (inner - side * d.clip_barb, board_top + 0.1),
+                (outer, board_top + 0.1 + 2.0),
+                align=None,
+            )
+            cradle += Pos(x, 0, 0) * extrude(Plane.YZ * barb, w, both=True)
     return cradle
 
 

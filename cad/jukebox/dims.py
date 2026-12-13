@@ -48,11 +48,15 @@ class Dims:
     # inside the walls, where nothing can reach to release them.
     back_thickness: float = 1.6
     back_rim: float = 0.8  # the shell wall left outside the rebate
-    back_clearance: float = 0.1
+    back_clearance: float = 0.2
     hook_width: float = 8.0
-    hook_thickness: float = 1.2
+    hook_thickness: float = 1.0
     hook_length: float = 8.0
-    hook_barb: float = 0.8
+    hook_gap: float = 0.1  # between the straight hook and the wall it lies along
+    hook_barb: float = 0.5  # how far the barb stands out from the hook
+    barb_ramp: float = 1.2  # the lead-in, from the tip
+    barb_land: float = 0.6  # flat, between the ramp and the square catch
+    groove_clearance: float = 0.2
     hook_pad: float = 2.0  # the wall is thickened here, so the groove leaves it strong
     # The face details are recessed, so the shell prints face down. Print the first `relief` in a
     # second colour and the details show in the shell's colour.
@@ -114,7 +118,7 @@ class Dims:
     # on tongues that flex at their back edge. Print it in translucent PETG: the status light shines
     # up through the Play key. The symbols are the plate's last layers, in another colour.
     deck_x: float = -61.0  # the Play key's centre
-    key_y: float = 30.0
+    key_y: float = 29.0
     key_width: float = 27.0
     key_depth: float = 24.0
     key_radius: float = 6.0
@@ -125,11 +129,11 @@ class Dims:
     key_symbol_height: float = 1.0
     key_plate_thickness: float = 1.6
     key_tongue_width: float = 29.0
-    key_tongue_length: float = 28.0
+    key_tongue_length: float = 30.0
     key_slot_width: float = 1.2
     key_slot_root_diameter: float = 2.4
     key_plate_frame: float = 2.0
-    key_stop_gap: float = 1.4  # under each tongue's free end
+    key_stop_gap: float = 1.3  # under each tongue's free end
     switch_gap: float = 0.3
     spacer_wall: float = 2.0
     key_board_front_y: float = 5.0  # clear of the bevelled corners
@@ -165,8 +169,10 @@ class Dims:
     esp_thickness: float = 1.2
     esp_component_height: float = 3.2
     esp_socket_width: float = 9.0
-    esp_standoff: float = 2.5
-    esp_cradle_wall: float = 1.6
+    esp_standoff: float = 8.0  # high, so the clips are long enough to spring
+    clip_thickness: float = 1.2
+    clip_width: float = 4.0
+    clip_barb: float = 0.8  # from the post; 0.6 of it over the board
     esp_x0: float = 70.0  # the end away from the socket
     esp_y: float = 35.0
     usb_plug_length: float = 16.0  # the pigtail's plug and strain relief
@@ -313,6 +319,21 @@ class Dims:
         return self.cassette_back_y - self.back_thickness
 
     @property
+    def hook_strain(self) -> float:
+        """Peak bending strain in a hook as its barb rides over the wall: a cantilever from the
+        back to where the barb's land meets the wall."""
+        reach = self.hook_length - self.barb_ramp - self.barb_land
+        bend = self.hook_barb - self.hook_gap
+        return 1.5 * self.hook_thickness * bend / reach**2
+
+    @property
+    def clip_strain(self) -> float:
+        """Bending strain in an ESP32 clip as the board's edge pushes its barb aside."""
+        bend = self.clip_barb - 0.2
+        length = self.esp_standoff + self.esp_thickness + 0.1
+        return 1.5 * self.clip_thickness * bend / length**2
+
+    @property
     def rail_half_width(self) -> float:
         return self.reader_width / 2 + self.reader_clearance + self.reader_rail_wall
 
@@ -352,6 +373,20 @@ class Dims:
     @property
     def key_hinge_y(self) -> float:
         return self.key_tongue_front_y + self.key_tongue_length
+
+    @property
+    def key_cap_travel(self) -> float:
+        """How far a key's centre moves before its tongue lands on the stop."""
+        lever = (self.key_hinge_y - self.key_y) / (self.key_hinge_y - self.key_tongue_front_y)
+        return self.key_stop_gap * lever
+
+    @property
+    def key_hinge_strain(self) -> float:
+        """Bending strain where a pressed tongue flexes: the stretch between the cap's back edge
+        and the hinge, the only part of the tongue the cap does not stiffen."""
+        flex = self.key_hinge_y - (self.key_y + self.key_depth / 2)
+        angle = self.key_stop_gap / (self.key_hinge_y - self.key_tongue_front_y)
+        return self.key_plate_thickness / 2 * angle / flex
 
     @property
     def key_plate_half_width(self) -> float:

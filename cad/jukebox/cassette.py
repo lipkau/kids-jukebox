@@ -104,21 +104,26 @@ def _pad(d: Dims) -> Part:
 
 
 def _groove(d: Dims) -> Part:
-    w = d.hook_width / 2 + 0.2
+    w = d.hook_width / 2 + d.groove_clearance
     tip = _hook_tip_y(d)
-    return block(-w, w, tip - 0.2, tip + 1.9, d.hook_pad - d.hook_barb - 0.1, d.hook_pad + 0.01)
+    catch = tip + d.barb_ramp + d.barb_land
+    g = d.groove_clearance
+    depth = d.hook_barb - d.hook_gap + g
+    return block(-w, w, tip - g, catch + g, d.hook_pad - depth, d.hook_pad + 0.01)
 
 
 def _hook(d: Dims) -> Part:
     w = d.hook_width / 2
     tip = _hook_tip_y(d)
-    face = d.hook_pad + 0.1
+    face = d.hook_pad + d.hook_gap
     arm = block(-w, w, tip, d.tag_y + 0.01, face, face + d.hook_thickness)
+    land = tip + d.barb_ramp
+    catch = land + d.barb_land
     barb = Polygon(
         (tip, face),
-        (tip + 1.2, face - d.hook_barb),
-        (tip + 1.8, face - d.hook_barb),
-        (tip + 1.8, face + 0.01),
+        (land, face - d.hook_barb),
+        (catch, face - d.hook_barb),
+        (catch, face + 0.01),
         align=None,
     )
     return arm + extrude(Plane.YZ * barb, w, both=True)

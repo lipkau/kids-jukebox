@@ -37,7 +37,7 @@ Play key: a cassette going in only loads it. See [ADR 0008](adr/0008-play-key-no
 
 ## Physical media
 
-- For concept A, each title gets a printed cassette, 100 × 76 × 12 mm, with a thick lip along its
+- For concept A, each title gets a printed cassette, 100 × 76 × 16 mm, with a thick lip along its
   top edge to hold it by. Stick an 80 × 26 mm picture into the recess in its face. The picture
   and any laminate must fit within the 0.6 mm recess.
 - A round 25 mm NTAG213/215 lies sealed inside, held in a ring under a back that snaps in for
