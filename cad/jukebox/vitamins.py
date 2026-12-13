@@ -1,6 +1,6 @@
 """Stand-ins for the bought parts, sized from their datasheets, to check fit and clearances."""
 
-from build123d import Part
+from build123d import Part, Pos
 
 from .dims import Dims
 from .parts import (
@@ -14,12 +14,16 @@ from .parts import (
 )
 
 
-def card(d: Dims, thickness: float | None = None) -> Part:
-    """A card standing in the pocket, against its back wall."""
-    t = d.card_max_thickness if thickness is None else thickness
-    half = d.card_length / 2
-    y1 = d.pocket_back_y
-    return block(-half, half, y1 - t, y1, d.card_bottom_z, d.card_bottom_z + d.card_height)
+def tag(d: Dims) -> Part:
+    seat = d.cassette_back_y - d.back_skin
+    return rod(d.cassette_x, d.tag_z, seat, seat + d.tag_thickness, d.tag_diameter)
+
+
+def picture(d: Dims) -> Part:
+    x, y, z = d.cassette_x, d.cassette_front_y, d.cassette_bottom_z + d.label_bottom
+    return block(
+        x - d.label_width / 2, x + d.label_width / 2, y, y + d.relief, z, z + d.label_height
+    )
 
 
 def reader(d: Dims) -> Part:
@@ -40,14 +44,16 @@ def reader(d: Dims) -> Part:
     header = block(
         -10.2, 10.2, y0, y1 + 2.5, d.reader_bottom_z - d.reader_header_length, d.reader_bottom_z
     )
-    return pcb + parts + header
+    return Pos(d.cassette_x, 0, 0) * (pcb + parts + header)
 
 
 def reader_antenna(d: Dims) -> Part:
     """The antenna loop's area, on the board face that touches the pocket's back wall."""
     half = d.reader_width / 2
     y = d.reader_front_y
-    return block(-half, half, y, y + 0.1, d.reader_bottom_z, d.reader_top_z)
+    return Pos(d.cassette_x, 0, 0) * block(
+        -half, half, y, y + 0.1, d.reader_bottom_z, d.reader_top_z
+    )
 
 
 def esp32(d: Dims) -> Part:
@@ -85,14 +91,14 @@ def switches(d: Dims) -> list[Part]:
     return [
         block(x - s, x + s, d.key_y - s, d.key_y + s, z0, z0 + 3.5)
         + post(x, d.key_y, z0 + 3.5, z0 + d.switch_height, 7.0)
-        for x in d.key_xs
+        for x in (d.deck_x + dx for dx in d.key_xs)
     ]
 
 
 def led(d: Dims) -> Part:
     s = d.led_size / 2
     z0 = d.switch_board_top_z
-    return block(-s, s, d.key_y - s, d.key_y + s, z0, z0 + d.led_height)
+    return Pos(d.deck_x, 0, 0) * block(-s, s, d.key_y - s, d.key_y + s, z0, z0 + d.led_height)
 
 
 def switch_board(d: Dims) -> Part:
@@ -102,7 +108,7 @@ def switch_board(d: Dims) -> Part:
     board = block(-half, half, y0, y1, z1 - d.switch_board_thickness, z1)
     for y in d.pillar_ys:
         board -= post(0, y, z1 - 5, z1 + 1, d.screw_diameter + 0.4)
-    return board
+    return Pos(d.deck_x, 0, 0) * board
 
 
 def weight(d: Dims) -> Part:
@@ -126,7 +132,7 @@ def screws(d: Dims) -> list[Part]:
         for x, y in positions
     ]
     board_bottom = d.switch_board_top_z - d.switch_board_thickness
-    found += [_screw(d, 0, y, board_bottom) for y in d.pillar_ys]
+    found += [_screw(d, d.deck_x, y, board_bottom) for y in d.pillar_ys]
     lid_top = _weight_tray_top(d) + d.weight_lid_thickness
     found += [_screw(d, x, y, lid_top, up=False) for x, y in _weight_lid_screws(d)]
     clamp_top = d.cable_z + d.cable_clamp_height - d.screw_head_height - 0.2

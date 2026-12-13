@@ -17,7 +17,7 @@ uv run ruff check . && uv run ruff format --check .
 ```
 
 `out/` gets one STL and one STEP per printed part, `assembly.step` with the bought parts in place,
-and rendered views (`front.png`, `back.png`, `section.png`, `exploded.png`, `inside.png`). CI
+and rendered views (`cassette.png`, `loaded.png`, `front.png`, `back.png`, `section.png`, `exploded.png`, `inside.png`). CI
 builds the same files for every pull request and attaches them to the run as the `cad` artifact.
 
 When a change makes a requirement from the design brief checkable, add a test for it in

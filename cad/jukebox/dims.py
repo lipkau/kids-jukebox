@@ -1,6 +1,6 @@
 """Every dimension of concept A, in millimetres.
 
-Axes: X runs left to right as she faces the box, centred on 0. Y runs from the front of the key bed
+Axes: X runs left to right as she faces the box, centred on 0. Y runs from the front of the player
 (0) to the back. Z runs up from the underside of the base (0); the rubber sole hangs below it.
 """
 
@@ -9,30 +9,48 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True)
 class Dims:
-    # --- Card: ISO ID-1. Bare PVC cards are 0.76 mm, laminated ones up to about 1.5 mm.
-    card_length: float = 85.6
-    card_height: float = 54.0
-    card_min_thickness: float = 0.76
-    card_max_thickness: float = 1.5
-    # How far the card sticks out of the top. Kept short so the card's centre, where a small tag
-    # sits, stays close to the reader's centre; the finger notch makes up the grip.
-    card_protrusion: float = 12.0
-    # A notch through the frame's top bar in front of the card, for her thumb.
-    finger_notch_width: float = 24.0
+    cassette_x: float = 54
+    cassette_width: float = 100
+    cassette_height: float = 70
+    cassette_depth: float = 14
+    cassette_radius: float = 5
+    rim_radius: float = 1
+    back_skin: float = 1.6
+    tag_diameter: float = 25
+    tag_thickness: float = 0.4
+    tag_allowance: float = 0.2
+    label_width: float = 80
+    label_height: float = 30
+    label_bottom: float = 21
+    relief: float = 0.6
+    reel_offset: float = 22
+    reel_z: float = 12
+    reel_diameter: float = 14
+    tape_window: float = 21
+    grip_pitch: float = 3
+    shoe_width: float = 66
+    shoe_height: float = 4
+    cassette_protrusion: float = 12
+    finger_notch_width: float = 38
+    grille_radius: float = 40
+    grille_pitch: float = 5
+    grille_slot: float = 3
+    grille_depth: float = 1
+    grille_z: float = 51
 
-    # --- Card pocket
-    pocket_side_clearance: float = 0.8  # each end of the card
-    pocket_face_clearance: float = 0.5  # each face of the thickest card
+    # --- Cassette pocket
+    pocket_side_clearance: float = 0.8  # each end of the cassette
+    pocket_face_clearance: float = 0.5  # each face of the cassette
     # The side walls carry the grooves the pocket's back wall slides up into.
     pocket_side_wall: float = 3.2
     # The pocket's back wall is its own part, the reader carrier: printed flat, it needs no bridge.
-    # Thin, so the antenna sits close to the card.
+    # Thin, so the antenna sits close to the cassette.
     pocket_back_wall: float = 1.2
     carrier_groove_clearance: float = 0.2
     # The frame around the window. Thicker than the shell wall so the slot clears the rounded
     # front edge of the top by a flat land.
     window_frame_thickness: float = 6.0
-    # The window frame covers this much of the card's ends and bottom edge.
+    # The window frame covers this much of the cassette's ends and bottom edge.
     window_overlap: float = 4.0
     window_edge_radius: float = 1.5
     # Below the funnel, the frame keeps this much material above the window.
@@ -44,20 +62,20 @@ class Dims:
     funnel_ends: float = 4.0
     # Material under the funnel's ends.
     collar_floor: float = 1.0
-    # The card rests on ribs; crumbs fall between them, down the chute and out of the base.
+    # The cassette rests on ribs; crumbs fall between them, down the chute and out of the base.
     ledge_rib_width: float = 2.0
     ledge_rib_pitch: float = 10.0
     ledge_rib_height: float = 2.0
 
     # --- Shell
-    width: float = 130.0
-    height: float = 80.0  # top surface, without the handle
-    depth: float = 120.0
+    width: float = 228.0
+    height: float = 100.0  # top surface, without the handle
+    depth: float = 68.0
     wall: float = 2.4
     # The base covers the whole footprint; the walls stand on it.
     base_thickness: float = 4.0
     # The front part's top strip runs this far back from the window face.
-    top_strip_depth: float = 20.0
+    top_strip_depth: float = 34.0
     edge_radius: float = 4.0
     corner_radius: float = 8.0
     # Lips that reach from one part into the next across a seam, so the seam cannot open or shift.
@@ -70,13 +88,15 @@ class Dims:
     sole_thickness: float = 1.5
     sole_inset: float = 1.0
 
-    # --- Key bed: the step in front, holding Previous and Next.
-    step_depth: float = 50.0
-    step_height: float = 35.0
-    key_diameter: float = 30.0
-    key_hole_clearance: float = 0.6  # radial
-    key_spacing: float = 56.0  # centre to centre
-    key_proud: float = 3.0  # above the key bed top
+    deck_x: float = -55
+    deck_margin: float = 3
+    key_depth: float = 25
+    key_radius: float = 4
+    arch_radius: float = 30
+    key_width: float = 30.0
+    key_hole_clearance: float = 0.6
+    key_spacing: float = 53.0  # centre to centre
+    key_proud: float = 5.0  # above the key bed top
     key_symbol_height: float = 0.8
     # The key plate: one printed part, both keys on tongues that flex at their back edge. Flat
     # underneath, so it prints without supports; print it in translucent PETG so the status light
@@ -108,7 +128,7 @@ class Dims:
     reader_width: float = 42.7
     reader_height: float = 40.4
     reader_thickness: float = 1.6
-    reader_component_height: float = 3.5  # on the back, away from the card
+    reader_component_height: float = 3.5  # on the back, away from the cassette
     reader_header_length: float = 22.0  # pins and Dupont housings below the board
     reader_top_clearance: float = 0.5
     reader_rail_wall: float = 1.2
@@ -123,8 +143,8 @@ class Dims:
     esp_socket_width: float = 9.0
     esp_standoff: float = 2.5  # room under the board for solder joints and the plug
     esp_cradle_wall: float = 1.6
-    esp_x: float = 30.0
-    esp_usb_y: float = 88.0  # the board's USB end; the plug runs back from here
+    esp_x: float = -18.0
+    esp_usb_y: float = 36.0  # the board's USB end; the plug runs back from here
     usb_plug_length: float = 16.0  # plug and its strain boot
     usb_plug_height: float = 7.0
     usb_plug_width: float = 12.0
@@ -143,7 +163,7 @@ class Dims:
     weight_height: float = 10.0
     weight_tray_wall: float = 1.6
     weight_lid_thickness: float = 2.0
-    weight_x: float = -28.0  # centre; left of the cable and the ESP32, clear of the back boss
+    weight_x: float = -67.0  # centre; left of the cable and the ESP32, clear of the back boss
     weight_back_gap: float = 4.0  # from the inside of the back wall
 
     # --- Fasteners
@@ -155,11 +175,11 @@ class Dims:
     boss_inset: float = 7.0  # boss centre from the outer wall faces
 
     # --- Handle: solid, indented, no gap a hand fits through.
-    handle_width: float = 100.0
-    handle_depth: float = 18.0
-    handle_height: float = 14.0
-    handle_recess_width: float = 76.0
-    handle_recess_height: float = 8.0
+    handle_width: float = 210.0
+    handle_depth: float = 14.0
+    handle_height: float = 36.0
+    handle_recess_width: float = 182.0
+    handle_recess_height: float = 23.0
     handle_recess_depth: float = 8.0
 
     # --- Child safety limits (small-parts cylinder, 16 CFR 1501).
@@ -171,17 +191,29 @@ class Dims:
     # ---------------------------------------------------------------- derived positions
 
     @property
+    def cassette_back_y(self) -> float:
+        return self.pocket_back_y - self.pocket_face_clearance
+
+    @property
+    def cassette_front_y(self) -> float:
+        return self.cassette_back_y - self.cassette_depth
+
+    @property
+    def tag_z(self) -> float:
+        return (self.reader_top_z + self.reader_bottom_z) / 2
+
+    @property
     def pocket_gap(self) -> float:
-        return self.card_max_thickness + 2 * self.pocket_face_clearance
+        return self.cassette_depth + 2 * self.pocket_face_clearance
 
     @property
     def pocket_inner_width(self) -> float:
-        return self.card_length + 2 * self.pocket_side_clearance
+        return self.cassette_width + 2 * self.pocket_side_clearance
 
     @property
     def window_face_y(self) -> float:
         """The front face of the window frame."""
-        return self.step_depth
+        return 0.0
 
     @property
     def pocket_front_y(self) -> float:
@@ -196,17 +228,17 @@ class Dims:
         return self.pocket_back_y + self.pocket_back_wall
 
     @property
-    def card_bottom_z(self) -> float:
-        return self.height + self.card_protrusion - self.card_height
+    def cassette_bottom_z(self) -> float:
+        return self.height + self.cassette_protrusion - self.cassette_height
 
     @property
     def ledge_z(self) -> float:
-        """Top of the ledge ribs: the card rests here."""
-        return self.card_bottom_z
+        """Top of the ledge ribs: the cassette rests here."""
+        return self.cassette_bottom_z
 
     @property
     def window_bottom_z(self) -> float:
-        return self.card_bottom_z + self.window_overlap
+        return self.cassette_bottom_z + self.window_overlap
 
     @property
     def window_top_z(self) -> float:
@@ -214,7 +246,7 @@ class Dims:
 
     @property
     def window_width(self) -> float:
-        return self.card_length - 2 * self.window_overlap
+        return self.cassette_width - 2 * self.window_overlap
 
     @property
     def under_top_z(self) -> float:
@@ -235,7 +267,7 @@ class Dims:
 
     @property
     def key_y(self) -> float:
-        return self.step_depth / 2
+        return 28.0
 
     @property
     def key_xs(self) -> tuple[float, float]:
@@ -244,7 +276,7 @@ class Dims:
 
     @property
     def key_plate_top_z(self) -> float:
-        return self.step_height - self.wall
+        return self.height - 2 * self.wall
 
     @property
     def key_plate_bottom_z(self) -> float:
@@ -260,7 +292,7 @@ class Dims:
 
     @property
     def key_plate_y(self) -> tuple[float, float]:
-        return (self.wall + 0.5, self.step_depth - 1.0)
+        return (5.0, 51.0)
 
     @property
     def key_hinge_y(self) -> float:
@@ -274,7 +306,7 @@ class Dims:
     def pillar_ys(self) -> tuple[float, float]:
         """Pillars at X = 0, between the keys, in front of and behind the light. The back one stays
         far enough forward that its screw keeps clear of the antenna."""
-        return (9.0, 36.0)
+        return (13.0, 43.0)
 
     @property
     def body_front_y(self) -> float:
@@ -299,11 +331,7 @@ class Dims:
         """Screw bosses, by the part that carries them. Screws go up through the base."""
         x = self.width / 2 - self.boss_inset
         return {
-            "key_bed": [(-x, self.boss_inset), (x, self.boss_inset)],
-            "front": [
-                (-x, self.window_face_y + self.top_strip_depth / 2),
-                (x, self.window_face_y + self.top_strip_depth / 2),
-            ],
+            "front": [(-x, self.boss_inset), (x, self.boss_inset)],
             "body": [(-x, self.depth - self.boss_inset), (x, self.depth - self.boss_inset)],
         }
 

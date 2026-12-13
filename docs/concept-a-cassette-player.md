@@ -1,101 +1,69 @@
 # Concept A: cassette player
 
-A box shaped like a children's cassette player. Where the cassette would sit, a pocket in the front
-holds the picture card upright, so the picture shows what is playing. The card goes in from the top
-and sticks out far enough to pull it out again. The **Previous** and **Next** buttons sit on a step
-in front, where a cassette player has its transport keys.
+Drop a picture cassette into the slot on the right, picture facing forward. Pull it out to
+pause. The two piano keys on the left skip back and forward. The box is a remote for
+[Home Assistant](design-brief.md). The round grille is a pattern of blind grooves with
+1.4 mm of plastic behind them. There is no speaker or volume control.
 
-Everything in [the design brief](design-brief.md) applies. This page adds what is specific to A. The
-model is in [`cad/`](../cad/); every number below is a parameter in `cad/jukebox/dims.py`, and the
-tests in `cad/tests/test_fit.py` check the rules marked _tested_.
+The blue case is 228 mm wide, 68 mm deep and 100 mm high. The solid arch adds 36 mm and
+the TPU sole adds 1.5 mm. An 8 mm indentation suggests a handle without leaving a loop.
+The renders show a proposed colour scheme and a sample train print. The cream frame, grille
+accents and arrow colours are surface finishes. The STEP and STL files contain no paint.
 
-About 130 × 120 × 80 mm, plus a 14 mm handle.
+## Making a title
 
-## Card pocket
+1. Print the two halves of the 100 × 70 × 14 mm cassette. The reels, tape scale recess,
+   lower trapezoid and three grip grooves are part of the face. The scale markings are paint.
+2. Check the UID and read range of a 25 mm NTAG213 or 215 in the back pocket before bonding.
+   The model allows a 0.4 mm inlay with 0.2 mm clearance. Fix it inside and permanently
+   bond the full back to the face, including a continuous perimeter and a ring around the
+   pocket. Clamp flat for the adhesive's full cure. The pocket has 1 mm of plastic behind it.
+   See [ADR 0007](adr/0007-picture-cassettes.md).
+3. Glue an 80 × 30 mm picture into the front recess. Keep the whole stack including laminate
+   and adhesive within 0.6 mm. Trim for fit and bond every edge. The picture never retains
+   the tag. Map the UID to the title in Home Assistant.
 
-- The card stands in landscape, like a cassette in its window.
-- The slot is the thickest card plus 0.5 mm each side, so it takes 0.76 to 1.5 mm cards (_tested_).
-  A funnel at the top tapers in from the ends and the front, and from the back where the reader
-  isn't, so she can drop the card in without aiming.
-- The card rests on ribs and sticks out 12 mm. A notch in the frame's top bar, 24 mm wide, opens the
-  front of the card to her thumb, so there is about 18 mm to grip (_tested_). More sticking out
-  would move the card's middle, where a small tag sits, above the reader.
-- The window frame is 6 mm thick and overlaps the card's ends and bottom by 4 mm, and the picture
-  shows for about three quarters of its area (_tested_). The thickness leaves a flat land between
-  the slot and the rounded top edge, instead of a knife edge (_tested_).
-- She will post other things into it. Between the ribs, crumbs and small objects fall down a chute
-  and out through a slot in the base and the sole (_tested_).
+The filament target is about 20 g. Check slicer mass before committing to a library. The
+full-size back alone takes about 14 g in solid PETG, so expect to exceed the target with
+ordinary shells and sparse infill. Measure mass and test strength together.
 
-## Reader placement
+## Loading and reading
 
-- The reader's antenna stands parallel to the card, 1.2 mm behind the pocket's back wall: at most
-  3.7 mm from a card leaning against the frame (_tested_).
-- The reader's middle sits within 10 mm of the card's middle, and covers a 25 mm tag there
-  (_tested_). Geometry can't prove the read range: bench-test both card thicknesses and both ways
-  round before printing the shell.
-- No metal within 20 mm of the antenna: screws, weight and clamp sit low or far back (_tested_).
-- The pocket's back wall is its own part, the reader carrier, with rails the board slides up into.
-  The carrier slides up grooves in the pocket's side walls before the base goes on, and keepers on
-  the base stop the board sliding down.
+The funnel leads to a 101.6 × 15 mm well. The cassette stands on ribs, with 12 mm exposed
+and a 38 mm thumb opening. The window shows the whole print and both reels. The well walls
+separate the electronics from a straight chute through the base and sole. Lift the player to
+clear crumbs underneath.
 
-## Body
+The PN532 faces the tag through its 1.2 mm carrier. Even with the cassette against the front
+frame, the tag plane is at most 3.8 mm away. The model centres the tag on the board and checks
+20 mm clearance from the other metal hardware. Confirm the antenna location, harness routing
+and read range with the actual board. A reversed cassette puts the tag further away.
 
-- Five shell parts: the key bed (the step), the front part (window, pocket, chute), the body (back,
-  sides, top and handle), the base, and the sole. Lips reach across the seams between the key bed,
-  the front part and the body to keep them aligned (_tested_ that they are there). Whether the
-  seams stay shut when she pulls and twists is for the prototype to show.
-- Six M2.5 screws go up through the base into bosses. A TPU sole covers the whole underside and
-  every screw head (_tested_); see [ADR 0006](adr/0006-one-sole-instead-of-feet.md).
-- A handle shape on top, moulded solid and indented, with no gap a hand fits through.
-- The USB-C cable leaves at the back, low. Inside, a saddle on the base and a screwed bar clamp it
-  0.4 mm tighter than its diameter, so a pull drags the box instead of the plug (_tested_).
-- The ESP32 sits on ledges in a cradle, 2.5 mm above the base, with clips over its short ends.
-- About 110 g of steel in a tray at the back of the base, under a screwed lid (_tested_), keeps the
-  box from sliding or tipping when she pushes a card in.
-- No speaker grille yet; it was decoration only, and can come later as relief without holes.
+## Printing and assembly
 
-## Buttons and light
+Use PETG except for the TPU sole. The intended orientations avoid separate supports. Check
+the short bridges over grooves and rail lips in the slicer.
 
-- Both keys and the light's lens are one printed plate. Each 30 mm key sits on a tongue that flexes
-  at its back edge, with round ends to the slots so the root does not crack. The tongue is wider
-  than the key's hole, so the key can't be pulled out (_tested_).
-- A spacer frame under the plate stands on the switch board and holds the plate against the key
-  bed's top. Stops on the spacer catch each tongue after the switch clicks, so a slammed key loads
-  the stop, not the switch (_tested_).
-- Previous shows two raised triangles pointing left, Next two pointing right (_tested_).
-- The status light is an RGB LED on the switch board, under a lens in the key plate between the
-  keys. Print the plate in translucent PETG.
-- Untested: whether the tongues survive a two-year-old's pressing. Print a test plate in PETG first,
-  press it a few thousand times, and check that it doesn't creep or crack.
+- Print the front on its face and the rear shell on its back. Print the reader carrier on
+  the well face. Print the cassette face on its bond plane and the back with its pocket up.
+- Print the inset key bed upside down, the translucent key plate keys up, and the spacer flat.
+  Both 30 × 25 mm keys flex on tongues wider than their openings. The plate also diffuses
+  one RGB light. Fit the plate, spacer and switch board over the pillars and screw the board
+  down. The spacer stops the tongues after the switches click.
+- Slide the reader up the carrier rails and the carrier into the front grooves. Wire the
+  boards. Engage the side lips and bond the key bed against the underside of the roof across
+  the seam. Its flange overlaps the roof by 3 mm. Service the internals through the base.
+- Print the base, weight lid and sole flat and the cable clamp screw heads down. Screw the
+  lid over the 40 × 35 × 10 mm steel weight. Clip the ESP32 into its cradle, connect USB-C,
+  and screw the bar over the cable on its saddle. The nominal squeeze is 0.4 mm. Route the
+  cable through the low rear notch.
+- Align the reader keepers, fit the four base screws from below and bond the
+  [one-piece sole](adr/0006-one-sole-instead-of-feet.md) over all four heads.
 
-## Printing
+## Prototype checks
 
-| Part           | Orientation                             | Material         |
-| -------------- | --------------------------------------- | ---------------- |
-| key bed        | upside down, its top on the bed         | PETG             |
-| key plate      | flat, keys up                           | translucent PETG |
-| key spacer     | flat                                    | PETG             |
-| front part     | face down, the window face on the bed   | PETG             |
-| reader carrier | flat, the card's side on the bed        | PETG             |
-| body           | on its back                             | PETG             |
-| base           | flat                                    | PETG             |
-| sole           | flat                                    | TPU              |
-| weight lid     | flat                                    | PETG             |
-| cable clamp    | upside down, the screw heads' face down | PETG             |
-
-None of these should need supports. The CAD is code (build123d); see
-[ADR 0005](adr/0005-cad-as-code-with-build123d.md).
-
-## Assembly
-
-1. Slide the reader up the carrier's rails, and the carrier up the grooves in the front part.
-2. Put the key plate into the key bed, the spacer on it, and screw the switch board to the pillars.
-3. Put the weight in its tray and screw the lid on. Fit the ESP32 in its cradle, plug the cable in,
-   and screw the clamp over it.
-4. Stand the key bed, the front part and the body on the base, and screw them on from below.
-5. Stick the sole on.
-
-## Open
-
-- The wiring: how the reader's and switch board's cables reach the ESP32, and their room.
-- Whether the box slides or tips on a real table when she pushes a card in, with the weight in.
+The [fit tests](../cad/tests/test_fit.py) check nominal geometry. Before child use, verify
+adhesive and finish suitability, drop and chew resistance, finger access to the empty well,
+seam and sole retention, cable pull, stability and repeated key travel. Check that the tag
+stays inaccessible after abuse. The actual wiring, tolerances, flex life and strength of
+the bonded joints remain unverified.
