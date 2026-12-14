@@ -1,6 +1,6 @@
 """Stand-ins for the bought parts, sized from their datasheets, to check fit and clearances."""
 
-from build123d import Part, Pos
+from build123d import Part, Pos, Sphere
 
 from .dims import Dims
 from .parts import (
@@ -53,43 +53,51 @@ def reader_antenna(d: Dims) -> Part:
 
 
 def esp32(d: Dims) -> Part:
-    half = d.esp_width / 2
-    z0 = d.esp_board_z
-    board = block(d.esp_x0, d.esp_x1, d.esp_y - half, d.esp_y + half, z0, z0 + d.esp_thickness)
-    socket = d.esp_socket_width / 2
-    usb = block(
-        d.esp_x1 - 7.5,
-        d.esp_x1 + 0.5,
-        d.esp_y - socket,
-        d.esp_y + socket,
-        z0 + d.esp_thickness,
-        z0 + d.esp_thickness + d.esp_component_height,
+    x, y, z = d.esp_x, d.esp_end, d.esp_board_z
+    w = d.esp_width / 2
+    top = z + d.esp_thickness
+    pcb = block(x - w, x + w, d.esp_start, y, z, top)
+    for side in (-1, 1):
+        for i in range(19):
+            pcb -= post(
+                x + side * d.esp_rows / 2,
+                y - d.esp_first - i * d.esp_pitch,
+                z - 1,
+                top + 1,
+                d.esp_drill,
+            )
+    start = d.esp_start - d.esp_overhang
+    w = d.module_width / 2
+    pcb += block(x - w, x + w, start, start + d.module_length, top, top + d.module_height)
+    pcb += block(
+        x - w, x + w, start + d.module_length, y - d.esp_socket_length, top, top + d.esp_components
     )
-    return board + usb
-
-
-def usb_plug(d: Dims) -> Part:
-    """The pigtail's plug in the ESP32. Its cable loops back to the panel socket."""
-    x0 = d.esp_x1 + 0.5
-    w, h = d.usb_plug_width / 2, d.usb_plug_height / 2
-    z = d.esp_plug_z
-    return block(x0, x0 + d.usb_plug_length, d.esp_y - w, d.esp_y + w, z - h, z + h)
-
-
-def usb_socket(d: Dims) -> Part:
-    """A USB-C panel socket: its nose through the back wall, its flange behind it."""
-    x, z = d.socket_x, d.socket_z
-    y = d.socket_flange_y
-    fw, fh = d.socket_flange_width / 2, d.socket_flange_height / 2
-    bw, bh = d.socket_body_width / 2, d.socket_body_height / 2
-    nw, nh = d.socket_nose_width / 2, d.socket_nose_height / 2
-    flange_back = y - d.socket_flange_thickness
-    body_front = flange_back - d.socket_body_length
-    return (
-        block(x - fw, x + fw, flange_back, y, z - fh, z + fh)
-        + block(x - nw, x + nw, y - 0.01, d.depth, z - nh, z + nh)
-        + block(x - bw, x + bw, body_front, flange_back + 0.01, z - bh, z + bh)
+    w = d.esp_socket_width / 2
+    end = y + d.usb_projection
+    usb = block(x - w, x + w, end - d.esp_socket_length, end, top, top + d.esp_socket_height)
+    usb -= block(
+        x - w + 0.6, x + w - 0.6, y - 3, end + 1, top + 0.5, top + d.esp_socket_height - 0.5
     )
+    return pcb + usb
+
+
+def jack(d: Dims) -> Part:
+    """Shoulder, solder lug envelope, threaded barrel, washer and nut envelope."""
+    x, z, y = d.jack_x, d.jack_z, d.jack_seat
+    tip = y + d.jack_length
+    part = rod(x, z, y - d.jack_body, y, d.jack_shoulder)
+    part += rod(x, z, y - d.jack_total, y - d.jack_body, d.jack_shoulder)
+    part += rod(x, z, y, tip, d.jack_thread)
+    part += rod(x, z, d.jack_face, d.jack_face + d.washer_depth, d.jack_washer)
+    part += rod(
+        x,
+        z,
+        d.jack_face + d.washer_depth,
+        d.jack_face + d.washer_depth + d.nut_depth,
+        d.jack_shoulder,
+    )
+    part -= rod(x, z, tip - 10.1, tip + 1, d.jack_bore)
+    return part + rod(x, z, tip - 10.1, tip - 0.8, d.jack_pin)
 
 
 def switches(d: Dims) -> list[Part]:
@@ -124,9 +132,15 @@ def switches(d: Dims) -> list[Part]:
 
 
 def led(d: Dims) -> Part:
-    s = d.led_size / 2
-    z0 = d.switch_seat_top_z
-    return block(d.deck_x - s, d.deck_x + s, d.led_y - s, d.led_y + s, z0, z0 + d.led_height)
+    x, y, z = d.deck_x, d.led_y, d.switch_seat_top_z
+    center = z + d.led_height - d.led_lens / 2
+    lamp = post(x, y, z, z + d.led_flange, d.led_size)
+    lamp += post(x, y, z + d.led_flange, center, d.led_lens)
+    lamp += Pos(x, y, center) * Sphere(d.led_lens / 2)
+    for side in (-1, 1):
+        u = x + side * d.led_pitch / 2
+        lamp += block(u - 0.25, u + 0.25, y - 0.25, y + 0.25, z - d.led_tail, z)
+    return lamp
 
 
 def weight(d: Dims) -> Part:

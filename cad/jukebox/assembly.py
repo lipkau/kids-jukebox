@@ -67,9 +67,8 @@ def assemble(d: Dims) -> list[Item]:
         Item("tag", vitamins.tag(d), "#eeeeee"),
         Item("reader", vitamins.reader(d), "#c0392b"),
         Item("esp32", vitamins.esp32(d), "#2c3e50", metal=True),
-        Item("usb_plug", vitamins.usb_plug(d), "#222222", metal=True),
-        Item("usb_socket", vitamins.usb_socket(d), "#b8b8b8", metal=True),
-        Item("led", vitamins.led(d), "#ffffff", metal=True),
+        Item("jack", vitamins.jack(d), "#dadada", metal=True),
+        Item("led", vitamins.led(d), "#ffbf00", metal=True),
         Item("weight", vitamins.weight(d), "#7d7d7d", metal=True),
     ]
     items += [

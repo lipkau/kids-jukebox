@@ -43,21 +43,11 @@ class Dims:
     lip_back: float = 4.0  # how far the lip stands out behind the body
     cassette_radius: float = 5.0
     cassette_edge_radius: float = 1.0
-    cassette_skin: float = 1.6  # face and walls
-    # The back snaps into a rebate in the shell for good: hooks on the back spring into grooves
-    # inside the walls, where nothing can reach to release them.
-    back_thickness: float = 1.6
-    back_rim: float = 0.8  # the shell wall left outside the rebate
+    cassette_skin: float = 4.4
+    back_thickness: float = 2.0
+    back_rim: float = 1.6
     back_clearance: float = 0.2
-    hook_width: float = 8.0
-    hook_thickness: float = 1.2
-    hook_length: float = 8.0
-    hook_gap: float = 0.2  # between the straight hook and the wall it lies along
-    hook_barb: float = 0.5  # how far the barb stands out from the hook
-    barb_ramp: float = 1.2  # the lead-in, from the tip
-    barb_land: float = 0.8  # flat, between the ramp and the square catch
-    groove_clearance: float = 0.2
-    hook_pad: float = 2.0  # the wall is thickened here, so the groove leaves it strong
+    bond_gap: float = 0.2
     # The face details are recessed, so the shell prints face down. Print the first `relief` in a
     # second colour and the details show in the shell's colour.
     relief: float = 0.8
@@ -162,10 +152,17 @@ class Dims:
     switch_height: float = 7.3
     switch_travel: float = 0.3
     switch_seat_thickness: float = 1.6
-    # --- Status light: a WS2812B-style RGB LED under the Play key, in front of its switch.
-    led_size: float = 5.0
-    led_height: float = 1.6
-    led_offset: float = -9.0
+    # https://www.kingbrightusa.com/images/catalog/SPEC/WP710A10YD.pdf
+    led_size: float = 3.2
+    led_lens: float = 2.9
+    led_height: float = 4.6
+    led_flange: float = 1.0
+    led_pitch: float = 2.54
+    led_offset: float = -9.6
+    led_bore: float = 3.8
+    led_wire_hole: float = 1.2
+    led_wall: float = 1.2
+    led_tail: float = 5.0
 
     # --- NFC reader: Elechouse PN532 V3 module. Verify against your part.
     reader_width: float = 42.7
@@ -178,37 +175,57 @@ class Dims:
     reader_rail_depth: float = 3.0
     reader_clearance: float = 0.3
 
-    # --- ESP32-C3 SuperMini, lying along X with its USB-C socket to the right. Verify.
-    esp_length: float = 22.5
-    esp_width: float = 18.0
-    esp_thickness: float = 1.2
-    esp_component_height: float = 3.2
-    esp_socket_width: float = 9.0
-    esp_standoff: float = 8.0  # high, so the clips are long enough to spring
-    clip_thickness: float = 1.2
-    clip_width: float = 4.0
-    clip_clearance: float = 0.2
-    clip_barb: float = 0.8  # from the post; 0.6 of it over the board
-    esp_x0: float = 70.0  # the end away from the socket
-    esp_y: float = 36.0
-    usb_plug_length: float = 16.0  # the pigtail's plug and strain relief
-    usb_plug_height: float = 6.5
-    usb_plug_width: float = 12.0
+    # ESP32-DevKitC V4, without headers. No mounting holes.
+    # https://dl.espressif.com/dl/schematics/esp32_devkitc_v4_dimensions.pdf
+    esp_length: float = 48.26
+    esp_width: float = 27.94
+    esp_pitch: float = 2.54
+    esp_rows: float = 25.40
+    esp_first: float = 1.29
+    esp_overhang: float = 6.04
+    # https://documentation.espressif.com/esp32-wroom-32e_esp32-wroom-32ue_datasheet_en.pdf
+    module_width: float = 18
+    module_length: float = 25.5
+    module_height: float = 3.2
+    # Assembly allowances. The board drawing is a plan view only.
+    esp_thickness: float = 1.6
+    esp_drill: float = 1.0
+    esp_socket_width: float = 8.0
+    esp_socket_height: float = 3.0
+    esp_socket_length: float = 6.0
+    usb_projection: float = 1.0
+    esp_components: float = 4.0
+    esp_standoff: float = 10.0
+    esp_x: float = -64
+    esp_end: float = 58.0
+    clip_thickness: float = 1.6
+    clip_width: float = 1.6
+    clip_clearance: float = 0.3
+    clip_barb: float = 0.9
+    clip_offset: float = 10.5
+    usb_plug_height: float = 7
+    usb_plug_width: float = 13
+    usb_margin: float = 0.6
 
-    # --- USB-C panel socket, low in the back wall, on a short pigtail to the ESP32. Its flange
-    # sits behind the wall, held there by a fork on the base: a pull on the cable loads the shell.
-    socket_x: float = 60.0
-    socket_z: float = 10.5
-    socket_flange_width: float = 30.0
-    socket_flange_height: float = 11.0
-    socket_flange_thickness: float = 1.6
-    socket_body_width: float = 12.5
-    socket_body_height: float = 7.5
-    socket_body_length: float = 14.0
-    socket_nose_width: float = 9.4
-    socket_nose_height: float = 3.6
-    socket_clearance: float = 0.2
-    socket_fork: float = 3.0
+    # Same Sky PJ-005A, drawing p.2. 5/16-32 bushing.
+    # https://www.sameskydevices.com/product/resource/pj-005a.pdf
+    jack_x: float = -23
+    jack_z: float = 33
+    jack_thread: float = 7.9375
+    jack_length: float = 5.7
+    jack_shoulder: float = 10.8
+    jack_body: float = 10
+    jack_total: float = 15.5
+    jack_bore: float = 5.7
+    jack_pin: float = 2
+    jack_washer: float = 10.9
+    washer_depth: float = 0.5
+    nut_depth: float = 2
+    jack_panel: float = 2.8
+    jack_recess: float = 6
+    jack_well: float = 16
+    jack_boss: float = 28
+    jack_clearance: float = 0.25
 
     # --- Weight: steel in a tray behind the reader, under a shelf on the back cover.
     weight_length: float = 50.0
@@ -335,14 +352,6 @@ class Dims:
         return self.cassette_back_y - self.back_thickness
 
     @property
-    def hook_strain(self) -> float:
-        """Peak bending strain in a hook as its barb rides over the wall: a cantilever from the
-        back to where the barb's land meets the wall."""
-        reach = self.hook_length - self.barb_ramp - self.barb_land
-        bend = self.hook_barb - self.hook_gap
-        return 1.5 * self.hook_thickness * bend / reach**2
-
-    @property
     def clip_strain(self) -> float:
         """Bending strain in an ESP32 clip as the board's edge pushes its barb aside."""
         bend = self.clip_barb - self.clip_clearance
@@ -431,18 +440,20 @@ class Dims:
         return self.base_thickness + self.esp_standoff
 
     @property
-    def esp_x1(self) -> float:
-        """The socket end."""
-        return self.esp_x0 + self.esp_length
+    def esp_start(self) -> float:
+        return self.esp_end - self.esp_length
 
     @property
     def esp_plug_z(self) -> float:
-        return self.esp_board_z + self.esp_thickness + self.esp_component_height / 2
+        return self.esp_board_z + self.esp_thickness + self.esp_socket_height / 2
 
     @property
-    def socket_flange_y(self) -> float:
-        """The flange's face against the back wall."""
-        return self.back_inner_y
+    def jack_face(self) -> float:
+        return self.depth - self.jack_recess
+
+    @property
+    def jack_seat(self) -> float:
+        return self.jack_face - self.jack_panel
 
 
 DIMS = Dims()

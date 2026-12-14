@@ -2,6 +2,8 @@
 
 Status: accepted, 2026-12-12
 
+Partly superseded by [ADR 0010](0010-power-and-controller.md) for the supply connector.
+
 ## Decision
 
 The box runs from a USB-C cable and stays on and connected.

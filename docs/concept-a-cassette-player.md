@@ -11,7 +11,7 @@ The case is 240 mm wide, 64 mm deep and 112 mm high; the handle adds 36 mm and t
 1.6 mm. The cream arch prints with the cover. A web closes it from behind, because the
 player lives on its cable: a handle she could carry it by would pull the plug.
 
-![The back, with the web in the arch and the USB-C socket low down](images/concept-a/back.png)
+![The back, with the web in the arch and the recessed power jack and Micro-USB service opening](images/concept-a/back.png)
 
 ## Printing in colour
 
@@ -33,16 +33,20 @@ Leaving out a body leaves a hole.
 
 ## Making a title
 
-1. Print the cassette shell face down and its back flat, hooks up.
-2. Put a 25 mm NTAG213 or 215 into the ring on the back's inside. Push the back into the shell
-   until all six hooks click. It does not come apart again, so check the tag's ID first.
+1. Print the shell face down and the back ring up. Dry-fit and check for warp. Read the
+   25 mm NTAG213/215 before laying it flat inside the ring.
+2. Prepare both PETG lands per the adhesive maker. Apply a continuous bead of a structural
+   adhesive qualified on printed PETG around the entire shoulder. Clamp the back flush in
+   a flat jig through full cure. The land is 2.6 mm wide with a 0.2 mm bond line. Keep glue
+   off the tag. Reject gaps, proud edges or squeeze-out. Qualify the process destructively
+   on samples before making titles. See [ADR 0011](adr/0011-bonded-back.md).
 3. Stick an 80 × 26 mm picture into the face's recess, within 0.6 mm thick. Use laminated
    adhesive vinyl, which does not tear, and press it down over its whole area: peeled off, it
    rolls up small enough to swallow.
 4. Map the tag's ID to the title in Home Assistant.
 
 The cassette is 100 mm wide and 76 mm high including its lip. Its body is 12 mm thick, and the
-lip stands 4 mm proud of the back, so a rack for cassettes needs 16 mm slots. About 45 cm³ printed solid; expect around 35 g with normal walls and infill.
+lip stands 4 mm proud of the back, so a rack for cassettes needs 16 mm slots.
 See [ADR 0007](adr/0007-picture-cassettes.md).
 
 ![A picture cassette](images/concept-a/cassette.png)
@@ -56,8 +60,8 @@ above the top, where she pinches it. Upside down the lip does not fit the slot. 
 the picture and both reels. Crumbs fall between the ribs, down a chute and out through the base
 and sole; lift the player to clear them.
 
-The PN532 sits behind a 1.2 mm wall, its centre level with the tag. The tag lies 3.3 mm from
-the antenna, or 3.8 mm with the cassette against the front of the slot. The fit tests keep every
+The PN532 sits behind a 1.2 mm wall, its centre level with the tag. The tag lies 3.7 mm from
+the antenna, or 4.2 mm with the cassette against the front of the slot. The fit tests keep every
 other piece of metal at least 20 mm from the antenna. A cassette put in backwards has its tag about
 12 mm from the antenna; whether it still reads is for the prototype to show.
 
@@ -71,20 +75,41 @@ including the tangent at a bed round. The table gives nominal spans across the s
 Check bridge direction in preview, especially across the picture recess. Support recommendations
 are estimates pending a test print.
 
-| Print         | Bed face and build direction | Maximum overhang                               | Bridges in mm                                                                                           | Supports | Why separate                                                 |
-| ------------- | ---------------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------- | -------- | ------------------------------------------------------------ |
-| front         | Face, +Y                     | 90° at openings and rounds, 45° bevels         | Three key openings 28.2, dots 3.6, screw pilots 2.13, guide grooves 1.4                                 | No       | The window and keys need access from behind                  |
-| body          | Back including arch, −Y      | 90° at pilot crowns and bed rounds, 45° bevels | Two pilots 2.13                                                                                         | No       | Closes the slot from behind and traps the weight when fitted |
-| base          | Underside, +Z                | 90° at counterbores and 0.8 clip ledges        | Six head recesses 5.4 outer diameter with 2.9 through holes                                             | No       | Reader slides in from above before the shell goes on         |
-| sole          | Underside, +Z                | 0°                                             | None                                                                                                    | No       | Flexible screw cover comes off for service                   |
-| key_plate     | Tongue undersides, +Z        | 0°                                             | None                                                                                                    | No       | Captive flexures must move and transmit light                |
-| switch_tray   | Wiring side, +Z              | 0°                                             | None                                                                                                    | No       | Switches and wiring install before clamping the plate        |
-| cassette      | Picture side, +Y             | 90° at relief and bed round                    | Label 28, reel rings 2.55, hubs ≤7.5, window 7.5, shoe 2.4, dimples 3.6, lip line 1.2, groove steps 0.5 | No       | Shell protects the tag and provides the grip                 |
-| cassette_back | Outside, −Y                  | 90° at 0.5 barb steps                          | None                                                                                                    | No       | Seals the tag after printing without bridging over it        |
+| Print         | Bed face and build direction | Maximum overhang                               | Bridges in mm                                                                         | Supports | Why separate                                                 |
+| ------------- | ---------------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------- | -------- | ------------------------------------------------------------ |
+| front         | Face, +Y                     | 90° at openings and rounds, 45° bevels         | Three key openings 28.2, dots 3.6, screw pilots 2.13, guide grooves 1.4               | No       | The window and keys need access from behind                  |
+| body          | Back including arch, −Y      | 90° at pilot crowns and bed rounds, 45° bevels | Two pilots 2.13, jack recess 16 across its shoulder                                   | No       | Closes the slot from behind and traps the weight when fitted |
+| base          | Underside, +Z                | 90° at counterbores and 0.9 clip ledges        | Six head recesses 5.4 outer diameter with 2.9 through holes                           | No       | Reader slides in from above before the shell goes on         |
+| sole          | Underside, +Z                | 0°                                             | None                                                                                  | No       | Flexible screw cover comes off for service                   |
+| key_plate     | Tongue undersides, +Z        | 0°                                             | None                                                                                  | No       | Captive flexures must move and transmit light                |
+| switch_tray   | Wiring side, +Z              | 0°                                             | None                                                                                  | No       | Switches and wiring install before clamping the plate        |
+| cassette      | Picture side, +Y             | 90° at relief and bed round                    | Label 28, reel rings 2.55, hubs ≤7.5, window 7.5, shoe 2.4, dimples 3.6, lip line 1.2 | No       | Shell protects the tag and provides the grip                 |
+| cassette_back | Outside, −Y                  | 0°                                             | None                                                                                  | No       | Seals the tag after printing without bridging over it        |
 
-The rear cover reaches forward to the slot, eliminating the old 45 mm bridge. The 1.2 mm
-hooks bend by 0.3 mm over 6 mm of free length, giving 1.5% nominal outer-fibre strain.
+The rear cover reaches forward to the slot, eliminating the old 45 mm bridge.
 See [ADR 0009](adr/0009-integrated-mounts.md).
+
+### Electronics and hardware
+
+- One [Espressif ESP32-DevKitC V4](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32/esp32-devkitc/user_guide.html)
+  with [WROOM-32E](https://documentation.espressif.com/esp32-wroom-32e_esp32-wroom-32ue_datasheet_en.pdf).
+  Use bare holes or remove headers before fitting. Check the [board drawing](https://dl.espressif.com/dl/schematics/esp32_devkitc_v4_dimensions.pdf)
+  against the delivered revision. The PCB is 48.26 × 27.94 with two 19-way rows on
+  2.54 pitch, 25.4 apart and no mounting screws. Measure the assumed 1.6 PCB, 1 mm drills,
+  1 mm socket projection and 3 mm socket height. The 4 mm electronics envelope is provisional.
+- One [Same Sky PJ-005A](https://www.sameskydevices.com/product/resource/pj-005a.pdf)
+  with supplied washer and nut, regulated current-limited 5 V centre-positive supply,
+  5.5 × 2.1 plug (2 mm contact pin, 10.1 insertion depth). Check moulding fits the 16 mm well.
+  Include an inline fuse sized for the supply, wiring and measured peak current, reverse-polarity
+  MOSFET and overvoltage cutoff before 5V. Insulate and secure these inline parts clear of
+  the controls. Do not rely on the common barrel size to identify voltage.
+- One [Kingbright WP710A10YD](https://www.kingbrightusa.com/images/catalog/SPEC/WP710A10YD.pdf)
+  diffused yellow LED and 330 Ω series resistor. One lit key tells her what to press.
+  Mask the board power indicator internally if it leaks through. Use solid translucent
+  infill over the lamp and check brightness and spill into adjacent keys on the print.
+- Elechouse PN532 V3, 50 × 24 × 12 steel block, eight M2.5 × 10 self-tappers,
+  flexible insulated wire, heat shrink, sole adhesive and cassette adhesive.
+  Verify the reader outline, header orientation and solder heights against the actual module.
 
 ### Switches and assembly
 
@@ -99,16 +124,28 @@ if necessary.
 1. Seat the switches in the tray with the two bosses in the round holes. Feed the four legs
    through the square holes. Form the ends against the underside to retain them. Hand-wire
    terminals 1 and 3 of each switch to ground and its own GPIO with pull-up. Insulate the joints
-   and check continuity. Secure the prewired status LED in front of the centre switch and route
-   its leads through the centre tray hole.
-2. Fit the three keys through the top from inside. Clamp the plate with the tray using two
-   M2.5 × 10 mm self-tappers into the front fins. Fit the back cover from behind.
-3. Put the 50 × 24 × 12 mm steel weight in the base tray. Slide the PN532 down the rails,
-   antenna toward the cassette. Clip in the ESP32 and seat the USB-C socket in the fork.
-   Connect the pigtail, switches, LED and reader. Keep wiring away from the antenna face.
-4. Lower the shell straight onto the base, aligning the reader wall with the grooves, the shelf
-   over the weight and the rear notch over the socket. Fit six screws from below and stick the
-   [one-piece sole](adr/0006-one-sole-instead-of-feet.md) over their heads.
+   and check continuity. Use GPIO25, 26 and 27 in key order. Seat the lamp in the circular
+   collar at X −61, Y 19.4, Z 100.4. Feed its legs through separate holes, bend below the
+   floor, trim, sleeve and wire anode via 330 Ω to GPIO32, cathode to ground. Lead the
+   bundle down the left bay with slack for lifting the shell.
+2. Insert the keys from inside and clamp the tray to the front fins with two screws.
+   Insert the jack from inside the loose rear cover. Fit washer and nut from the rear
+   with a thin socket. Permanently lock the threads and encapsulate the nut to the well
+   with compatible insulating potting compound, keeping the plug path clear. Reject any
+   rotation or accessible loose hardware. Wire terminal 1 through protection to 5V,
+   2 to ground and insulate unused 3. Leave a flexible service loop on the left.
+3. Fit the weight in its tray. Slide the prewired reader down the rails, antenna forward,
+   header down. Set I²C and route SDA/SCL to GPIO21/22 with 3.3 V pull-ups, common ground
+   and module-rated supply. Run leads below the reader and around the weight, keeping
+   unrelated wiring 20 mm from the antenna. Solder the controller before clipping it
+   straight down, antenna forward, USB rearward. Check all four catches and both pin rows.
+4. With barrel power disconnected, flash ESPHome by Micro-USB. The rear opening is
+   14.2 × 8.2 for a slim 13 × 7 plug. Use OTA thereafter. **Disconnect the barrel supply
+   before every USB connection** per [Espressif](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32/esp32-devkitc/user_guide.html#power-supply-options).
+   Remove USB before reconnecting power. See [ADR 0010](adr/0010-power-and-controller.md).
+5. Mate the covers and lower onto the base, guiding the reader wall into its grooves and
+   the shelf over the weight. Keep loops clear of seams, clips and screw bosses. Drive six
+   screws from below and bond the full TPU sole over their heads.
 
 ![Section through Play with the tactile switch and light in the tray](images/concept-a/keys.png)
 
@@ -120,9 +157,9 @@ if necessary.
 
 The [fit tests](../cad/tests/test_fit.py) check the nominal geometry. Before she uses it, test:
 
-- the cassette hooks: drops, chewing, and whether a back ever comes off;
+- the cured joint after drops, wet ageing, chewing and edge peeling;
 - whether she can pick the picture's edge loose;
 - the read range with the real board, and with a cassette put in backwards;
 - the key stack's tolerances and the keys' feel after many presses;
-- drop, chew and tip resistance, seam and sole retention, and a pull on the cable;
+- drop, chew and tip resistance, seam and sole retention, and axial and lateral cable pulls, nut retention and connector heating;
 - the inlays' adhesion, if printed in several colours.

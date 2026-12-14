@@ -8,7 +8,7 @@ from build123d import Part, Pos
 from jukebox import vitamins
 from jukebox.assembly import COLOURED, PRINTED, Item, assemble
 from jukebox.dims import DIMS as D
-from jukebox.parts import block, post
+from jukebox.parts import block, esp_cradle, post, rod, usb_access
 
 
 @pytest.fixture(scope="module")
@@ -111,19 +111,22 @@ def test_the_lip_is_a_grip_that_only_fits_above_the_slot(items):
     assert D.lip_float >= 1.0
 
 
-def test_the_back_clicks_in_for_good(items):
-    shell = items["cassette"].shape
-    back = items["cassette_back"].shape
+def test_recessed_back_has_a_continuous_bonding_land(items):
+    shell, back = items["cassette"].shape, items["cassette_back"].shape
     assert _overlap(shell, back) < 0.01
-    # Pulled 0.5 mm outwards, the barbs bite into their grooves' square faces.
-    assert _overlap(shell, Pos(0, 0.5, 0) * back) > 1.0
-    # The hooks flex without yielding as they snap in, with a printing error to spare.
-    assert D.hook_strain <= 0.02
-    assert D.groove_clearance >= 0.2 and D.back_clearance >= 0.2
+    assert D.cassette_skin - D.back_rim - D.back_clearance >= 2.4
+    # Push through the adhesive gap and measure the actual seating area.
+    assert _overlap(shell, Pos(0, -D.bond_gap - 0.1, 0) * back) > 70
+    assert min(D.back_rim, D.back_thickness, D.tag_ring_wall) >= 1.2
 
 
 def test_the_tag_is_sealed_in_and_cannot_rattle_out(items):
     tape = items["cassette"].shape + items["cassette_face"].shape + items["cassette_back"].shape
+    # Fill the perimeter clearance with the specified adhesive.
+    assert len(tape.solids()) == 2
+    from jukebox.cassette import bond
+
+    tape += bond(D)
     assert len(tape.solids()) == 1
     # One outside skin; the tag lies in the hollow inside it.
     outside = max(tape.shells(), key=lambda shell: shell.area)
@@ -301,37 +304,50 @@ def test_the_weight_is_shut_in(items):
     assert _overlap(lifted, items["body"].shape) > weight.size.X * weight.size.Y * 0.15
 
 
-def test_the_esp32_clips_in_and_stays(items):
+def test_board_is_seated_and_captive(items):
+    board = items["esp32"].shape
+    holder = esp_cradle(D)
     assert D.clip_strain <= 0.02
-    assert D.clip_barb - 0.2 >= 0.5  # how far each barb reaches over the board
-    # The clips stand free, so they can spring: nothing else of the base is within reach.
-    base = items["base"].shape
-    probe = block(
-        D.esp_x0 + 3,
-        D.esp_x0 + 7,
-        D.esp_y - D.esp_width / 2 - 3.0,
-        D.esp_y - D.esp_width / 2 - D.clip_thickness - 0.2,
-        D.base_thickness + 1,
-        D.esp_board_z,
-    )
-    assert _overlap(probe, base) < 0.01
+    assert board.distance_to(holder) < 0.001
+    for axis in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1)):
+        for distance in (0.2, 0.5):
+            moved = Pos(*(v * distance for v in axis)) * board
+            assert (_overlap(moved, holder) > 0.01) == (distance > 0.2)
+    assert _overlap(Pos(0, 0, -0.1) * board, holder) > 1
 
 
-def test_a_pull_on_the_cable_loads_the_shell(items):
-    socket = items["usb_socket"].shape.bounding_box()
-    assert abs(socket.max.Y - D.depth) < 0.01  # flush with the back
-    # The flange is bigger than the opening, and sits right against the wall's inside.
-    assert D.socket_flange_width > D.socket_nose_width + 10
-    assert D.socket_flange_height > D.socket_nose_height + 4
-    flange = block(
-        D.socket_x - D.socket_flange_width / 2,
-        D.socket_x + D.socket_flange_width / 2,
-        D.back_inner_y,
-        D.back_inner_y + 0.5,
-        D.socket_z - D.socket_flange_height / 2,
-        D.socket_z + D.socket_flange_height / 2,
+def test_usb_service_plug_reaches_socket(items):
+    plug = usb_access(D)
+    assert plug.distance_to(items["esp32"].shape) < 0.001
+    for item in items.values():
+        assert _overlap(plug, item.shape) < 0.001, item.name
+    assert D.usb_margin >= 0.2
+
+
+def test_jack_loads_cover_in_both_directions(items):
+    jack, cover = items["jack"].shape, items["body"].shape
+    boss = rod(D.jack_x, D.jack_z, D.jack_seat, D.depth, D.jack_boss)
+    assert min(boss.distance_to(esp_cradle(D)), jack.distance_to(esp_cradle(D))) > 10
+    assert D.jack_panel >= 2.8
+    annulus = rod(D.jack_x, D.jack_z, D.jack_seat, D.jack_face, D.jack_boss) - rod(
+        D.jack_x, D.jack_z, D.jack_seat - 1, D.depth, D.jack_thread + 2 * D.jack_clearance
     )
-    assert _overlap(flange, items["body"].shape) > 0.5 * flange.volume
+    assert _overlap(cover, annulus) == pytest.approx(annulus.volume)
+    for shift in ((0, 0.2, 0), (0, -0.2, 0), (0.5, 0, 0), (0, 0, 0.5)):
+        assert _overlap(Pos(*shift) * jack, cover) > 0.1
+
+
+def test_led_has_a_seat_and_clear_light_path(items):
+    lamp, tray = items["led"].shape, items["switch_tray"].shape
+    assert _overlap(Pos(0, 0, -0.2) * lamp, tray) > 0.5
+    assert _overlap(Pos(0.5, 0, 0) * lamp, tray) > 0.01
+    tip = lamp.bounding_box().max.Z
+    assert tip + D.key_stop_gap < D.key_plate_bottom_z
+    ray = post(D.deck_x, D.led_y, tip, D.height + D.key_proud, 1.5)
+    assert _overlap(ray, items["key_plate"].shape) > 10
+    for name, item in items.items():
+        if name != "key_plate":
+            assert _overlap(ray, item.shape) < 0.001
 
 
 @pytest.mark.parametrize("owner,seam,reach", [("body", D.seam_y, -1)])
@@ -367,7 +383,6 @@ def test_coarse_print_dimensions():
             D.switch_seat_thickness,
             D.clip_thickness,
             D.tag_ring_wall,
-            D.hook_thickness,
             D.weight_tray_wall,
             D.ledge_rib_width,
         )
@@ -381,7 +396,6 @@ def test_coarse_print_dimensions():
             D.inlay_depth,
             D.relief,
             D.key_symbol_height,
-            D.barb_land,
         )
         >= 0.8 - 1e-8
     )
@@ -397,15 +411,13 @@ def test_coarse_print_dimensions():
     )
     assert (
         min(
-            D.hook_gap,
-            D.groove_clearance,
             D.back_clearance,
             D.lip_clearance,
             D.carrier_groove_clearance,
             D.reader_clearance,
             D.switch_clearance,
             D.key_hole_clearance,
-            D.socket_clearance,
+            D.jack_clearance,
             D.tag_clearance,
         )
         >= 0.2

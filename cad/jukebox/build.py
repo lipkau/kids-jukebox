@@ -35,7 +35,13 @@ def main(out: Path) -> None:
     render(outside, out / "loaded.png", 20, -114, "Cassette player")
     empty = [i for i in items if i.name not in CASSETTE]
     render(empty, out / "front.png", 12, -78, "Empty player")
-    render(outside, out / "back.png", 26, 120, "Back")
+    render(
+        outside + [i for i in items if i.name in {"jack", "esp32"}],
+        out / "back.png",
+        10,
+        102,
+        "Back",
+    )
     render(
         items,
         out / "section.png",
@@ -52,21 +58,31 @@ def main(out: Path) -> None:
         "Section through the Play key, from the left",
         cut_x=DIMS.deck_x,
     )
-    lift = {"key_plate": (0, 0, 40), "key_symbols": (0, 0, 40), "switch_tray": (0, 0, 20)}
+    lift = {"key_plate": (0, 0, 72), "key_symbols": (0, 0, 72), "switch_tray": (0, 0, 20)}
     explode = {
         "sole": (0, 0, -30),
+        "jack": (160, 60, 40),
+        "led": (0, 0, 42),
+        **dict.fromkeys(("switch_0", "switch_1", "switch_2"), (0, 0, 20)),
         **lift,
-        "handle": (0, 60, 40),
+        "handle": (160, 60, 40),
         "front": (0, -60, 25),
         "bezel": (0, -60, 25),
         "speaker": (0, -60, 25),
         "speaker_ring": (0, -60, 25),
-        "body": (0, 60, 40),
+        "body": (160, 60, 40),
         **dict.fromkeys(CASSETTE, (0, -30, 140)),
     }
-    render(items, out / "exploded.png", 25, -55, "Exploded", offsets=explode)
-    inside = [i for i in items if not i.outside or i.name in ("base", "key_plate", "key_symbols")]
-    render([i for i in inside if i.name != "tag"], out / "inside.png", 36, 118, "Without the shell")
+    render(items, out / "exploded.png", 24, 105, "Exploded", offsets=explode)
+    inside = [i for i in items if not i.outside or i.name in ("base",)]
+    render(
+        [i for i in inside if i.name != "tag"],
+        out / "inside.png",
+        54,
+        105,
+        "Base and switch tray, LED lifted",
+        offsets={"led": (0, 0, 8)},
+    )
 
     for item in items:
         if not item.printed:

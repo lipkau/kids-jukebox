@@ -414,7 +414,17 @@ def switch_tray(d: Dims) -> Part:
         rim -= block(x - r, x + r, y - r, y + r, z0 - 1, z1)
         if x == d.deck_x:
             rim -= block(x - r, x + r, y - outer_r - 1, y, z0 - 1, z1)
-            floor -= post(x, d.led_y, d.switch_seat_bottom_z - 1, z0 + 1, d.lead_slot)
+            bore = d.led_bore
+            floor += post(x, d.led_y, z0, z0 + d.seat_depth, bore + 2 * d.led_wall)
+            floor -= post(x, d.led_y, z0, z1, bore)
+            for sign in (-1, 1):
+                floor -= post(
+                    x + sign * d.led_pitch / 2,
+                    d.led_y,
+                    d.switch_seat_bottom_z - 1,
+                    z0 + 1,
+                    d.led_wire_hole,
+                )
         for side in (-1, 1):
             v = y + side * d.locator_pitch / 2
             floor -= post(
@@ -497,17 +507,11 @@ def body(d: Dims) -> Part:
     part += block(x0, x1, y0, d.back_inner_y, top, top + d.weight_shelf_thickness)
     for x, y in d.boss_positions["body"]:
         part -= _pilot(d, x, y, d.base_thickness)
-    # The socket's opening: a notch up from the wall's foot, so the wall drops over the socket.
-    c = d.socket_clearance
-    nose_w, nose_h = d.socket_nose_width / 2 + c, d.socket_nose_height / 2 + c
-    part -= block(
-        d.socket_x - nose_w,
-        d.socket_x + nose_w,
-        d.back_inner_y - 1,
-        d.depth + 1,
-        d.base_thickness - 1,
-        d.socket_z + nose_h,
-    )
+    x, z = d.jack_x, d.jack_z
+    part += rod(x, z, d.jack_seat, d.depth, d.jack_boss)
+    part -= rod(x, z, d.jack_face, d.depth + 1, d.jack_well)
+    part -= rod(x, z, d.jack_seat - 1, d.depth + 1, d.jack_thread + 2 * d.jack_clearance)
+    part -= usb_access(d, d.usb_margin)
     return part
 
 
@@ -545,9 +549,8 @@ def base(d: Dims) -> Part:
         part += block(
             x - 2, x + 2, y0, y0 + d.reader_thickness + 1.5, top - 0.1, d.reader_bottom_z - 0.2
         )
-    part += _esp_cradle(d)
+    part += esp_cradle(d)
     part += _weight_tray(d)
-    part += _socket_fork(d)
 
     pw = d.pocket_inner_width / 2
     # Whatever falls down the chute leaves through here.
@@ -570,68 +573,43 @@ def sole(d: Dims) -> Part:
     )
 
 
-def _esp_cradle(d: Dims) -> Part:
-    """Holds the ESP32 on two ledges, between an end stop and two corner stops, under four clips.
+def usb_access(d: Dims, margin: float = 0) -> Part:
+    w, h = d.usb_plug_width / 2 + margin, d.usb_plug_height / 2 + margin
+    return block(
+        d.esp_x - w,
+        d.esp_x + w,
+        d.esp_end + d.usb_projection,
+        d.depth + 10,
+        d.esp_plug_z - h,
+        d.esp_plug_z + h,
+    )
 
-    The clips stand free of everything else, tall enough to spring aside as the board is pushed
-    down past them.
-    """
+
+def esp_cradle(d: Dims) -> Part:
+    """End clips flank the antenna and USB. Leave both rows free for solder tails."""
+    x, y0, y1 = d.esp_x, d.esp_start, d.esp_end
     c, t = d.clip_clearance, d.clip_thickness
-    x0, x1 = d.esp_x0 - c, d.esp_x1 + c
-    y0, y1 = d.esp_y - d.esp_width / 2, d.esp_y + d.esp_width / 2
-    z0 = d.base_thickness - 0.1
-    board_top = d.esp_board_z + d.esp_thickness
+    z = d.base_thickness - 0.1
+    top = d.esp_board_z + d.esp_thickness + c
     cradle = Part()
-    for y in (y0, y1 - 1.5):
-        cradle += block(x0 + 0.5, x1 - 0.5, y, y + 1.5, z0, d.esp_board_z)
-    cradle += block(x0 - t, x0, y0, y1, z0, board_top + 1.0)
-    for y in (y0, y1 - 2.0):
-        cradle += block(x1, x1 + t, y, y + 2.0, z0, board_top + 1.0)
-    w = d.clip_width / 2
-    for x in (x0 + 5.0, x1 - 7.0):
-        for side, edge in ((-1, y0), (1, y1)):
-            inner = edge + side * c
-            outer = inner + side * t
-            cradle += block(x - w, x + w, inner, outer, z0, board_top + d.clip_clearance)
-            barb = Polygon(
-                (outer, board_top + d.clip_clearance),
-                (inner - side * d.clip_barb, board_top + d.clip_clearance),
-                (outer, board_top + d.clip_clearance + 2.0),
+    for side in (-1, 1):
+        a = x + side * d.clip_offset
+        cradle += block(a - side * t, a, y0 + 3, y1 - 3, z, d.esp_board_z)
+        edge = x + side * (d.esp_width / 2 + c)
+        cradle += block(edge, edge + side * t, y0 + 3, y1 - 3, z, top)
+        for sign, end in ((-1, y0), (1, y1)):
+            inner = end + sign * c
+            outer = inner + sign * t
+            w = d.clip_width / 2
+            cradle += block(a - w, a + w, inner, outer, z, top)
+            ramp = Polygon(
+                (outer, top),
+                (inner - sign * d.clip_barb, top),
+                (outer, top + t + d.clip_barb),
                 align=None,
             )
-            cradle += Pos(x, 0, 0) * extrude(Plane.YZ * barb, w, both=True)
+            cradle += Pos(a, 0, 0) * extrude(Plane.YZ * ramp, w, both=True)
     return cradle
-
-
-def _socket_fork(d: Dims) -> Part:
-    """Holds the panel socket's flange against the back wall, and fills the notch under its nose."""
-    c = d.socket_clearance
-    flange_back = d.socket_flange_y - d.socket_flange_thickness - c
-    fw = d.socket_flange_width / 2
-    body_w = d.socket_body_width / 2 + c
-    z0, z1 = d.base_thickness - 0.1, d.socket_z + d.socket_flange_height / 2
-    fork = block(d.socket_x - fw, d.socket_x + fw, flange_back - d.socket_fork, flange_back, z0, z1)
-    fork -= block(
-        d.socket_x - body_w,
-        d.socket_x + body_w,
-        flange_back - d.socket_fork - 1,
-        flange_back + 1,
-        d.socket_z - d.socket_body_height / 2 - c,
-        z1 + 1,
-    )
-    # The flange stands on this ledge.
-    flange_bottom = d.socket_z - d.socket_flange_height / 2
-    fork += block(d.socket_x - fw, d.socket_x + fw, flange_back, d.back_inner_y, z0, flange_bottom)
-    nose_w = d.socket_nose_width / 2
-    fork += block(
-        d.socket_x - nose_w,
-        d.socket_x + nose_w,
-        d.back_inner_y - 0.01,
-        d.depth - 0.3,
-        z0,
-        d.socket_z - d.socket_nose_height / 2,
-    )
-    return fork
 
 
 def weight_box(d: Dims) -> tuple[float, float, float, float]:

@@ -3,6 +3,8 @@
 Status: accepted, 2026-12-13. Supersedes [ADR 0004](0004-cards-not-printed-cartridges.md)
 for concept A.
 
+Partly superseded by [ADR 0011](0011-bonded-back.md) for the closure.
+
 ## Decision
 
 Print a chunky cassette for each title: a shell with the picture recessed in its face and a thick

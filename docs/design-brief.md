@@ -40,14 +40,13 @@ Play key: a cassette going in only loads it. See [ADR 0008](adr/0008-play-key-no
 - For concept A, each title gets a printed cassette, 100 × 76 × 16 mm, with a thick lip along its
   top edge to hold it by. Stick an 80 × 26 mm picture into the recess in its face. The picture
   and any laminate must fit within the 0.6 mm recess.
-- A round 25 mm NTAG213/215 lies sealed inside, held in a ring under a back that snaps in for
-  good: no glue, and removing the picture never exposes the tag. See
-  [ADR 0007](adr/0007-picture-cassettes.md).
+- A round 25 mm NTAG213/215 lies sealed inside, held in a ring under a permanently bonded back, and removing the picture never exposes the tag. See
+  [ADR 0011](adr/0011-bonded-back.md).
 - The tag carries only its ID (NTAG213/215). See [ADR 0003](adr/0003-tag-is-only-an-id.md).
 
 ## Box
 
-- Powered by a USB-C cable, always on. See [ADR 0002](adr/0002-usb-power-no-battery.md).
+- Powered by a regulated 5 V barrel supply, always on. See [ADR 0010](adr/0010-power-and-controller.md).
 - Three keys, **Previous**, **Play/Pause** and **Next**, about 27 × 24 mm, on one key plate held
   from inside, so there is no cap to pry off.
 - One status light, shining through the translucent **Play** key.
@@ -56,7 +55,7 @@ Play key: a cassette going in only loads it. See [ADR 0008](adr/0008-play-key-no
 
 ## Electronics (first pick, to be confirmed on the prototype)
 
-- An ESP32 board running ESPHome, powered through its USB-C port.
+- An ESP32-DevKitC V4 running ESPHome, powered via 5V and GND.
 - An NFC reader that ESPHome supports and that reports tag removal (PN532 or RC522).
 - One GPIO per button. No resistor ladder on one ADC pin: radio-gaga's notes list false presses and
   calibration drift with it.

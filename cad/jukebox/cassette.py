@@ -1,11 +1,4 @@
-"""The picture cassette: a shell and a back that snaps into it for good, with the tag between.
-
-The shell prints face down, so its face is flat and its details are recessed. Print its first
-layers in a light colour and the reels, the tape window and the shoe show in the shell's colour.
-The back prints flat with its hooks up. Push it into the shell's rebate until the hooks click: each
-barb drops into a groove inside a wall, with a square face that nothing outside can reach. The tag
-lies in a ring on the back's inside, and a tube from the face stops it lifting out. No glue.
-"""
+"""Face-down shell with a continuous recessed bonding land for the flat back."""
 
 from build123d import (
     Axis,
@@ -13,9 +6,7 @@ from build123d import (
     Part,
     Plane,
     Polygon,
-    Pos,
     RectangleRounded,
-    Rot,
     extrude,
     fillet,
 )
@@ -69,83 +60,17 @@ def _outline(d: Dims) -> Part:
     return fillet(solid.edges().filter_by_position(Axis.Y, y2 - 0.01, y2 + 0.01), 1.5)
 
 
-# ------------------------------------------------------------------------------------ hooks
-
-
-def _hook_sites(d: Dims) -> list[tuple[float, float, float]]:
-    """Where each hook sits: a point on the cavity's wall (x, z) and the angle that turns a hook
-    made for the bottom wall to face that wall."""
-    x, z = d.cassette_x, _body_z(d)
-    half_w = d.cassette_width / 2 - d.cassette_skin
-    half_h = d.cassette_body_height / 2 - d.cassette_skin
-    return [
-        (x - 25, z - half_h, 0),
-        (x + 25, z - half_h, 0),
-        (x - 25, z + half_h, 180),
-        (x + 25, z + half_h, 180),
-        (x - half_w, z, 90),
-        (x + half_w, z, -90),
-    ]
-
-
-def _hook_tip_y(d: Dims) -> float:
-    return d.tag_y - d.hook_length
-
-
-def _place(shape: Part, x: float, z: float, angle: float) -> Part:
-    return Pos(x, 0, z) * Rot(0, angle, 0) * shape
-
-
-def _pad(d: Dims) -> Part:
-    """A thickening of the wall the hook's groove is cut into, made for the bottom wall at Z = 0."""
-    w = d.hook_width / 2 + 1.0
-    y0 = d.cassette_front_y + d.cassette_skin - 0.01
-    return block(-w, w, y0, d.tag_y - 0.2, -0.5, d.hook_pad)
-
-
-def _groove(d: Dims) -> Part:
-    w = d.hook_width / 2 + d.groove_clearance
-    tip = _hook_tip_y(d)
-    catch = tip + d.barb_ramp + d.barb_land
-    g = d.groove_clearance
-    depth = d.hook_barb - d.hook_gap + g
-    return block(-w, w, tip - g, catch + g, d.hook_pad - depth, d.hook_pad + 0.01)
-
-
-def _hook(d: Dims) -> Part:
-    w = d.hook_width / 2
-    tip = _hook_tip_y(d)
-    face = d.hook_pad + d.hook_gap
-    arm = block(-w, w, tip, d.tag_y + 0.01, face, face + d.hook_thickness)
-    land = tip + d.barb_ramp
-    catch = land + d.barb_land
-    barb = Polygon(
-        (tip, face),
-        (land, face - d.hook_barb),
-        (catch, face - d.hook_barb),
-        (catch, face + 0.01),
-        align=None,
-    )
-    return arm + extrude(Plane.YZ * barb, w, both=True)
-
-
-# ------------------------------------------------------------------------------------ parts
-
-
 def _shell_shape(d: Dims) -> Part:
     x, y0, y1, _, z = _frame(d)
     zc = _body_z(d)
     part = _outline(d)
-    part -= face_slab(_cavity(d), x, zc, y0 + d.cassette_skin, y1 + 1)
+    part -= face_slab(_cavity(d), x, zc, y0 + d.relief + d.back_thickness, y1 + 1)
     part -= face_slab(
-        _cavity(d, d.cassette_skin - d.back_rim), x, zc, y1 - d.back_thickness, y1 + 1
+        _cavity(d, d.cassette_skin - d.back_rim), x, zc, y1 - d.back_thickness - d.bond_gap, y1 + 1
     )
-    for hx, hz, angle in _hook_sites(d):
-        part += _place(_pad(d), hx, hz, angle)
-        part -= _place(_groove(d), hx, hz, angle)
     # The tube that keeps the tag in its ring.
     stop = d.tag_y - d.tag_thickness - d.tag_clearance
-    root = y0 + d.cassette_skin - 0.01
+    root = y0 + d.relief + d.back_thickness - 0.01
     part += rod(x, d.tag_z, root, stop, d.presser_diameter) - rod(
         x, d.tag_z, root + 0.5, stop + 1, d.presser_diameter - 3.0
     )
@@ -200,8 +125,12 @@ def cassette_back(d: Dims) -> Part:
     zc = _body_z(d)
     outline = _cavity(d, d.cassette_skin - d.back_rim - d.back_clearance)
     part = face_slab(outline, x, zc, d.tag_y, y1)
-    for hx, hz, angle in _hook_sites(d):
-        part += _place(_hook(d), hx, hz, angle)
     inner = d.tag_diameter + 2 * d.tag_clearance
     ring = rod(x, d.tag_z, d.tag_y - d.tag_ring_height, d.tag_y + 0.01, inner + 2 * d.tag_ring_wall)
     return part + ring - rod(x, d.tag_z, d.tag_y - d.tag_ring_height - 1, d.tag_y, inner)
+
+
+def bond(d: Dims) -> Part:
+    """Continuous adhesive film between the shoulder and the recessed back."""
+    outer = _cavity(d, d.cassette_skin - d.back_rim - d.back_clearance)
+    return face_slab(outer - _cavity(d), d.cassette_x, _body_z(d), d.tag_y - d.bond_gap, d.tag_y)
