@@ -25,7 +25,6 @@ ROTATIONS = {
     "key_plate": 0,
     "switch_tray": 0,
     "cassette": 90,
-    "cassette_back": -90,
 }
 CORE = "http://schemas.microsoft.com/3dmanufacturing/core/2015/02"
 TYPES = """<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">

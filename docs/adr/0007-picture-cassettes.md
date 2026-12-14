@@ -3,7 +3,8 @@
 Status: accepted, 2026-12-13. Supersedes [ADR 0004](0004-cards-not-printed-cartridges.md)
 for concept A.
 
-Partly superseded by [ADR 0011](0011-bonded-back.md) for the closure.
+Partly superseded for the closure: by [ADR 0011](0011-bonded-back.md), and then by
+[ADR 0012](0012-tag-sealed-at-a-print-pause.md), which prints the cassette in one piece.
 
 ## Decision
 

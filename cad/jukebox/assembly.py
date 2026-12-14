@@ -36,7 +36,6 @@ PRINTED: dict[str, tuple[Callable[[Dims], Part], str, bool]] = {
     "sole": (parts.sole, "#3b3b3b", True),
     "key_plate": (parts.key_plate, CLEAR, True),
     "cassette": (cassette.cassette, RED, True),
-    "cassette_back": (cassette.cassette_back, RED, True),
     "switch_tray": (parts.switch_tray, BLUE, False),
 }
 
@@ -50,7 +49,7 @@ COLOURED = {
     "cassette_face": (cassette.cassette_face, CREAM, "cassette"),
 }
 
-CASSETTE = {"cassette", "cassette_back", "cassette_face", "picture", "tag"}
+CASSETTE = {"cassette", "cassette_face", "picture", "tag"}
 
 
 def assemble(d: Dims) -> list[Item]:

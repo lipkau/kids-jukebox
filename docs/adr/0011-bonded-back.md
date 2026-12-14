@@ -1,6 +1,7 @@
 # ADR 0011: Bond the cassette back on a continuous shoulder
 
-Status: accepted. Supersedes the hooks in [ADR 0007](0007-picture-cassettes.md).
+Status: superseded by [ADR 0012](0012-tag-sealed-at-a-print-pause.md), 2026-12-15. Superseded the
+hooks in [ADR 0007](0007-picture-cassettes.md).
 
 Keep the ring and stop. Recess a 2 mm back inside a 1.6 mm rim and bond it all around.
 Both prints lie flat. A broad joint avoids bending small hooks across layer lines. It costs

@@ -1,4 +1,10 @@
-"""Face-down shell with a continuous recessed bonding land for the flat back."""
+"""The picture cassette: one print, face down, with the tag sealed inside (ADR 0012).
+
+The face's details are recessed, so print its first layers in a light colour and the reels, the
+tape window and the shoe show in the body's colour. A closed pocket near the back holds the tag:
+the printer pauses when the pocket's walls are done, the tag goes in, and the next layers bridge
+over it. Nothing can open, so nothing needs glue.
+"""
 
 from build123d import (
     Axis,
@@ -26,17 +32,6 @@ def _lip_z(d: Dims) -> float:
     return d.cassette_bottom_z + d.cassette_body_height
 
 
-def _cavity(d: Dims, grow: float = 0.0) -> RectangleRounded:
-    s = d.cassette_skin - grow
-    return RectangleRounded(
-        d.cassette_width - 2 * s, d.cassette_body_height - 2 * s, d.cassette_radius - s
-    )
-
-
-def _body_z(d: Dims) -> float:
-    return d.cassette_bottom_z + d.cassette_body_height / 2
-
-
 def _outline(d: Dims) -> Part:
     x, y0, y1, y2, z = _frame(d)
     lip = _lip_z(d)
@@ -60,21 +55,14 @@ def _outline(d: Dims) -> Part:
     return fillet(solid.edges().filter_by_position(Axis.Y, y2 - 0.01, y2 + 0.01), 1.5)
 
 
-def _shell_shape(d: Dims) -> Part:
-    x, y0, y1, _, z = _frame(d)
-    zc = _body_z(d)
-    part = _outline(d)
-    part -= face_slab(_cavity(d), x, zc, y0 + d.relief + d.back_thickness, y1 + 1)
-    part -= face_slab(
-        _cavity(d, d.cassette_skin - d.back_rim), x, zc, y1 - d.back_thickness - d.bond_gap, y1 + 1
-    )
-    # The tube that keeps the tag in its ring.
-    stop = d.tag_y - d.tag_thickness - d.tag_clearance
-    root = y0 + d.relief + d.back_thickness - 0.01
-    part += rod(x, d.tag_z, root, stop, d.presser_diameter) - rod(
-        x, d.tag_z, root + 0.5, stop + 1, d.presser_diameter - 3.0
-    )
-    return part - _face_details(d)
+def tag_pocket(d: Dims) -> Part:
+    """The closed hollow the tag lies in, as wide as the tag and its clearance."""
+    floor, roof = d.tag_pocket_y
+    return rod(d.cassette_x, d.tag_z, floor, roof, d.tag_diameter + 2 * d.tag_clearance)
+
+
+def _shape(d: Dims) -> Part:
+    return _outline(d) - tag_pocket(d) - _face_details(d)
 
 
 def _face_details(d: Dims) -> Part:
@@ -111,26 +99,10 @@ def _face_layer(d: Dims) -> Part:
 
 
 def cassette(d: Dims) -> Part:
-    """The shell, without its face's first layers."""
-    return _shell_shape(d) - _face_layer(d)
+    """The body, without its face's first layers."""
+    return _shape(d) - _face_layer(d)
 
 
 def cassette_face(d: Dims) -> Part:
-    """The shell's first layers, printed in a light colour."""
-    return _shell_shape(d) & _face_layer(d)
-
-
-def cassette_back(d: Dims) -> Part:
-    x, _, y1, _, _ = _frame(d)
-    zc = _body_z(d)
-    outline = _cavity(d, d.cassette_skin - d.back_rim - d.back_clearance)
-    part = face_slab(outline, x, zc, d.tag_y, y1)
-    inner = d.tag_diameter + 2 * d.tag_clearance
-    ring = rod(x, d.tag_z, d.tag_y - d.tag_ring_height, d.tag_y + 0.01, inner + 2 * d.tag_ring_wall)
-    return part + ring - rod(x, d.tag_z, d.tag_y - d.tag_ring_height - 1, d.tag_y, inner)
-
-
-def bond(d: Dims) -> Part:
-    """Continuous adhesive film between the shoulder and the recessed back."""
-    outer = _cavity(d, d.cassette_skin - d.back_rim - d.back_clearance)
-    return face_slab(outer - _cavity(d), d.cassette_x, _body_z(d), d.tag_y - d.bond_gap, d.tag_y)
+    """The face's first layers, printed in a light colour."""
+    return _shape(d) & _face_layer(d)

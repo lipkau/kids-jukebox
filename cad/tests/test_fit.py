@@ -3,12 +3,12 @@
 from itertools import combinations
 
 import pytest
-from build123d import Part, Pos
+from build123d import Part, Pos, Rot
 
 from jukebox import vitamins
 from jukebox.assembly import COLOURED, PRINTED, Item, assemble
 from jukebox.dims import DIMS as D
-from jukebox.parts import block, esp_cradle, post, rod, usb_access
+from jukebox.parts import block, esp_cradle, hex_rod, post, rod, usb_access
 
 
 @pytest.fixture(scope="module")
@@ -111,30 +111,37 @@ def test_the_lip_is_a_grip_that_only_fits_above_the_slot(items):
     assert D.lip_float >= 1.0
 
 
-def test_recessed_back_has_a_continuous_bonding_land(items):
-    shell, back = items["cassette"].shape, items["cassette_back"].shape
-    assert _overlap(shell, back) < 0.01
-    assert D.cassette_skin - D.back_rim - D.back_clearance >= 2.4
-    # Push through the adhesive gap and measure the actual seating area.
-    assert _overlap(shell, Pos(0, -D.bond_gap - 0.1, 0) * back) > 70
-    assert min(D.back_rim, D.back_thickness, D.tag_ring_wall) >= 1.2
-
-
-def test_the_tag_is_sealed_in_and_cannot_rattle_out(items):
-    tape = items["cassette"].shape + items["cassette_face"].shape + items["cassette_back"].shape
-    # Fill the perimeter clearance with the specified adhesive.
-    assert len(tape.solids()) == 2
-    from jukebox.cassette import bond
-
-    tape += bond(D)
+def test_the_tag_is_sealed_inside_one_print(items):
+    tape = items["cassette"].shape + items["cassette_face"].shape
+    tag = items["tag"].shape
+    # One piece with one closed hollow, the pocket, and the tag in it: no joint to open.
     assert len(tape.solids()) == 1
-    # One outside skin; the tag lies in the hollow inside it.
+    assert len(tape.shells()) == 2
+    assert _overlap(tape, tag) < 0.01
     outside = max(tape.shells(), key=lambda shell: shell.area)
-    assert outside.distance_to(items["tag"].shape) >= 1.0
-    # The tube from the face stops the tag before it can leave its ring.
-    loose = D.tag_clearance
-    assert D.tag_thickness + loose < D.tag_ring_height
-    assert D.presser_diameter < D.tag_diameter < D.presser_diameter + 2 * 3.0
+    assert outside.distance_to(tag) >= D.tag_cover - 0.01
+    # The pocket holds the tag flat and facing the reader.
+    loose = D.tag_clearance + 0.1
+    lift = D.tag_pocket_depth - D.tag_thickness + 0.1
+    for shift in ((loose, 0, 0), (0, 0, loose), (0, 0, -loose), (0, lift, 0), (0, -0.1, 0)):
+        assert _overlap(Pos(*shift) * tag, tape) > 0, shift
+
+
+def test_the_pause_leaves_the_nozzle_clear_of_the_tag(items):
+    from jukebox.printing import on_bed
+
+    # The pocket's roof stands as high above the bed in the 3MF as the docs put the pause.
+    [(_, body)] = [b for b in on_bed("cassette", list(items.values())) if b[0].name == "cassette"]
+    pocket = min(body.shells(), key=lambda shell: shell.area).bounding_box()
+    assert pytest.approx(D.tag_pause_z) == pocket.max.Z
+    layer = D.layer_height
+    floor, roof = (y - D.cassette_front_y for y in D.tag_pocket_y)
+    # The pocket starts and ends on layer boundaries, so the pause falls between two layers.
+    for height in (floor, roof, D.tag_pause_z):
+        assert height / layer == pytest.approx(round(height / layer))
+    # At least a layer of air over the thickest tag, and a roof the printer bridges.
+    assert roof - floor - D.tag_thickness >= layer - 1e-9
+    assert D.tag_diameter + 2 * D.tag_clearance <= D.max_bridge
 
 
 def test_the_picture_shows_through_the_window(items):
@@ -324,11 +331,29 @@ def test_usb_service_plug_reaches_socket(items):
     assert D.usb_margin >= 0.2
 
 
+def test_the_usb_opening_leads_only_to_the_socket(items):
+    cover = items["body"].shape
+    y0 = D.esp_end + D.usb_projection + D.usb_tunnel_gap
+    sleeve = usb_access(D, D.usb_margin + D.usb_tunnel_wall) - usb_access(D, D.usb_margin)
+    sleeve &= block(-200, 200, y0, D.back_inner_y, -10, 200)
+    assert _overlap(sleeve, cover) == pytest.approx(sleeve.volume, rel=1e-3)
+
+
+@pytest.mark.parametrize("name", ["front", "body"])
+def test_the_shell_lowers_straight_over_the_board(items, name):
+    """Nothing of the shell lies under the board, so the shell goes down over it in one move."""
+    board = items["esp32"].shape.bounding_box()
+    under = block(board.min.X, board.max.X, board.min.Y, board.max.Y, -1, board.max.Z)
+    assert _overlap(under, items[name].shape) < 0.01
+
+
 def test_jack_loads_cover_in_both_directions(items):
     jack, cover = items["jack"].shape, items["body"].shape
     boss = rod(D.jack_x, D.jack_z, D.jack_seat, D.depth, D.jack_boss)
     assert min(boss.distance_to(esp_cradle(D)), jack.distance_to(esp_cradle(D))) > 10
-    assert D.jack_panel >= 2.8
+    assert D.jack_panel >= 2 * 1.2
+    # Thread to spare beyond the nut, for a panel printed thick or a drooping well floor.
+    assert D.jack_length - D.jack_panel - D.washer_depth - D.nut_depth >= 0.6
     annulus = rod(D.jack_x, D.jack_z, D.jack_seat, D.jack_face, D.jack_boss) - rod(
         D.jack_x, D.jack_z, D.jack_seat - 1, D.depth, D.jack_thread + 2 * D.jack_clearance
     )
@@ -337,12 +362,31 @@ def test_jack_loads_cover_in_both_directions(items):
         assert _overlap(Pos(*shift) * jack, cover) > 0.1
 
 
+def test_the_jack_nut_cannot_turn(items):
+    """The nut sits in a hexagonal pocket, so the jack screws into it from inside and a plug
+    twisted in the well cannot loosen it."""
+    washer = D.jack_face + D.washer_depth
+    nut = hex_rod(D.jack_x, D.jack_z, washer, washer + D.nut_depth, D.nut_flats)
+    axis = Pos(D.jack_x, 0, D.jack_z)
+    turned = axis * Rot(0, 8, 0) * Pos(-D.jack_x, 0, -D.jack_z) * nut
+    cover = items["body"].shape
+    assert _overlap(nut, cover) < 0.01
+    assert _overlap(turned, cover) > 0.01
+
+
 def test_led_has_a_seat_and_clear_light_path(items):
     lamp, tray = items["led"].shape, items["switch_tray"].shape
     assert _overlap(Pos(0, 0, -0.2) * lamp, tray) > 0.5
     assert _overlap(Pos(0.5, 0, 0) * lamp, tray) > 0.01
     tip = lamp.bounding_box().max.Z
     assert tip + D.key_stop_gap < D.key_plate_bottom_z
+    # The shroud rises past the lamp's tip and stays clear of the Play tongue, which moves less
+    # over the lamp than at its free end on the stops.
+    lever = (D.key_hinge_y - D.led_y) / (D.key_hinge_y - D.key_tongue_front_y)
+    assert tip < D.led_shroud_top_z < D.key_plate_bottom_z - D.key_stop_gap * lever - 0.2
+    shroud = post(D.deck_x, D.led_y, tip, D.led_shroud_top_z, D.led_bore + 2 * D.led_wall)
+    shroud -= post(D.deck_x, D.led_y, tip - 1, D.led_shroud_top_z + 1, D.led_bore)
+    assert _overlap(shroud, tray) == pytest.approx(shroud.volume, rel=1e-3)
     ray = post(D.deck_x, D.led_y, tip, D.height + D.key_proud, 1.5)
     assert _overlap(ray, items["key_plate"].shape) > 10
     for name, item in items.items():
@@ -382,7 +426,9 @@ def test_coarse_print_dimensions():
             D.spacer_wall,
             D.switch_seat_thickness,
             D.clip_thickness,
-            D.tag_ring_wall,
+            D.tag_cover,
+            D.led_wall,
+            D.usb_tunnel_wall,
             D.weight_tray_wall,
             D.ledge_rib_width,
         )
@@ -390,8 +436,6 @@ def test_coarse_print_dimensions():
     )
     assert (
         min(
-            D.back_rim,
-            D.cassette_skin - D.relief,
             D.wall - D.dot_depth,
             D.inlay_depth,
             D.relief,
@@ -411,7 +455,6 @@ def test_coarse_print_dimensions():
     )
     assert (
         min(
-            D.back_clearance,
             D.lip_clearance,
             D.carrier_groove_clearance,
             D.reader_clearance,

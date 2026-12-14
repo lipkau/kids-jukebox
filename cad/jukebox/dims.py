@@ -43,13 +43,8 @@ class Dims:
     lip_back: float = 4.0  # how far the lip stands out behind the body
     cassette_radius: float = 5.0
     cassette_edge_radius: float = 1.0
-    cassette_skin: float = 4.4
-    back_thickness: float = 2.0
-    back_rim: float = 1.6
-    back_clearance: float = 0.2
-    bond_gap: float = 0.2
-    # The face details are recessed, so the shell prints face down. Print the first `relief` in a
-    # second colour and the details show in the shell's colour.
+    # The face details are recessed, so the cassette prints face down. Print the first `relief` in
+    # a second colour and the details show in the body's colour.
     relief: float = 0.8
     label_width: float = 82.0
     label_height: float = 28.0
@@ -61,14 +56,15 @@ class Dims:
     shoe_width: float = 64.0  # the trapezoid along the bottom edge
     shoe_height: float = 4.6
     shoe_bottom: float = 2.2  # bed land beyond the 1 mm face round
-    # NTAG213/215, 25 mm round. A ring on the back's inside holds it; a tube from the face stops
-    # it lifting out of the ring.
+    # NTAG213/215, 25 mm round, sealed into the cassette at a print pause (ADR 0012). The pocket
+    # takes a coin tag up to 1 mm thick and leaves the nozzle a layer of air above it.
     tag_diameter: float = 25.0
-    tag_thickness: float = 0.4
-    tag_clearance: float = 0.2
-    tag_ring_wall: float = 1.2
-    tag_ring_height: float = 1.4
-    presser_diameter: float = 22.0
+    tag_thickness: float = 1.0
+    tag_clearance: float = 0.3
+    tag_pocket_depth: float = 1.2
+    tag_cover: float = 2.0  # solid layers between the tag and the cassette's back
+    layer_height: float = 0.2  # the first layer's too
+    max_bridge: float = 30.0
     # The lip floats this far above the player's top, so the cassette rests on its bottom edge.
     lip_float: float = 1.0
 
@@ -152,7 +148,8 @@ class Dims:
     switch_height: float = 7.3
     switch_travel: float = 0.3
     switch_seat_thickness: float = 1.6
-    # https://www.kingbrightusa.com/images/catalog/SPEC/WP710A10YD.pdf
+    # Kingbright WP710A10SYD: 3 mm, diffused AlGaInP yellow, about 2 V, so it runs from a 3.3 V pin.
+    # https://www.kingbrightusa.com/images/catalog/SPEC/WP710A10SYD.pdf
     led_size: float = 3.2
     led_lens: float = 2.9
     led_height: float = 4.6
@@ -206,6 +203,10 @@ class Dims:
     usb_plug_height: float = 7
     usb_plug_width: float = 13
     usb_margin: float = 0.6
+    # A sleeve from the back wall to the socket: it guides the plug, and nothing posted into the
+    # opening reaches the inside.
+    usb_tunnel_wall: float = 1.2
+    usb_tunnel_gap: float = 0.3  # in front of the socket's face
 
     # Same Sky PJ-005A, drawing p.2. 5/16-32 bushing.
     # https://www.sameskydevices.com/product/resource/pj-005a.pdf
@@ -221,7 +222,10 @@ class Dims:
     jack_washer: float = 10.9
     washer_depth: float = 0.5
     nut_depth: float = 2
-    jack_panel: float = 2.8
+    # The nut sits in a hexagonal pocket at the bottom of the well, so it cannot turn: the jack
+    # screws into it from inside, and no tool reaches into the well.
+    nut_flats: float = 10.8
+    jack_panel: float = 2.4  # leaves 0.8 of thread beyond the nut
     jack_recess: float = 6
     jack_well: float = 16
     jack_boss: float = 28
@@ -347,9 +351,21 @@ class Dims:
         return (self.reader_top_z + self.reader_bottom_z) / 2
 
     @property
+    def tag_pocket_y(self) -> tuple[float, float]:
+        """The tag pocket's floor, on the face side, and its roof, under the cassette's back."""
+        roof = self.cassette_back_y - self.tag_cover
+        return roof - self.tag_pocket_depth, roof
+
+    @property
     def tag_y(self) -> float:
-        """The tag's back face, on the inside of the cassette's back."""
-        return self.cassette_back_y - self.back_thickness
+        """The tag's back face, nearest the reader. It prints face down, so the tag lies on the
+        pocket's floor."""
+        return self.tag_pocket_y[0] + self.tag_thickness
+
+    @property
+    def tag_pause_z(self) -> float:
+        """Height above the bed of the last layer printed before the tag goes in."""
+        return self.tag_pocket_y[1] - self.cassette_front_y
 
     @property
     def clip_strain(self) -> float:
@@ -432,6 +448,11 @@ class Dims:
     @property
     def led_y(self) -> float:
         return self.key_y + self.led_offset
+
+    @property
+    def led_shroud_top_z(self) -> float:
+        """The shroud round the lamp stands as high as the stops under the tongues."""
+        return self.key_plate_bottom_z - self.key_stop_gap
 
     # ---------------------------------------------------------------- electronics
 

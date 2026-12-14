@@ -11,17 +11,24 @@ from build123d import Compound, Pos, Rot, export_step, export_stl
 
 from .assembly import CASSETTE, Item, assemble
 from .dims import DIMS
-from .printing import export_print
+from .parts import block
+from .printing import ROTATIONS, export_print
 from .render import render
 
 
-def _opened(items: list[Item]) -> list[Item]:
-    """The cassette's shell from behind, and its back turned over beside it, tag in its ring."""
+def _paused(items: list[Item]) -> list[Item]:
+    """The cassette on the bed as the printer leaves it at the pause, the tag above its pocket."""
     d = DIMS
-    turn = Pos(2 * d.cassette_x + d.cassette_width + 15, 2 * d.cassette_back_y, 0) * Rot(0, 0, 180)
-    shell = [i for i in items if i.name in {"cassette", "cassette_face"}]
-    back = [replace(i, shape=turn * i.shape) for i in items if i.name in {"cassette_back", "tag"}]
-    return shell + back
+    # The face lies on the bed: turned like the 3MF, Y becomes height.
+    bed = Pos(0, 0, -d.cassette_front_y) * Rot(ROTATIONS["cassette"], 0, 0)
+    printed = block(-500, 500, -500, 500, -1, d.tag_pause_z)
+    shown = [
+        replace(i, shape=(bed * i.shape) & printed)
+        for i in items
+        if i.name in {"cassette", "cassette_face"}
+    ]
+    tag = next(i for i in items if i.name == "tag")
+    return [*shown, replace(tag, shape=Pos(0, 0, 14) * bed * tag.shape)]
 
 
 def main(out: Path) -> None:
@@ -31,7 +38,7 @@ def main(out: Path) -> None:
     outside = [i for i in printed if i.outside]
     tape = [i for i in printed if i.name in CASSETTE]
     render(tape, out / "cassette.png", 14, -112, "Picture cassette")
-    render(_opened(items), out / "cassette_open.png", 30, 70, "The cassette open: shell and back")
+    render(_paused(items), out / "cassette_pause.png", 38, -60, "At the pause, the tag goes in")
     render(outside, out / "loaded.png", 20, -114, "Cassette player")
     empty = [i for i in items if i.name not in CASSETTE]
     render(empty, out / "front.png", 12, -78, "Empty player")

@@ -18,7 +18,7 @@ uv run ruff check . && uv run ruff format --check .
 
 `out/` gets one bed-oriented multipart 3MF per print, one STL and one STEP per printed part and per colour printed into a part
 (`<part>-<colour>.stl`), `assembly.step` with the bought parts in place, and rendered views:
-`loaded.png`, `front.png`, `back.png`, `cassette.png`, `cassette_open.png`, `section.png`,
+`loaded.png`, `front.png`, `back.png`, `cassette.png`, `cassette_pause.png`, `section.png`,
 `keys.png`, `exploded.png` and `inside.png`. CI builds the same files for every pull request and
 attaches them to the run as the `cad` artifact.
 

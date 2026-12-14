@@ -1,6 +1,8 @@
 # ADR 0010: Separate power and service
 
 Status: accepted. Supersedes the USB supply in [ADR 0002](0002-usb-power-no-battery.md).
+Partly superseded by [ADR 0013](0013-barrel-and-usb-together.md) for using USB with the barrel
+supply plugged in and for mounting the jack.
 
 Use a screen-free Espressif DevKitC V4 with WROOM-32E. Its published outline and accessible
 pins allow a four-clip seat with hand wiring. A generic SuperMini saves space but suppliers

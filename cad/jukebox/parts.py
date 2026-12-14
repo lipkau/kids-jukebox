@@ -20,6 +20,7 @@ from build123d import (
     Pos,
     Rectangle,
     RectangleRounded,
+    RegularPolygon,
     Rot,
     Sketch,
     Vector,
@@ -55,6 +56,11 @@ def rod(x: float, z: float, y0: float, y1: float, diameter: float) -> Part:
 def face_slab(outline: Sketch, x: float, z: float, y0: float, y1: float) -> Part:
     """An outline drawn as seen from the front, centred on (x, z), filled from y0 to y1."""
     return Pos(0, y1, 0) * extrude(Plane.XZ * Pos(x, z) * outline, y1 - y0)
+
+
+def hex_rod(x: float, z: float, y0: float, y1: float, flats: float) -> Part:
+    """A hexagonal prism along Y, `flats` across its flats."""
+    return face_slab(RegularPolygon(flats / 2, 6, major_radius=False), x, z, y0, y1)
 
 
 def rounded_polygon(points: list[tuple[float, float]], radii: list[float]) -> Sketch:
@@ -414,8 +420,10 @@ def switch_tray(d: Dims) -> Part:
         rim -= block(x - r, x + r, y - r, y + r, z0 - 1, z1)
         if x == d.deck_x:
             rim -= block(x - r, x + r, y - outer_r - 1, y, z0 - 1, z1)
+            # A shroud holds the lamp upright and sends its light into the Play tongue, which
+            # the slots part from the other keys on three sides.
             bore = d.led_bore
-            floor += post(x, d.led_y, z0, z0 + d.seat_depth, bore + 2 * d.led_wall)
+            floor += post(x, d.led_y, z0, d.led_shroud_top_z, bore + 2 * d.led_wall)
             floor -= post(x, d.led_y, z0, z1, bore)
             for sign in (-1, 1):
                 floor -= post(
@@ -508,9 +516,12 @@ def body(d: Dims) -> Part:
     for x, y in d.boss_positions["body"]:
         part -= _pilot(d, x, y, d.base_thickness)
     x, z = d.jack_x, d.jack_z
+    nut_top = d.jack_face + d.washer_depth + d.nut_depth
     part += rod(x, z, d.jack_seat, d.depth, d.jack_boss)
-    part -= rod(x, z, d.jack_face, d.depth + 1, d.jack_well)
+    part -= rod(x, z, nut_top, d.depth + 1, d.jack_well)
+    part -= hex_rod(x, z, d.jack_face, nut_top + 0.01, d.nut_flats + 2 * d.jack_clearance)
     part -= rod(x, z, d.jack_seat - 1, d.depth + 1, d.jack_thread + 2 * d.jack_clearance)
+    part += _usb_tunnel(d)
     part -= usb_access(d, d.usb_margin)
     return part
 
@@ -574,6 +585,7 @@ def sole(d: Dims) -> Part:
 
 
 def usb_access(d: Dims, margin: float = 0) -> Part:
+    """The service plug's path from outside to the board's Micro-USB socket."""
     w, h = d.usb_plug_width / 2 + margin, d.usb_plug_height / 2 + margin
     return block(
         d.esp_x - w,
@@ -582,6 +594,18 @@ def usb_access(d: Dims, margin: float = 0) -> Part:
         d.depth + 10,
         d.esp_plug_z - h,
         d.esp_plug_z + h,
+    )
+
+
+def _usb_tunnel(d: Dims) -> Part:
+    """A solid round the plug's path, from the back wall to just short of the socket. It stops
+    behind the board's end, so the shell still lowers straight down over the board."""
+    t = d.usb_tunnel_wall
+    w = d.usb_plug_width / 2 + d.usb_margin + t
+    h = d.usb_plug_height / 2 + d.usb_margin + t
+    y0 = d.esp_end + d.usb_projection + d.usb_tunnel_gap
+    return block(
+        d.esp_x - w, d.esp_x + w, y0, d.back_inner_y + 0.01, d.esp_plug_z - h, d.esp_plug_z + h
     )
 
 

@@ -3,15 +3,11 @@
 from build123d import Part, Pos, Sphere
 
 from .dims import Dims
-from .parts import (
-    block,
-    post,
-    rod,
-    weight_box,
-)
+from .parts import block, hex_rod, post, rod, weight_box
 
 
 def tag(d: Dims) -> Part:
+    """A coin tag lying on its pocket's floor, where it lands in the face-down print."""
     return rod(d.cassette_x, d.tag_z, d.tag_y - d.tag_thickness, d.tag_y, d.tag_diameter)
 
 
@@ -82,20 +78,15 @@ def esp32(d: Dims) -> Part:
 
 
 def jack(d: Dims) -> Part:
-    """Shoulder, solder lug envelope, threaded barrel, washer and nut envelope."""
+    """Shoulder, solder lug envelope, threaded barrel, washer and nut."""
     x, z, y = d.jack_x, d.jack_z, d.jack_seat
     tip = y + d.jack_length
     part = rod(x, z, y - d.jack_body, y, d.jack_shoulder)
     part += rod(x, z, y - d.jack_total, y - d.jack_body, d.jack_shoulder)
     part += rod(x, z, y, tip, d.jack_thread)
-    part += rod(x, z, d.jack_face, d.jack_face + d.washer_depth, d.jack_washer)
-    part += rod(
-        x,
-        z,
-        d.jack_face + d.washer_depth,
-        d.jack_face + d.washer_depth + d.nut_depth,
-        d.jack_shoulder,
-    )
+    washer = d.jack_face + d.washer_depth
+    part += rod(x, z, d.jack_face, washer, d.jack_washer)
+    part += hex_rod(x, z, washer, washer + d.nut_depth, d.nut_flats)
     part -= rod(x, z, tip - 10.1, tip + 1, d.jack_bore)
     return part + rod(x, z, tip - 10.1, tip - 0.8, d.jack_pin)
 
