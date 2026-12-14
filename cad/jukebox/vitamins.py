@@ -5,12 +5,9 @@ from build123d import Part, Pos
 from .dims import Dims
 from .parts import (
     block,
-    handle_screws,
     post,
     rod,
     weight_box,
-    weight_lid_screws,
-    weight_tray_top,
 )
 
 
@@ -96,35 +93,40 @@ def usb_socket(d: Dims) -> Part:
 
 
 def switches(d: Dims) -> list[Part]:
-    z0 = d.switch_board_top_z
+    z0 = d.switch_seat_top_z
     s = d.switch_size / 2
-    return [
-        block(x - s, x + s, d.key_y - s, d.key_y + s, z0, z0 + 3.5)
-        + post(x, d.key_y, z0 + 3.5, z0 + d.switch_height, 7.0)
-        for x in d.key_xs
-    ]
+    switches = []
+    y = d.key_y
+    for x in d.key_xs:
+        case = block(x - s, x + s, y - s, y + s, z0, z0 + d.switch_case_height)
+        case += post(
+            x, y, z0 + d.switch_case_height, z0 + d.switch_shoulder, d.switch_base_diameter
+        )
+        case += block(
+            x - d.switch_stem / 2,
+            x + d.switch_stem / 2,
+            y - d.switch_stem / 2,
+            y + d.switch_stem / 2,
+            z0 + d.switch_shoulder,
+            z0 + d.switch_height,
+        )
+        for side in (-1, 1):
+            v = y + side * d.locator_pitch / 2
+            case += post(x, v, z0 - d.locator_length, z0, d.locator_diameter)
+            u = x + side * d.lead_span / 2
+            for row in (-1, 1):
+                v = y + row * d.lead_pitch / 2
+                a, b = d.lead_gauge / 2, d.lead_width / 2
+                case += block(x, u + side * a, v - b, v + b, z0, z0 + d.lead_gauge)
+                case += block(u - a, u + a, v - b, v + b, z0 - d.lead_length, z0)
+        switches.append(case)
+    return switches
 
 
 def led(d: Dims) -> Part:
     s = d.led_size / 2
-    z0 = d.switch_board_top_z
+    z0 = d.switch_seat_top_z
     return block(d.deck_x - s, d.deck_x + s, d.led_y - s, d.led_y + s, z0, z0 + d.led_height)
-
-
-def switch_board(d: Dims) -> Part:
-    half = d.key_plate_half_width
-    z1 = d.switch_board_top_z
-    board = block(
-        d.deck_x - half,
-        d.deck_x + half,
-        d.key_board_front_y,
-        d.key_plate_y[1],
-        d.switch_board_bottom_z,
-        z1,
-    )
-    for x in d.hanger_xs:
-        board -= post(x, d.hanger_y, z1 - 5, z1 + 1, d.screw_diameter + 0.4)
-    return board
 
 
 def weight(d: Dims) -> Part:
@@ -147,8 +149,5 @@ def screws(d: Dims) -> list[Part]:
         for positions in d.boss_positions.values()
         for x, y in positions
     ]
-    found += [_screw(d, x, d.hanger_y, d.switch_board_bottom_z) for x in d.hanger_xs]
-    lid_top = weight_tray_top(d) + d.weight_lid_thickness
-    found += [_screw(d, x, y, lid_top, up=False) for x, y in weight_lid_screws(d)]
-    found += [_screw(d, x, y, d.under_top_z) for x, y in handle_screws(d)]
+    found += [_screw(d, x, d.hanger_y, d.switch_seat_bottom_z) for x in d.hanger_xs]
     return found

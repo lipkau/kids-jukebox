@@ -8,28 +8,28 @@ there is no volume control, and taking the cassette out pauses.
 ![The player with a cassette in](images/concept-a/loaded.png)
 
 The case is 240 mm wide, 64 mm deep and 112 mm high; the handle adds 36 mm and the TPU sole
-1.5 mm. The handle is a cream arch screwed on from inside. A web closes it from behind, because the
+1.6 mm. The cream arch prints with the cover. A web closes it from behind, because the
 player lives on its cable: a handle she could carry it by would pull the plug.
 
 ![The back, with the web in the arch and the USB-C socket low down](images/concept-a/back.png)
 
-## Colours
+## Printing in colour
 
-The renders show the colours the files are made for, not paint.
+Open each of the eight 3MF files in Bambu Studio or OrcaSlicer. Keep the named parts of each
+object together. Check the filament assignments in the Objects panel before slicing, especially
+when importing geometry into an existing printer profile. Each file numbers its own filaments
+from one. Print the sole separately. The six filaments are
 
-- **Front:** blue, with a cream bezel round the window, a navy speaker dotted with blind holes and
-  a cream ring round it. The front prints face down, so these are 0.8 mm inlays in its first
-  layers. The build exports each as `front-<name>.stl`: load them with `front.stl` as one object
-  and give each its filament. With a single-colour printer, load them all the same and give them
-  one filament: `front.stl` alone has 0.8 mm hollows in its face, and its first solid layer would
-  have to bridge them.
-- **Keys:** one plate in translucent PETG, so the status light shows through the Play key. The
-  ◀◀ ▶‖ ▶▶ symbols are its last 1 mm; change filament at that height for red symbols
-  (`key_plate-key_symbols.stl`).
-- **Handle:** printed on its own, in cream.
-- **Cassette:** print the shell's first 0.6 mm in cream and the rest in the cassette's colour. The
-  reels, the tape window, the shoe and the screw dimples are recessed, so they show in the
-  cassette's colour (`cassette-cassette_face.stl` is that first layer).
+- **Blue PETG** for the front, back cover, base and switch tray
+- **Cream PETG** for the bezel, speaker ring, handle and cassette face
+- **Navy PETG** for the speaker with blind holes
+- **Translucent PETG** for the key plate so the light shows through Play
+- **Red PETG** for the symbols, cassette shell and back
+- **Charcoal TPU** for the sole
+
+The front inlays and cassette face occupy the first four 0.2 mm layers. The symbols occupy
+the last five. For a single colour, assign the same filament to all bodies of an object.
+Leaving out a body leaves a hole.
 
 ## Making a title
 
@@ -65,34 +65,52 @@ other piece of metal at least 20 mm from the antenna. A cassette put in backward
 
 ## Printing and assembly
 
-PETG throughout, TPU for the sole. No part needs supports. Where a rounded edge meets the print
-bed, it starts with a 1.5 mm round and turns into a 45° bevel before it rounds over, so the
-corners and top edges look round without steep overhangs. The cassette's face edge is a 1 mm round
-on the bed. Two kinds of bridge remain, both across the top in the front: the back edge of each
-key hole (28 mm) and the back edge of the slot between its collars (45 mm). Check them in the
-slicer. The front and the base need a 240 mm bed.
+Use a 0.4 mm nozzle and 0.2 mm layers. Allow 240 mm of usable bed width plus any brim.
+The files are already oriented. Angles below are from vertical. A horizontal underside is 90°,
+including the tangent at a bed round. The table gives nominal spans across the short direction.
+Check bridge direction in preview, especially across the picture recess. Support recommendations
+are estimates pending a test print.
 
-- Print the front face down, the back cover on its back, the handle on its back, the reader
-  carrier on the face the cassette touches, the key spacer on its board side, and the base, the
-  sole, the weight lid and the key plate flat.
-- The key plate carries three 27 × 24 mm keys, each on a tongue that flexes at its back edge and is
-  wider than its hole, so no key can come out. The spacer's stops take a slammed key just after
-  the switch bottoms out.
+| Print         | Bed face and build direction | Maximum overhang                               | Bridges in mm                                                                                           | Supports | Why separate                                                 |
+| ------------- | ---------------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------- | -------- | ------------------------------------------------------------ |
+| front         | Face, +Y                     | 90° at openings and rounds, 45° bevels         | Three key openings 28.2, dots 3.6, screw pilots 2.13, guide grooves 1.4                                 | No       | The window and keys need access from behind                  |
+| body          | Back including arch, −Y      | 90° at pilot crowns and bed rounds, 45° bevels | Two pilots 2.13                                                                                         | No       | Closes the slot from behind and traps the weight when fitted |
+| base          | Underside, +Z                | 90° at counterbores and 0.8 clip ledges        | Six head recesses 5.4 outer diameter with 2.9 through holes                                             | No       | Reader slides in from above before the shell goes on         |
+| sole          | Underside, +Z                | 0°                                             | None                                                                                                    | No       | Flexible screw cover comes off for service                   |
+| key_plate     | Tongue undersides, +Z        | 0°                                             | None                                                                                                    | No       | Captive flexures must move and transmit light                |
+| switch_tray   | Wiring side, +Z              | 0°                                             | None                                                                                                    | No       | Switches and wiring install before clamping the plate        |
+| cassette      | Picture side, +Y             | 90° at relief and bed round                    | Label 28, reel rings 2.55, hubs ≤7.5, window 7.5, shoe 2.4, dimples 3.6, lip line 1.2, groove steps 0.5 | No       | Shell protects the tag and provides the grip                 |
+| cassette_back | Outside, −Y                  | 90° at 0.5 barb steps                          | None                                                                                                    | No       | Seals the tag after printing without bridging over it        |
 
-Put it together in this order:
+The rear cover reaches forward to the slot, eliminating the old 45 mm bridge. The 1.2 mm
+hooks bend by 0.3 mm over 6 mm of free length, giving 1.5% nominal outer-fibre strain.
+See [ADR 0009](adr/0009-integrated-mounts.md).
 
-1. Screw the handle onto the back cover from inside.
-2. Slide the back cover onto the front from behind, so its lips go in under the front's walls.
-3. From below: lay the key plate under the top, keys through their holes, then the spacer, then
-   the switch board, and screw the board to the fins on the front wall. Slide the reader up the
-   carrier's rails and the carrier up into the pocket's grooves.
-4. On the base: screw the lid over the 50 × 24 × 12 mm steel weight. Press the ESP32 down past
-   its four clips. Drop the USB-C panel socket into its fork and plug its pigtail into the ESP32.
-   Wire the reader and the switch board to the ESP32.
-5. Lower the shell onto the base. The back wall's notch comes down over the socket's nose; a pull
-   on the cable then loads the flange against the wall, never the ESP32. Fit the six base screws
-   from below and stick the [one-piece sole](adr/0006-one-sole-instead-of-feet.md) over their
-   heads.
+### Switches and assembly
+
+Order three **Omron B3F-4050** through-hole switches from an electronics distributor such as
+Mouser or DigiKey. Check the [Omron drawing, page 6](https://omronfs.omron.com/en_US/ecb/products/pdf/en-b3f.pdf).
+The 12 × 12 mm case has a projected plunger, 7.3 mm overall height and 1.27 N nominal force.
+The plate moves 0.8 mm at the centre before the stop, allowing a 0.3 mm gap and 0.3 mm nominal
+pretravel. Height varies by ±0.2 mm and travel ranges from 0.2 to 0.5 mm. Check each switch
+for release and actuation before closing the case. Adjust the seat height and reprint the tray
+if necessary.
+
+1. Seat the switches in the tray with the two bosses in the round holes. Feed the four legs
+   through the square holes. Form the ends against the underside to retain them. Hand-wire
+   terminals 1 and 3 of each switch to ground and its own GPIO with pull-up. Insulate the joints
+   and check continuity. Secure the prewired status LED in front of the centre switch and route
+   its leads through the centre tray hole.
+2. Fit the three keys through the top from inside. Clamp the plate with the tray using two
+   M2.5 × 10 mm self-tappers into the front fins. Fit the back cover from behind.
+3. Put the 50 × 24 × 12 mm steel weight in the base tray. Slide the PN532 down the rails,
+   antenna toward the cassette. Clip in the ESP32 and seat the USB-C socket in the fork.
+   Connect the pigtail, switches, LED and reader. Keep wiring away from the antenna face.
+4. Lower the shell straight onto the base, aligning the reader wall with the grooves, the shelf
+   over the weight and the rear notch over the socket. Fit six screws from below and stick the
+   [one-piece sole](adr/0006-one-sole-instead-of-feet.md) over their heads.
+
+![Section through Play with the tactile switch and light in the tray](images/concept-a/keys.png)
 
 ![Exploded](images/concept-a/exploded.png)
 

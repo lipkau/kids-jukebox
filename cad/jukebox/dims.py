@@ -31,7 +31,7 @@ class Dims:
     lip_clearance: float = 0.2
 
     # --- Rubber sole: one TPU sheet over the whole underside, stuck on (ADR 0006).
-    sole_thickness: float = 1.5
+    sole_thickness: float = 1.6
     sole_inset: float = 1.0
 
     # --- Cassette: a chunky body with a thick lip along its top edge, like a real cassette's.
@@ -50,26 +50,27 @@ class Dims:
     back_rim: float = 0.8  # the shell wall left outside the rebate
     back_clearance: float = 0.2
     hook_width: float = 8.0
-    hook_thickness: float = 1.0
+    hook_thickness: float = 1.2
     hook_length: float = 8.0
-    hook_gap: float = 0.1  # between the straight hook and the wall it lies along
+    hook_gap: float = 0.2  # between the straight hook and the wall it lies along
     hook_barb: float = 0.5  # how far the barb stands out from the hook
     barb_ramp: float = 1.2  # the lead-in, from the tip
-    barb_land: float = 0.6  # flat, between the ramp and the square catch
+    barb_land: float = 0.8  # flat, between the ramp and the square catch
     groove_clearance: float = 0.2
     hook_pad: float = 2.0  # the wall is thickened here, so the groove leaves it strong
     # The face details are recessed, so the shell prints face down. Print the first `relief` in a
     # second colour and the details show in the shell's colour.
-    relief: float = 0.6
+    relief: float = 0.8
     label_width: float = 82.0
     label_height: float = 28.0
     label_bottom: float = 24.0  # from the cassette's bottom edge
-    reel_z: float = 13.0
+    reel_z: float = 13.5
     reel_offset: float = 24.0
     reel_diameter: float = 15.0
     tape_window: float = 22.0
     shoe_width: float = 64.0  # the trapezoid along the bottom edge
-    shoe_height: float = 5.0
+    shoe_height: float = 4.6
+    shoe_bottom: float = 2.2  # bed land beyond the 1 mm face round
     # NTAG213/215, 25 mm round. A ring on the back's inside holds it; a tube from the face stops
     # it lifting out of the ring.
     tag_diameter: float = 25.0
@@ -94,10 +95,8 @@ class Dims:
     window_edge_radius: float = 2.0
     window_top_gap: float = 12.0  # from the top surface
     funnel_depth: float = 3.0
-    funnel_back: float = 3.0  # at the ends only: the reader sits right behind the middle
     funnel_front: float = 0.8
     funnel_ends: float = 2.5
-    collar_floor: float = 1.0
     ledge_rib_width: float = 2.0
     ledge_rib_pitch: float = 10.0
     ledge_rib_height: float = 2.0
@@ -130,23 +129,39 @@ class Dims:
     key_plate_thickness: float = 1.6
     key_tongue_width: float = 29.0
     key_tongue_length: float = 30.0
-    key_slot_width: float = 1.2
-    key_slot_root_diameter: float = 2.4
+    key_slot_width: float = 1.5
+    key_slot_root_diameter: float = 1.5
     key_plate_frame: float = 2.0
-    key_stop_gap: float = 1.3  # under each tongue's free end
+    key_stop_gap: float = 1.6  # under each tongue's free end
     switch_gap: float = 0.3
     spacer_wall: float = 2.0
-    key_board_front_y: float = 5.0  # clear of the bevelled corners
-    # Fins on the front wall hold the switch board up: screws from below clamp the board, the
-    # spacer and the key plate against the top.
+    key_tray_front_y: float = 5.0  # clear of the bevelled corners
+    # Screws through the printed switch tray into fins on the front wall.
     hanger_width: float = 6.0
     hanger_y: float = 8.5  # the screw's centre
 
-    # --- Tactile switches: 12 x 12 mm, 7.3 mm tall with the plunger. Verify against your part.
+    # Omron B3F-4050, pp. 2, 3, 6 (without ground terminal)
+    # https://omronfs.omron.com/en_US/ecb/products/pdf/en-b3f.pdf
+    switch_case_height: float = 3.5
+    switch_stem: float = 3.8
+    switch_base_diameter: float = 7.1
+    switch_shoulder: float = 4.3
+    locator_pitch: float = 9.0
+    locator_diameter: float = 1.6
+    locator_length: float = 1.0
+    lead_pitch: float = 5.0
+    lead_span: float = 12.5
+    lead_length: float = 3.5
+    lead_width: float = 0.9
+    lead_gauge: float = 0.3
+    switch_clearance: float = 0.4
+    lead_slot: float = 2.4
+    seat_wall: float = 2.4
+    seat_depth: float = 2.4
     switch_size: float = 12.0
     switch_height: float = 7.3
-    switch_travel: float = 0.25
-    switch_board_thickness: float = 1.6
+    switch_travel: float = 0.3
+    switch_seat_thickness: float = 1.6
     # --- Status light: a WS2812B-style RGB LED under the Play key, in front of its switch.
     led_size: float = 5.0
     led_height: float = 1.6
@@ -172,9 +187,10 @@ class Dims:
     esp_standoff: float = 8.0  # high, so the clips are long enough to spring
     clip_thickness: float = 1.2
     clip_width: float = 4.0
+    clip_clearance: float = 0.2
     clip_barb: float = 0.8  # from the post; 0.6 of it over the board
     esp_x0: float = 70.0  # the end away from the socket
-    esp_y: float = 35.0
+    esp_y: float = 36.0
     usb_plug_length: float = 16.0  # the pigtail's plug and strain relief
     usb_plug_height: float = 6.5
     usb_plug_width: float = 12.0
@@ -182,7 +198,7 @@ class Dims:
     # --- USB-C panel socket, low in the back wall, on a short pigtail to the ESP32. Its flange
     # sits behind the wall, held there by a fork on the base: a pull on the cable loads the shell.
     socket_x: float = 60.0
-    socket_z: float = 10.0
+    socket_z: float = 10.5
     socket_flange_width: float = 30.0
     socket_flange_height: float = 11.0
     socket_flange_thickness: float = 1.6
@@ -194,13 +210,13 @@ class Dims:
     socket_clearance: float = 0.2
     socket_fork: float = 3.0
 
-    # --- Weight: steel in a tray behind the reader, under a screwed lid.
+    # --- Weight: steel in a tray behind the reader, under a shelf on the back cover.
     weight_length: float = 50.0
     weight_depth: float = 24.0
     weight_height: float = 12.0
     weight_x: float = 15.0
     weight_tray_wall: float = 1.6
-    weight_lid_thickness: float = 2.0
+    weight_shelf_thickness: float = 2.0
     weight_back_gap: float = 4.0
 
     # --- Fasteners
@@ -210,7 +226,7 @@ class Dims:
     screw_head_height: float = 1.6
     boss_diameter: float = 7.0
 
-    # --- Handle: a light arch screwed on from inside. A web on the back cover closes it, because
+    # --- Handle: a light arch printed with the back cover. A web closes it, because
     # the player stays on its cable: a handle she can carry it by would pull the cable.
     handle_width: float = 200.0
     handle_height: float = 36.0
@@ -329,13 +345,13 @@ class Dims:
     @property
     def clip_strain(self) -> float:
         """Bending strain in an ESP32 clip as the board's edge pushes its barb aside."""
-        bend = self.clip_barb - 0.2
-        length = self.esp_standoff + self.esp_thickness + 0.1
+        bend = self.clip_barb - self.clip_clearance
+        length = self.esp_standoff + self.esp_thickness + self.clip_clearance
         return 1.5 * self.clip_thickness * bend / length**2
 
     @property
-    def rail_half_width(self) -> float:
-        return self.reader_width / 2 + self.reader_clearance + self.reader_rail_wall
+    def roof_half_width(self) -> float:
+        return self.pocket_inner_width / 2 + self.funnel_ends
 
     # ---------------------------------------------------------------- grille
 
@@ -359,12 +375,12 @@ class Dims:
         return self.key_plate_top_z - self.key_plate_thickness
 
     @property
-    def switch_board_top_z(self) -> float:
+    def switch_seat_top_z(self) -> float:
         return self.key_plate_bottom_z - self.switch_gap - self.switch_height
 
     @property
-    def switch_board_bottom_z(self) -> float:
-        return self.switch_board_top_z - self.switch_board_thickness
+    def switch_seat_bottom_z(self) -> float:
+        return self.switch_seat_top_z - self.switch_seat_thickness
 
     @property
     def key_tongue_front_y(self) -> float:
@@ -397,7 +413,7 @@ class Dims:
     @property
     def key_plate_y(self) -> tuple[float, float]:
         front = self.key_tongue_front_y - self.key_slot_width - self.key_plate_frame
-        return (front, self.key_hinge_y + 1.5)
+        return (front, self.key_hinge_y + 1.8)
 
     @property
     def hanger_xs(self) -> tuple[float, float]:

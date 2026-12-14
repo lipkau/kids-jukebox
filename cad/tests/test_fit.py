@@ -8,7 +8,7 @@ from build123d import Part, Pos
 from jukebox import vitamins
 from jukebox.assembly import COLOURED, PRINTED, Item, assemble
 from jukebox.dims import DIMS as D
-from jukebox.parts import block, handle_screws, post, weight_lid_screws, weight_tray_top
+from jukebox.parts import block, post
 
 
 @pytest.fixture(scope="module")
@@ -98,7 +98,7 @@ def test_cassette_slides_through_well(items):
         lip_z,
         lip_z + D.height,
     )
-    for name in ("front", "reader_carrier", "body", "handle", "bezel"):
+    for name in ("front", "body", "handle", "bezel"):
         assert _overlap(body + lip, items[name].shape) < 0.01, name
 
 
@@ -182,7 +182,7 @@ def test_crumbs_fall_through_the_ledge_and_out_of_the_base(items):
     probe = block(
         gap_x - 1, gap_x + 1, D.pocket_front_y + 0.2, D.pocket_back_y - 0.2, -5, D.ledge_z + 1
     )
-    for name in ("front", "reader_carrier", "base", "sole", "body"):
+    for name in ("front", "base", "sole", "body"):
         assert _overlap(probe, items[name].shape) < 0.01, name
 
 
@@ -235,18 +235,8 @@ def test_every_screw_from_below_is_recessed_and_under_the_sole(items):
         assert _overlap(column, sole) > 0, f"{item.name} is not under the sole"
 
 
-def test_the_handle_is_screwed_on_from_inside(items):
-    for x, y in handle_screws(D):
-        # Blind in the arch: solid plastic above the pilot's end.
-        above = post(x, y, D.height + D.screw_length - 1.5, D.height + D.screw_length + 1, 3.0)
-        assert _overlap(above, items["handle"].shape) == pytest.approx(above.volume, rel=0.01)
-    heads = [
-        i.shape.bounding_box()
-        for i in items.values()
-        if i.name.startswith("screw") and D.height < i.shape.bounding_box().max.Z
-    ]
-    assert len(heads) == len(handle_screws(D))
-    assert all(D.under_top_z > box.min.Z for box in heads)
+def test_handle_is_fused_to_cover(items):
+    assert len((items["handle"].shape + items["body"].shape).solids()) == 1
 
 
 def test_the_handle_is_closed_by_the_web(items):
@@ -307,10 +297,8 @@ def test_the_keys_sit_on_top_clear_of_the_pocket():
 
 def test_the_weight_is_shut_in(items):
     weight = items["weight"].shape.bounding_box()
-    lid = items["weight_lid"].shape.bounding_box()
-    assert 0 <= lid.min.Z - weight.max.Z <= 0.5
-    assert lid.min.X <= weight.min.X and lid.max.X >= weight.max.X
-    assert lid.min.Y <= weight.min.Y and lid.max.Y >= weight.max.Y
+    lifted = Pos(0, 0, 0.7) * items["weight"].shape
+    assert _overlap(lifted, items["body"].shape) > weight.size.X * weight.size.Y * 0.15
 
 
 def test_the_esp32_clips_in_and_stays(items):
@@ -355,13 +343,6 @@ def test_lips_reach_across_the_seams(items, owner, seam, reach):
     assert _overlap(probe, items[owner].shape) == pytest.approx(0.4, rel=0.01)
 
 
-def test_the_weight_lid_screws_find_open_pilots(items):
-    top = weight_tray_top(D)
-    for x, y in weight_lid_screws(D):
-        mouth = post(x, y, top - 2, top + 0.1, D.screw_diameter * 0.8)
-        assert _overlap(mouth, items["base"].shape) < 0.01
-
-
 def test_pilots_stay_open_where_the_well_meets_a_boss(items):
     for name, locations in D.boss_positions.items():
         for x, y in locations:
@@ -372,3 +353,133 @@ def test_pilots_stay_open_where_the_well_meets_a_boss(items):
 def test_a_slim_chunky_player():
     assert D.depth <= 70
     assert D.height >= D.depth * 1.5
+
+
+def test_coarse_print_dimensions():
+    assert (
+        min(
+            D.wall,
+            D.lip_thickness,
+            D.pocket_back_wall,
+            D.reader_rail_wall,
+            D.key_plate_thickness,
+            D.spacer_wall,
+            D.switch_seat_thickness,
+            D.clip_thickness,
+            D.tag_ring_wall,
+            D.hook_thickness,
+            D.weight_tray_wall,
+            D.ledge_rib_width,
+        )
+        >= 1.2
+    )
+    assert (
+        min(
+            D.back_rim,
+            D.cassette_skin - D.relief,
+            D.wall - D.dot_depth,
+            D.inlay_depth,
+            D.relief,
+            D.key_symbol_height,
+            D.barb_land,
+        )
+        >= 0.8 - 1e-8
+    )
+    assert (
+        min(
+            D.key_slot_width,
+            D.dot_diameter,
+            D.dot_pitch - D.dot_diameter,
+            D.reel_diameter * (0.33 - 0.25),
+            D.lead_slot,
+        )
+        >= 1
+    )
+    assert (
+        min(
+            D.hook_gap,
+            D.groove_clearance,
+            D.back_clearance,
+            D.lip_clearance,
+            D.carrier_groove_clearance,
+            D.reader_clearance,
+            D.switch_clearance,
+            D.key_hole_clearance,
+            D.socket_clearance,
+            D.tag_clearance,
+        )
+        >= 0.2
+    )
+    assert D.key_width + 2 * D.key_hole_clearance <= 30
+    assert D.label_height <= 30
+    assert D.shoe_bottom - D.cassette_edge_radius >= 1.2
+    assert D.shoe_height - D.shoe_bottom >= 1
+    assert D.clip_clearance >= 0.2
+
+
+def test_switches_seat_with_leads_accessible_below(items):
+    tray = items["switch_tray"].shape
+    for i, _x in enumerate(D.key_xs):
+        switch = items[f"switch_{i}"].shape
+        assert switch.distance_to(tray) < 0.001
+        assert pytest.approx(D.key_plate_bottom_z - D.switch_gap) == switch.bounding_box().max.Z
+        assert D.switch_seat_bottom_z - 1.5 > switch.bounding_box().min.Z
+        assert _overlap(Pos(0, 0, -0.2) * switch, tray) > 10
+        assert _overlap(Pos(0.7, 0, 0) * switch, tray) > 0
+        assert _overlap(Pos(0, 0, 0.2) * switch, tray) < 0.001
+
+
+def test_slot_roof_prints_continuously_from_back(items):
+    w = D.pocket_inner_width / 2
+    roof = block(
+        D.cassette_x - w, D.cassette_x + w, D.pocket_back_y, D.seam_y, D.under_top_z, D.height
+    )
+    assert _overlap(roof, items["body"].shape) == pytest.approx(roof.volume)
+
+
+@pytest.mark.parametrize("owner", PRINTED)
+def test_registered_print_on_bed(items, tmp_path, owner):
+    from collections import Counter
+    from xml.etree import ElementTree as ET
+    from zipfile import ZipFile
+
+    from jukebox.printing import CORE, MATERIALS, export_print
+
+    path = tmp_path / f"{owner}.3mf"
+    export_print(path, owner, list(items.values()))
+    with ZipFile(path) as archive:
+        model = ET.fromstring(archive.read("3D/3dmodel.model"))
+        config = ET.fromstring(archive.read("Metadata/model_settings.config"))
+    ns = {"": CORE}
+    [build] = model.findall("build/item", ns)
+    objects = {obj.get("id"): obj for obj in model.findall("resources/object", ns)}
+    root = objects.pop(build.get("objectid"))
+    assert root.get("name") == owner
+    assert {c.get("objectid") for c in root.findall("components/component", ns)} == objects.keys()
+    expected = [i for i in items.values() if i.name == owner or i.fused_to == owner]
+    palette = model.findall("resources/basematerials/base", ns)
+    assert len(MATERIALS) <= 8
+    area = 0
+    for item, obj, part in zip(
+        expected, objects.values(), config.findall("object/part"), strict=True
+    ):
+        assert obj.get("pid") == "1"
+        slot = int(obj.get("pindex"))
+        assert palette[slot].get("displaycolor") == item.color
+        assert palette[slot].get("name") == MATERIALS[item.color]
+        assert obj.get("name") == f"{item.name} - {MATERIALS[item.color]}"
+        assert part.get("id") == obj.get("id")
+        assert part.find("metadata[@key='extruder']").get("value") == str(slot + 1)
+        points = [
+            tuple(float(v.get(k)) for k in "xyz") for v in obj.findall("mesh/vertices/vertex", ns)
+        ]
+        assert min(p[2] for p in points) >= -0.00001
+        edges = Counter()
+        for tri in obj.findall("mesh/triangles/triangle", ns):
+            i, j, k = (tri.get(key) for key in ("v1", "v2", "v3"))
+            edges.update(((i, j), (j, k), (k, i)))
+            a, b, c = (points[int(tri.get(k))] for k in ("v1", "v2", "v3"))
+            if max(a[2], b[2], c[2]) < 0.00001:
+                area += abs((b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1])) / 2
+        assert edges and all(n == 1 and edges[b, a] == 1 for (a, b), n in edges.items())
+    assert area > 100

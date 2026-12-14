@@ -12,11 +12,11 @@ wheels load even though nothing is drawn with OpenGL. uv installs the right Pyth
 cd cad
 uv sync
 uv run pytest -q                      # fit and child-safety checks, about 90 s
-uv run python -m jukebox.build out    # STL and STEP per part, PNG views, about 2 min
+uv run python -m jukebox.build out    # 3MF, STL and STEP per part, PNG views, about 2 min
 uv run ruff check . && uv run ruff format --check .
 ```
 
-`out/` gets one STL and one STEP per printed part and per colour printed into a part
+`out/` gets one bed-oriented multipart 3MF per print, one STL and one STEP per printed part and per colour printed into a part
 (`<part>-<colour>.stl`), `assembly.step` with the bought parts in place, and rendered views:
 `loaded.png`, `front.png`, `back.png`, `cassette.png`, `cassette_open.png`, `section.png`,
 `keys.png`, `exploded.png` and `inside.png`. CI builds the same files for every pull request and

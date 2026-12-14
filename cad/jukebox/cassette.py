@@ -100,7 +100,7 @@ def _pad(d: Dims) -> Part:
     """A thickening of the wall the hook's groove is cut into, made for the bottom wall at Z = 0."""
     w = d.hook_width / 2 + 1.0
     y0 = d.cassette_front_y + d.cassette_skin - 0.01
-    return block(-w, w, y0, d.tag_y - 0.1, -0.5, d.hook_pad)
+    return block(-w, w, y0, d.tag_y - 0.2, -0.5, d.hook_pad)
 
 
 def _groove(d: Dims) -> Part:
@@ -170,7 +170,7 @@ def _face_details(d: Dims) -> Part:
     window = RectangleRounded(d.tape_window, d.reel_diameter / 2, 1.0)
     cuts += face_slab(window, x, reel_z, y0 - 1, y1)
     w, h = d.shoe_width / 2, d.shoe_height
-    shoe = Polygon((-w, -1), (w, -1), (w - h, h), (-w + h, h), align=None)
+    shoe = Polygon((-w, d.shoe_bottom), (w, d.shoe_bottom), (w - h, h), (-w + h, h), align=None)
     cuts += face_slab(shoe, x, z, y0 - 1, y1)
     for sx in (-1, 1):
         for sz in (5.0, d.cassette_body_height - 6.0):

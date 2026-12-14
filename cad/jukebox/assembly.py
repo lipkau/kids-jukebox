@@ -13,7 +13,6 @@ CREAM = "#fff3dc"
 NAVY = "#18307a"
 RED = "#e5432f"
 CLEAR = "#f4f1ea"  # translucent PETG
-GREY = "#9a9a9a"
 
 
 @dataclass(frozen=True)
@@ -33,19 +32,17 @@ class Item:
 PRINTED: dict[str, tuple[Callable[[Dims], Part], str, bool]] = {
     "front": (parts.front, BLUE, True),
     "body": (parts.body, BLUE, True),
-    "handle": (parts.handle, CREAM, True),
     "base": (parts.base, BLUE, True),
     "sole": (parts.sole, "#3b3b3b", True),
     "key_plate": (parts.key_plate, CLEAR, True),
     "cassette": (cassette.cassette, RED, True),
-    "cassette_back": (cassette.cassette_back, "#c7392a", True),
-    "key_spacer": (parts.key_spacer, GREY, False),
-    "reader_carrier": (parts.reader_carrier, BLUE, False),  # seen through an empty window
-    "weight_lid": (parts.weight_lid, GREY, False),
+    "cassette_back": (cassette.cassette_back, RED, True),
+    "switch_tray": (parts.switch_tray, BLUE, False),
 }
 
 # Colours printed into another part: the region, its colour, and the part it belongs to.
 COLOURED = {
+    "handle": (parts.handle, CREAM, "body"),
     "bezel": (lambda d: parts.front_inlays(d)["bezel"], CREAM, "front"),
     "speaker_ring": (lambda d: parts.front_inlays(d)["speaker_ring"], CREAM, "front"),
     "speaker": (lambda d: parts.front_inlays(d)["speaker"], NAVY, "front"),
@@ -72,7 +69,6 @@ def assemble(d: Dims) -> list[Item]:
         Item("esp32", vitamins.esp32(d), "#2c3e50", metal=True),
         Item("usb_plug", vitamins.usb_plug(d), "#222222", metal=True),
         Item("usb_socket", vitamins.usb_socket(d), "#b8b8b8", metal=True),
-        Item("switch_board", vitamins.switch_board(d), "#2e7d32", metal=True),
         Item("led", vitamins.led(d), "#ffffff", metal=True),
         Item("weight", vitamins.weight(d), "#7d7d7d", metal=True),
     ]

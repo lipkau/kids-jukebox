@@ -1,7 +1,6 @@
 """Export every printed part and render the views: `uv run python -m jukebox.build [out_dir]`.
 
-A colour printed into another part is exported on its own as `<part>-<colour region>.stl`: load
-it into the slicer together with its part, as one object, and give it its filament.
+3MF groups the colour meshes. STL and STEP keep assembly coordinates.
 """
 
 import sys
@@ -12,6 +11,7 @@ from build123d import Compound, Pos, Rot, export_step, export_stl
 
 from .assembly import CASSETTE, Item, assemble
 from .dims import DIMS
+from .printing import export_print
 from .render import render
 
 
@@ -52,17 +52,16 @@ def main(out: Path) -> None:
         "Section through the Play key, from the left",
         cut_x=DIMS.deck_x,
     )
-    lift = {"key_plate": (0, 0, 40), "key_symbols": (0, 0, 40), "key_spacer": (0, 0, 20)}
+    lift = {"key_plate": (0, 0, 40), "key_symbols": (0, 0, 40), "switch_tray": (0, 0, 20)}
     explode = {
         "sole": (0, 0, -30),
         **lift,
-        "handle": (0, 30, 45),
+        "handle": (0, 60, 40),
         "front": (0, -60, 25),
         "bezel": (0, -60, 25),
         "speaker": (0, -60, 25),
         "speaker_ring": (0, -60, 25),
         "body": (0, 60, 40),
-        "weight_lid": (0, 0, 15),
         **dict.fromkeys(CASSETTE, (0, -30, 140)),
     }
     render(items, out / "exploded.png", 25, -55, "Exploded", offsets=explode)
@@ -72,6 +71,8 @@ def main(out: Path) -> None:
     for item in items:
         if not item.printed:
             continue
+        if not item.fused_to:
+            export_print(out / f"{item.name}.3mf", item.name, items)
         name = f"{item.fused_to}-{item.name}" if item.fused_to else item.name
         export_stl(item.shape, str(out / f"{name}.stl"))
         export_step(item.shape, str(out / f"{name}.step"))
