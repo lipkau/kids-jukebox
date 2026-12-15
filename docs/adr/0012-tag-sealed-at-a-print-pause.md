@@ -9,12 +9,18 @@ Print each cassette in one piece, face down, with a closed pocket 2 mm under its
 print when the pocket's walls are done, drop a 25 mm NTAG213/215 coin tag in, and resume: the next
 layers bridge over the tag and seal it in. No back, no glue, no hooks.
 
-- The pocket is 25.6 mm across and 1.2 mm deep. It takes a tag up to 1 mm thick and leaves the
-  nozzle at least one layer of air above it.
+- The pocket is 25.6 mm across and 1.6 mm deep. Over a tag up to 1 mm thick it leaves 0.6 mm of
+  air: a layer, and the 0.2 mm more that a thick bridge would hang below its layer.
 - Its floor and roof fall on 0.2 mm layer boundaries, so the pause goes between two layers: after
   the layer at 10.0 mm, before the one at 10.2 mm.
-- The picture is a sticker, so every cassette is the same print. Slice it once with the pause,
-  save the project and print it again for each title.
+- The 3MF carries the pause (in `Metadata/custom_gcode_per_layer.xml`) and the settings the roof
+  needs on the cassette object: thick bridges off, and ten top layers, so the 2 mm over the tag is
+  solid. Bambu Studio and OrcaSlicer read both; check them in the preview before the first print,
+  since a slicer that imports the file as geometry only drops them.
+- The picture is a sticker, so every cassette is the same print. Slice it once, save the project
+  and print it again for each title.
+- Before a batch, print one cassette, break it open at the tag and check the roof is fused and
+  the tag flat and readable.
 
 ## Why
 

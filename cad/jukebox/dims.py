@@ -57,13 +57,15 @@ class Dims:
     shoe_height: float = 4.6
     shoe_bottom: float = 2.2  # bed land beyond the 1 mm face round
     # NTAG213/215, 25 mm round, sealed into the cassette at a print pause (ADR 0012). The pocket
-    # takes a coin tag up to 1 mm thick and leaves the nozzle a layer of air above it.
+    # takes a coin tag up to 1 mm thick and leaves 0.6 mm of air above it: a layer, and the
+    # 0.2 mm more that a thick bridge, a nozzle wide, hangs below its layer.
     tag_diameter: float = 25.0
     tag_thickness: float = 1.0
     tag_clearance: float = 0.3
-    tag_pocket_depth: float = 1.2
+    tag_pocket_depth: float = 1.6
     tag_cover: float = 2.0  # solid layers between the tag and the cassette's back
     layer_height: float = 0.2  # the first layer's too
+    nozzle: float = 0.4
     max_bridge: float = 30.0
     # The lip floats this far above the player's top, so the cassette rests on its bottom edge.
     lip_float: float = 1.0
@@ -160,13 +162,26 @@ class Dims:
     led_wire_hole: float = 1.2
     led_wall: float = 1.2
     led_tail: float = 5.0
+    led_shroud_gap: float = 0.3  # under the Play tongue at full travel, where it comes lowest
 
-    # --- NFC reader: Elechouse PN532 V3 module. Verify against your part.
+    # --- NFC reader: Elechouse PN532 V3 module, drawing p.2.
+    # https://www.elechouse.com/elechouse/images/product/PN532_module_V3/PN532_shematic_drowing.pdf
+    # It hangs half a turn from the drawing, seen from behind: its four-pin I²C header runs up the
+    # side towards the controller, and the eight-pin row of holes, left empty, is at the bottom.
     reader_width: float = 42.7
     reader_height: float = 40.4
     reader_thickness: float = 1.6
     reader_component_height: float = 3.5
-    reader_header_length: float = 22.0
+    # Where the parts sit on its back, from its centre as it hangs: X min, X max, Z min, Z max.
+    reader_components: tuple[float, float, float, float] = (-8.25, 17.85, -7.7, 7.8)
+    reader_header_inset: float = 6.4  # pin centres from the board's side edge
+    reader_pin_pitch: float = 2.54
+    # The wires solder in from behind, trimmed flush: their joints stand this proud of the front.
+    reader_tail: float = 0.4
+    reader_tail_diameter: float = 1.7  # the pad
+    reader_standoff: float = 0.6  # the board rests on ledges this far behind the wall
+    reader_lead_diameter: float = 1.2  # insulated wire
+    reader_lead_rise: float = 14.0  # where the wires turn down to the controller's pins
     reader_top_clearance: float = 0.5
     reader_rail_wall: float = 1.2
     reader_rail_depth: float = 3.0
@@ -195,41 +210,71 @@ class Dims:
     esp_standoff: float = 10.0
     esp_x: float = -64
     esp_end: float = 58.0
+    # Four clips hold the board down; they spring outward as it goes in. Hooks over its ends.
     clip_thickness: float = 1.6
-    clip_width: float = 1.6
+    clip_width: float = 2.0
     clip_clearance: float = 0.3
-    clip_barb: float = 0.9
+    clip_barb: float = 0.9  # from the post, so it reaches 0.6 over the board
+    clip_land: float = 0.6  # the hook's square front edge, below its ramp
+    clip_ramp: float = 2.2
     clip_offset: float = 10.5
+    # Solid stops just off both ends of the board take the push and pull of a USB plug, so the
+    # clips only ever hold it down. They stand clear of the clips and of the module's overhang.
+    esp_stop_clearance: float = 0.2
+    esp_stop_width: float = 10.0
+    esp_stop_depth: float = 4.0
     usb_plug_height: float = 7
     usb_plug_width: float = 13
     usb_margin: float = 0.6
-    # A sleeve from the back wall to the socket: it guides the plug, and nothing posted into the
-    # opening reaches the inside.
+    # A sleeve from the back wall to the socket: it guides the plug, and its end closes round the
+    # socket, so nothing posted into the opening reaches the inside.
     usb_tunnel_wall: float = 1.2
-    usb_tunnel_gap: float = 0.3  # in front of the socket's face
+    usb_socket_clearance: float = 0.25
+    # The fit tests post a probe this wide into the opening: it must find no way past the socket.
+    usb_probe: float = 1.0
 
-    # Same Sky PJ-005A, drawing p.2. 5/16-32 bushing.
+    # Same Sky (formerly CUI) PJ-005A, drawing p.2 of the datasheet dated 09/01/2017. The current
+    # revision could not be fetched, so check your jack against these numbers. 5/16-32 bushing.
     # https://www.sameskydevices.com/product/resource/pj-005a.pdf
+    # Its nut and washer go unused (ADR 0014): the collar bears on the inside of a thick panel
+    # for pulls, and a cradle on the base bears on its back for pushes.
     jack_x: float = -23
     jack_z: float = 33
-    jack_thread: float = 7.9375
-    jack_length: float = 5.7
-    jack_shoulder: float = 10.8
-    jack_body: float = 10
-    jack_total: float = 15.5
+    jack_thread: float = 7.9375  # 5/16 in
+    jack_length: float = 5.7  # thread, in front of the collar's face
+    jack_collar: float = 11.0
+    jack_collar_length: float = 2.7
+    jack_body: float = 8.41
+    jack_body_length: float = 7.8  # behind the collar's face
     jack_bore: float = 5.7
-    jack_pin: float = 2
-    jack_washer: float = 10.9
-    washer_depth: float = 0.5
-    nut_depth: float = 2
-    # The nut sits in a hexagonal pocket at the bottom of the well, so it cannot turn: the jack
-    # screws into it from inside, and no tool reaches into the well.
-    nut_flats: float = 10.8
-    jack_panel: float = 2.4  # leaves 0.8 of thread beyond the nut
-    jack_recess: float = 6
-    jack_well: float = 16
+    jack_bore_depth: float = 9.5  # from the thread's tip
+    jack_pin: float = 2.0
+    jack_pin_tip: float = 3.9  # in front of the collar's face
+    # Three flat terminals round the axis, 2.8 wide: terminal 1 (centre pin) at the bottom, as
+    # hung, terminal 2 (sleeve) on the left seen from the back, terminal 3 (switch) on top.
+    jack_terminal_width: float = 2.8
+    jack_terminal_thickness: float = 0.4
+    jack_terminal_radius: float = 3.9  # the inner face, from the axis
+    jack_terminal_long: float = 15.2  # terminal 1, behind the collar's face
+    jack_terminal_short: float = 10.4  # terminals 2 and 3
+    jack_insertion: float = 9.0  # how far the drawing's mating plug goes in
+    jack_tip_recess: float = 0.2  # the thread's tip, below the back face
     jack_boss: float = 28
-    jack_clearance: float = 0.25
+    jack_clearance: float = 0.2
+    jack_fork: float = 4.0  # the cradle's plate behind the collar
+    jack_cradle_width: float = 16.0
+    jack_fork_rise: float = 2.5  # above the axis
+    jack_key_length: float = 3.4  # ribs beside terminal 1, behind the body
+    jack_key_rib: float = 1.2
+    jack_key_rise: float = 1.0  # above the tab's inner face
+    jack_key_clearance: float = 0.3
+    jack_lead_in: float = 1.5  # chamfer on the cradle's top front edge
+    # A common straight 5.5 × 2.1 mm plug has a 9.5 mm barrel. Its overmould rests on the flat
+    # back face, so any size fits; the tests try one 16.5 mm across.
+    plug_barrel: float = 5.5
+    plug_hole: float = 2.1
+    plug_length: float = 9.5
+    plug_overmould: float = 16.5
 
     # --- Weight: steel in a tray behind the reader, under a shelf on the back cover.
     weight_length: float = 50.0
@@ -302,8 +347,14 @@ class Dims:
         return self.pocket_front_y + self.pocket_gap
 
     @property
-    def reader_front_y(self) -> float:
+    def carrier_back_y(self) -> float:
+        """The back of the wall between the cassette and the reader."""
         return self.pocket_back_y + self.pocket_back_wall
+
+    @property
+    def reader_front_y(self) -> float:
+        """The antenna's face, standing off the wall so the header's joints clear it."""
+        return self.carrier_back_y + self.reader_standoff
 
     @property
     def cassette_front_y(self) -> float:
@@ -368,11 +419,22 @@ class Dims:
         return self.tag_pocket_y[1] - self.cassette_front_y
 
     @property
+    def clip_overlap(self) -> float:
+        """How far each hook reaches over the board: how far the clip bends to let it by."""
+        return self.clip_barb - self.clip_clearance
+
+    @property
     def clip_strain(self) -> float:
-        """Bending strain in an ESP32 clip as the board's edge pushes its barb aside."""
-        bend = self.clip_barb - self.clip_clearance
+        """Bending strain in an ESP32 clip as the board's edge pushes its hook aside, going in or
+        coming out: the same bend either way."""
         length = self.esp_standoff + self.esp_thickness + self.clip_clearance
-        return 1.5 * self.clip_thickness * bend / length**2
+        return 1.5 * self.clip_thickness * self.clip_overlap / length**2
+
+    @property
+    def clip_root(self) -> float:
+        """The hook's thickness where it leaves the post, above its square underside."""
+        reach = self.clip_barb / (self.clip_barb + self.clip_thickness)
+        return self.clip_land + self.clip_ramp * reach
 
     @property
     def roof_half_width(self) -> float:
@@ -449,10 +511,17 @@ class Dims:
     def led_y(self) -> float:
         return self.key_y + self.led_offset
 
+    def key_tongue_low_z(self, y: float) -> float:
+        """The underside of a tongue, at Y = `y`, with its key pressed onto the stops."""
+        lever = (self.key_hinge_y - y) / (self.key_hinge_y - self.key_tongue_front_y)
+        return self.key_plate_bottom_z - self.key_stop_gap * lever
+
     @property
     def led_shroud_top_z(self) -> float:
-        """The shroud round the lamp stands as high as the stops under the tongues."""
-        return self.key_plate_bottom_z - self.key_stop_gap
+        """The shroud round the lamp stops short of the pressed Play tongue over its front edge,
+        nearest the tongue's free end, where the tongue comes lowest."""
+        front = self.led_y - self.led_bore / 2 - self.led_wall
+        return self.key_tongue_low_z(front) - self.led_shroud_gap
 
     # ---------------------------------------------------------------- electronics
 
@@ -468,13 +537,30 @@ class Dims:
     def esp_plug_z(self) -> float:
         return self.esp_board_z + self.esp_thickness + self.esp_socket_height / 2
 
+    def esp_pin(self, side: int, n: int) -> tuple[float, float]:
+        """X and Y of the board's `n`th pin from its antenna end. Side +1 is the row from 3V3 to
+        5V, -1 the row from GND to CLK."""
+        last = 18 - n  # the holes are counted from the USB end
+        return (
+            self.esp_x + side * self.esp_rows / 2,
+            self.esp_end - self.esp_first - last * self.esp_pitch,
+        )
+
     @property
-    def jack_face(self) -> float:
-        return self.depth - self.jack_recess
+    def reader_pins(self) -> list[tuple[float, float]]:
+        """X and Z of the reader's I²C pins, top to bottom as it hangs: SCL, SDA, VCC, GND."""
+        x = self.cassette_x - self.reader_width / 2 + self.reader_header_inset
+        return [(x, self.tag_z + (1.5 - i) * self.reader_pin_pitch) for i in range(4)]
+
+    @property
+    def jack_panel(self) -> float:
+        """The back cover round the jack: as thick as the thread is long, and a little more."""
+        return self.jack_length + self.jack_tip_recess
 
     @property
     def jack_seat(self) -> float:
-        return self.jack_face - self.jack_panel
+        """The inside face of the panel, where the jack's collar bears."""
+        return self.depth - self.jack_panel
 
 
 DIMS = Dims()

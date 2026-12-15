@@ -95,7 +95,7 @@ def main(out: Path) -> None:
         if not item.printed:
             continue
         if not item.fused_to:
-            export_print(out / f"{item.name}.3mf", item.name, items)
+            export_print(out / f"{item.name}.3mf", item.name, items, DIMS)
         name = f"{item.fused_to}-{item.name}" if item.fused_to else item.name
         export_stl(item.shape, str(out / f"{name}.stl"))
         export_step(item.shape, str(out / f"{name}.step"))

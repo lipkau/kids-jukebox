@@ -7,6 +7,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 from build123d import Part, Pos, Rot
 
 from .assembly import BLUE, CLEAR, CREAM, NAVY, RED, Item
+from .dims import DIMS, Dims
 
 MATERIALS = {
     BLUE: "Blue PETG",
@@ -30,7 +31,11 @@ CORE = "http://schemas.microsoft.com/3dmanufacturing/core/2015/02"
 TYPES = """<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
 <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
 <Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/>
-<Default Extension="config" ContentType="application/xml"/></Types>"""
+<Default Extension="config" ContentType="application/xml"/>
+<Default Extension="xml" ContentType="application/xml"/></Types>"""
+# Bambu Studio's and OrcaSlicer's codes for a pause, in custom_gcode_per_layer.xml.
+PAUSE = 1
+PAUSE_GCODE = "M400 U1"
 RELS = """<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
 <Relationship Id="rel0" Target="/3D/3dmodel.model"
  Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>"""
@@ -62,7 +67,43 @@ def _mesh(obj: ET.Element, shape: Part):
             ET.SubElement(triangles, "triangle", v1=indices[a], v2=indices[b], v3=indices[c])
 
 
-def export_print(path: Path, owner: str, items: list[Item]):
+def object_settings(owner: str, d: Dims) -> dict[str, str]:
+    """Slicer settings that the part needs, stored on its object so they travel with the 3MF."""
+    if owner != "cassette":
+        return {}
+    # The tag's pocket is bridged in the layer after the pause. A thick bridge hangs a nozzle
+    # width below that layer, so plain bridges; and the whole back over the tag stays solid.
+    return {
+        "thick_bridges": "0",
+        "top_shell_layers": str(round(d.tag_cover / d.layer_height)),
+    }
+
+
+def pauses(owner: str, d: Dims) -> list[float]:
+    """Top of each layer the printer pauses before: the cassette's, after the tag's pocket."""
+    return [round(d.tag_pause_z + d.layer_height, 3)] if owner == "cassette" else []
+
+
+def _pause_file(heights: list[float]) -> bytes:
+    gcodes = ET.Element("custom_gcodes_per_layer")
+    plate = ET.SubElement(gcodes, "plate")
+    ET.SubElement(plate, "plate_info", id="1")
+    for z in heights:
+        ET.SubElement(
+            plate,
+            "layer",
+            top_z=f"{z:g}",
+            type=str(PAUSE),
+            extruder="1",
+            color="",
+            extra="",
+            gcode=PAUSE_GCODE,
+        )
+    ET.SubElement(plate, "mode", value="MultiExtruder")
+    return ET.tostring(gcodes, encoding="utf-8")
+
+
+def export_print(path: Path, owner: str, items: list[Item], d: Dims = DIMS):
     bodies = on_bed(owner, items)
     model = ET.Element("model", unit="millimeter", xmlns=CORE)
     resources = ET.SubElement(model, "resources")
@@ -74,6 +115,8 @@ def export_print(path: Path, owner: str, items: list[Item]):
     root_id = str(len(bodies) + 2)
     settings = ET.SubElement(config, "object", id=root_id)
     ET.SubElement(settings, "metadata", key="name", value=owner)
+    for key, value in object_settings(owner, d).items():
+        ET.SubElement(settings, "metadata", key=key, value=value)
     for index, (item, shape) in enumerate(bodies, 2):
         slot = colors.index(item.color)
         label = f"{item.name} - {MATERIALS[item.color]}"
@@ -94,3 +137,5 @@ def export_print(path: Path, owner: str, items: list[Item]):
         archive.writestr("_rels/.rels", RELS)
         archive.writestr("3D/3dmodel.model", ET.tostring(model, encoding="utf-8"))
         archive.writestr("Metadata/model_settings.config", ET.tostring(config, encoding="utf-8"))
+        if heights := pauses(owner, d):
+            archive.writestr("Metadata/custom_gcode_per_layer.xml", _pause_file(heights))

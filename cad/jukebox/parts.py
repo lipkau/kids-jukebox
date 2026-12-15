@@ -20,7 +20,6 @@ from build123d import (
     Pos,
     Rectangle,
     RectangleRounded,
-    RegularPolygon,
     Rot,
     Sketch,
     Vector,
@@ -56,11 +55,6 @@ def rod(x: float, z: float, y0: float, y1: float, diameter: float) -> Part:
 def face_slab(outline: Sketch, x: float, z: float, y0: float, y1: float) -> Part:
     """An outline drawn as seen from the front, centred on (x, z), filled from y0 to y1."""
     return Pos(0, y1, 0) * extrude(Plane.XZ * Pos(x, z) * outline, y1 - y0)
-
-
-def hex_rod(x: float, z: float, y0: float, y1: float, flats: float) -> Part:
-    """A hexagonal prism along Y, `flats` across its flats."""
-    return face_slab(RegularPolygon(flats / 2, 6, major_radius=False), x, z, y0, y1)
 
 
 def rounded_polygon(points: list[tuple[float, float]], radii: list[float]) -> Sketch:
@@ -210,7 +204,7 @@ def _front_shape(d: Dims) -> Part:
     part += block(-sw, sw, 0, d.pocket_front_y, z0, top) & here
     for s in (-1, 1):
         # The pocket's side walls, holding the reader carrier in their grooves.
-        part += block(s * pw, s * sw, d.pocket_front_y, d.reader_front_y + 1.2, z0, top) & here
+        part += block(s * pw, s * sw, d.pocket_front_y, d.carrier_back_y + 1.2, z0, top) & here
     part -= block(-pw, pw, d.pocket_front_y, d.pocket_back_y, -1, d.height + 1)
     groove = pw + d.pocket_back_wall + d.carrier_groove_clearance
     for s in (-1, 1):
@@ -218,7 +212,7 @@ def _front_shape(d: Dims) -> Part:
             s * (pw - 0.01),
             s * groove,
             d.pocket_back_y,
-            d.reader_front_y + d.carrier_groove_clearance,
+            d.carrier_back_y + d.carrier_groove_clearance,
             z0 - 1,
             top,
         )
@@ -456,31 +450,22 @@ def switch_tray(d: Dims) -> Part:
 
 
 def reader_carrier(d: Dims) -> Part:
-    """Vertical pocket wall and top-loading rails grown from the base."""
+    """The wall behind the pocket and the rails the reader slides down, grown from the base.
+    Ledges on the wall under the board's side edges hold it off the wall, so the solder joints of
+    its header clear it."""
     half = d.pocket_inner_width / 2 + d.pocket_back_wall
-    y0, y1 = d.pocket_back_y, d.reader_front_y
-    carrier = block(-half, half, y0, y1, d.base_thickness, d.under_top_z - d.lip_clearance)
+    y0, y1 = d.pocket_back_y, d.carrier_back_y
+    z0, z1 = d.base_thickness, d.under_top_z - d.lip_clearance
+    carrier = block(-half, half, y0, y1, z0, z1)
     c = d.reader_clearance
-    y_lip = y1 + d.reader_thickness + c
+    y_lip = d.reader_front_y + d.reader_thickness + c
     y_back = y_lip + d.reader_rail_wall
     board = d.reader_width / 2
+    inner, outer = board - d.reader_rail_depth, board + c + d.reader_rail_wall
     for s in (-1, 1):
-        carrier += block(
-            s * (board + c),
-            s * (board + c + d.reader_rail_wall),
-            y1,
-            y_back,
-            d.base_thickness,
-            d.under_top_z - d.lip_clearance,
-        )
-        carrier += block(
-            s * (board - d.reader_rail_depth),
-            s * (board + c + d.reader_rail_wall),
-            y_lip,
-            y_back,
-            d.base_thickness,
-            d.under_top_z - d.lip_clearance,
-        )
+        carrier += block(s * (board + c), s * outer, y1, y_back, z0, z1)
+        carrier += block(s * inner, s * outer, y_lip, y_back, z0, z1)
+        carrier += block(s * inner, s * (board + c), y1 - 0.01, d.reader_front_y, z0, z1)
     return Pos(d.cassette_x, 0, 0) * carrier
 
 
@@ -515,11 +500,11 @@ def body(d: Dims) -> Part:
     part += block(x0, x1, y0, d.back_inner_y, top, top + d.weight_shelf_thickness)
     for x, y in d.boss_positions["body"]:
         part -= _pilot(d, x, y, d.base_thickness)
+    # The jack's thread fills a bore through a panel as thick as the thread is long: its collar
+    # bears on the inside for pulls, the bore takes side loads, and a plug of any size rests on
+    # the flat back. A cradle on the base takes pushes (ADR 0014).
     x, z = d.jack_x, d.jack_z
-    nut_top = d.jack_face + d.washer_depth + d.nut_depth
     part += rod(x, z, d.jack_seat, d.depth, d.jack_boss)
-    part -= rod(x, z, nut_top, d.depth + 1, d.jack_well)
-    part -= hex_rod(x, z, d.jack_face, nut_top + 0.01, d.nut_flats + 2 * d.jack_clearance)
     part -= rod(x, z, d.jack_seat - 1, d.depth + 1, d.jack_thread + 2 * d.jack_clearance)
     part += _usb_tunnel(d)
     part -= usb_access(d, d.usb_margin)
@@ -553,14 +538,13 @@ def base(d: Dims) -> Part:
     top = d.base_thickness
 
     part += reader_carrier(d)
-    # Keepers under the reader board's corners, outside its header, stop it sliding down its rails.
+    # Keepers under the reader board's corners stop it sliding down its rails.
     keeper_x = d.reader_width / 2 - 3.0
-    y0 = d.reader_front_y
+    y0, y1 = d.carrier_back_y, d.reader_front_y + d.reader_thickness + 1.5
     for x in (d.cassette_x - keeper_x, d.cassette_x + keeper_x):
-        part += block(
-            x - 2, x + 2, y0, y0 + d.reader_thickness + 1.5, top - 0.1, d.reader_bottom_z - 0.2
-        )
+        part += block(x - 2, x + 2, y0, y1, top - 0.1, d.reader_bottom_z - 0.2)
     part += esp_cradle(d)
+    part += jack_cradle(d)
     part += _weight_tray(d)
 
     pw = d.pocket_inner_width / 2
@@ -597,42 +581,122 @@ def usb_access(d: Dims, margin: float = 0) -> Part:
     )
 
 
+def usb_socket_gap(d: Dims) -> Part:
+    """Room round the socket's last few millimetres, where the sleeve's end closes round it. Open
+    below, so the shell lowers over the socket; the stop on the base closes it there."""
+    s = d.esp_socket_width / 2 + d.usb_socket_clearance
+    top = d.esp_board_z + d.esp_thickness + d.esp_socket_height + d.usb_socket_clearance
+    face = d.esp_end + d.usb_projection
+    return block(d.esp_x - s, d.esp_x + s, d.esp_end, face + 0.01, d.base_thickness, top)
+
+
 def _usb_tunnel(d: Dims) -> Part:
-    """A solid round the plug's path, from the back wall to just short of the socket. It stops
-    behind the board's end, so the shell still lowers straight down over the board."""
+    """A sleeve round the plug's path, from the back wall to the socket's face, whose end closes
+    round the socket. It starts just past the board's end, so the shell still lowers straight
+    down over the board."""
     t = d.usb_tunnel_wall
     w = d.usb_plug_width / 2 + d.usb_margin + t
     h = d.usb_plug_height / 2 + d.usb_margin + t
-    y0 = d.esp_end + d.usb_projection + d.usb_tunnel_gap
-    return block(
+    y0 = d.esp_end + d.esp_stop_clearance
+    sleeve = block(
         d.esp_x - w, d.esp_x + w, y0, d.back_inner_y + 0.01, d.esp_plug_z - h, d.esp_plug_z + h
     )
+    return sleeve - usb_socket_gap(d)
 
 
-def esp_cradle(d: Dims) -> Part:
-    """End clips flank the antenna and USB. Leave both rows free for solder tails."""
+def esp_clips(d: Dims, bend: float = 0.0) -> Part:
+    """Four posts with hooks over the board's ends. A ramp on each hook pushes it aside as the
+    board goes in; its square underside holds the board down. With `bend`, each hook stands that
+    far outward, as the board's edge pushes it."""
     x, y0, y1 = d.esp_x, d.esp_start, d.esp_end
     c, t = d.clip_clearance, d.clip_thickness
     z = d.base_thickness - 0.1
     top = d.esp_board_z + d.esp_thickness + c
-    cradle = Part()
+    w = d.clip_width / 2
+    clips = Part()
+    for side in (-1, 1):
+        a = x + side * d.clip_offset
+        for sign, end in ((-1, y0), (1, y1)):
+            inner = end + sign * c
+            outer = inner + sign * t
+            tip = inner - sign * d.clip_barb
+            hook = Polygon(
+                (outer, top),
+                (tip, top),
+                (tip, top + d.clip_land),
+                (outer, top + d.clip_land + d.clip_ramp),
+                align=None,
+            )
+            clip = block(a - w, a + w, inner, outer, z, top)
+            clip += Pos(a, 0, 0) * extrude(Plane.YZ * hook, w, both=True)
+            if bend:
+                angle = -sign * bend / (top - z) * 180 / pi
+                clip = Pos(0, outer, z) * Rot(angle, 0, 0) * Pos(0, -outer, -z) * clip
+            clips += clip
+    return clips
+
+
+def esp_stops(d: Dims) -> Part:
+    """Solid blocks just off both ends of the board, below its top: a USB plug pushed in or pulled
+    out loads them, not the clips. The one under the socket closes the sleeve's end below it."""
+    x, c = d.esp_x, d.esp_stop_clearance
+    z0, z1 = d.base_thickness - 0.1, d.esp_board_z + d.esp_thickness - c
+    w = d.esp_stop_width / 2
+    far = block(x - w, x + w, d.esp_start - c - d.esp_stop_depth, d.esp_start - c, z0, z1)
+    s = d.esp_socket_width / 2 + d.usb_socket_clearance - c
+    face = d.esp_end + d.usb_projection
+    near = block(x - s, x + s, d.esp_end + c, face, z0, z1)
+    near += block(x - s, x + s, d.esp_end - d.esp_stop_depth, d.esp_end + c, z0, d.esp_board_z - c)
+    return far + near
+
+
+def esp_cradle(d: Dims) -> Part:
+    """The board stands on two ledges between side rails, clipped down at its ends, with stops
+    off both ends. Both pin rows stay free for wires."""
+    x, y0, y1 = d.esp_x, d.esp_start, d.esp_end
+    c, t = d.clip_clearance, d.clip_thickness
+    z = d.base_thickness - 0.1
+    top = d.esp_board_z + d.esp_thickness + c
+    cradle = esp_clips(d) + esp_stops(d)
     for side in (-1, 1):
         a = x + side * d.clip_offset
         cradle += block(a - side * t, a, y0 + 3, y1 - 3, z, d.esp_board_z)
         edge = x + side * (d.esp_width / 2 + c)
         cradle += block(edge, edge + side * t, y0 + 3, y1 - 3, z, top)
-        for sign, end in ((-1, y0), (1, y1)):
-            inner = end + sign * c
-            outer = inner + sign * t
-            w = d.clip_width / 2
-            cradle += block(a - w, a + w, inner, outer, z, top)
-            ramp = Polygon(
-                (outer, top),
-                (inner - sign * d.clip_barb, top),
-                (outer, top + t + d.clip_barb),
-                align=None,
-            )
-            cradle += Pos(a, 0, 0) * extrude(Plane.YZ * ramp, w, both=True)
+    return cradle
+
+
+def jack_cradle(d: Dims) -> Part:
+    """Rises from the base behind the jack's collar as the shell goes on, open above for the
+    jack's body: it takes pushes on the plug. Two ribs either side of terminal 1 stop the jack
+    turning. A chamfer on its top front edge pushes a collar that sits back a little home."""
+    x, z, seat = d.jack_x, d.jack_z, d.jack_seat
+    front = seat - d.jack_collar_length - d.jack_clearance
+    back = front - d.jack_fork
+    body_rear = seat - d.jack_body_length - d.jack_key_clearance
+    key_end = body_rear - d.jack_key_length
+    w = d.jack_cradle_width / 2
+    r = d.jack_body / 2 + d.jack_clearance
+    low = d.jack_terminal_radius + d.jack_terminal_thickness + d.jack_key_clearance
+    rise = z + d.jack_fork_rise
+    cradle = block(x - w, x + w, key_end, front, d.base_thickness - 0.1, z - low)
+    fork = block(x - w, x + w, back, front, z - low - 0.01, rise)
+    fork -= rod(x, z, back - 1, front + 1, 2 * r) + block(
+        x - r, x + r, back - 1, front + 1, z, rise
+    )
+    lead = d.jack_lead_in
+    chamfer = Polygon(
+        (front + 0.01, rise + 0.01), (front - lead, rise + 0.01), (front + 0.01, rise - lead),
+        align=None,
+    )  # fmt: skip
+    fork -= Pos(x, 0, 0) * extrude(Plane.YZ * chamfer, w + 1, both=True)
+    cradle += fork
+    a = d.jack_terminal_width / 2 + d.jack_key_clearance
+    top = z - d.jack_terminal_radius + d.jack_key_rise
+    for s in (-1, 1):
+        cradle += block(
+            x + s * a, x + s * (a + d.jack_key_rib), key_end, body_rear, z - low - 0.01, top
+        )
     return cradle
 
 
