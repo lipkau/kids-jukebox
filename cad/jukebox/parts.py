@@ -14,6 +14,7 @@ from build123d import (
     Box,
     Circle,
     Cylinder,
+    FontStyle,
     Part,
     Plane,
     Polygon,
@@ -22,6 +23,7 @@ from build123d import (
     RectangleRounded,
     Rot,
     Sketch,
+    Text,
     Vector,
     extrude,
     fillet,
@@ -482,7 +484,8 @@ def _handle_outline(d: Dims, z0: float, inner: float = 0.0) -> Sketch:
     return rounded_polygon([(-w, z0), (w, z0), (w, top), (-w, top)], [0, 0, r, r])
 
 
-def body(d: Dims) -> Part:
+@cache
+def _body_shape(d: Dims) -> Part:
     """The back cover: the back wall, the top behind the keys, and the web behind the handle."""
     part = _shell(d) & _region(d, d.seam_y, d.depth + 1)
     for x, y in d.boss_positions["body"]:
@@ -502,11 +505,55 @@ def body(d: Dims) -> Part:
         part -= _pilot(d, x, y, d.base_thickness)
     # The jack's thread fills a bore through a panel as thick as the thread is long: its collar
     # bears on the inside for pulls, the bore takes side loads, and a plug of any size rests on
-    # the flat back. A cradle on the base takes pushes (ADR 0014).
+    # the flat back. A cradle on the base takes pushes (ADR 0010).
     x, z = d.jack_x, d.jack_z
-    part += rod(x, z, d.jack_seat, d.depth, d.jack_boss)
+    # Low on the back, the cable leaves at shelf level and a yank has little leverage to tip the
+    # box. The boss stands on the base there, so it stops at the base's top.
+    r = d.jack_boss / 2
+    boss = rod(x, z, d.jack_seat, d.depth, d.jack_boss)
+    part += boss & block(x - r, x + r, d.jack_seat, d.depth, d.base_thickness, z + r)
     part -= rod(x, z, d.jack_seat - 1, d.depth + 1, d.jack_thread + 2 * d.jack_clearance)
     return part
+
+
+def _power_label(d: Dims) -> Sketch:
+    """ "5V" and the centre-positive symbol, as read from behind, left of the jack. Strokes are at
+    least 1.2 mm, so a 0.4 mm nozzle draws them with three lines."""
+    t, r = d.label_stroke, d.label_symbol / 2
+    # Centre positive: the dot leads to +, the open ring to -.
+    # The ring opens wide enough to leave 1.6 mm of blue either side of the line through it.
+    ring = Circle(r) - Circle(r - t) - Pos(r / 2, 0) * Rectangle(r, 3 * t + 2 * 0.4)
+    symbol = ring + Circle(t) + Pos(r / 2 + 1.5, 0) * Rectangle(r + 3, t)
+    # The lead to - runs into the ring's wall, not just to its edge: a touching point would leave
+    # the mesh non-manifold.
+    symbol += Pos(-r - 1.5 + t / 4, 0) * Rectangle(3 + t / 2, t)
+    symbol += Pos(-r - 3 - d.label_sign / 2, 0) * Rectangle(d.label_sign, t)
+    plus = Pos(r + 3 + d.label_sign / 2, 0) * (
+        Rectangle(d.label_sign, t) + Rectangle(t, d.label_sign)
+    )
+    symbol += plus
+    text = Text("5V", d.label_text, font_style=FontStyle.BOLD)
+    width = symbol.bounding_box().size.X
+    # The row ends label_gap short of the jack's axis; in the view from behind, -X is to the right.
+    end = -d.jack_x - d.label_gap
+    sketch = Pos(end - width / 2, 0) * symbol
+    sketch += Pos(end - width - d.label_spacing - text.bounding_box().size.X / 2, 0) * text
+    return sketch
+
+
+def _power_label_region(d: Dims) -> Part:
+    y0 = d.depth - d.inlay_depth
+    plane = Plane(origin=(0, y0, d.jack_z), x_dir=(-1, 0, 0), z_dir=(0, 1, 0))
+    return extrude(plane * _power_label(d), d.inlay_depth + 1)
+
+
+def body(d: Dims) -> Part:
+    return _body_shape(d) - _power_label_region(d)
+
+
+def power_label(d: Dims) -> Part:
+    """Cream inlay in the back's first layers: the adapter's voltage and polarity."""
+    return _body_shape(d) & _power_label_region(d)
 
 
 def handle(d: Dims) -> Part:

@@ -11,7 +11,7 @@ The case is 240 mm wide, 64 mm deep and 112 mm high; the handle adds 36 mm and t
 1.6 mm. The cream arch prints with the cover. A web closes it from behind, because the
 player lives on its cable: a handle she could carry it by would pull the plug.
 
-![The back, with the web in the arch and the power jack flush in the back](images/concept-a/back.png)
+![The back, with the web in the arch and the power jack low in the back, labelled 5V](images/concept-a/back.png)
 
 ## Printing in colour
 
@@ -21,13 +21,14 @@ when importing geometry into an existing printer profile. Each file numbers its 
 from one. The six filaments are
 
 - **Blue PETG** for the front, back cover, base and switch tray
-- **Cream PETG** for the bezel, speaker ring, handle and cassette face
+- **Cream PETG** for the bezel, speaker ring, handle, power label and cassette face
 - **Navy PETG** for the speaker with blind holes
 - **Translucent PETG** for the key plate so the light shows through Play
 - **Red PETG** for the symbols and the cassette's body
 - **Charcoal TPU** for the sole
 
-The front inlays and cassette face occupy the first four 0.2 mm layers. The symbols occupy
+The front inlays, the power label on the back and the cassette face occupy the first four 0.2 mm
+layers. The symbols occupy
 the last five. For a single colour, assign the same filament to all bodies of an object.
 Leaving out a body leaves a hole.
 
@@ -35,7 +36,7 @@ Leaving out a body leaves a hole.
 
 Every cassette is the same print; the picture makes the title. The tag goes in while it prints,
 so the cassette has no back to fit and nothing to glue. See
-[ADR 0012](adr/0012-tag-sealed-at-a-print-pause.md).
+[ADR 0007](adr/0007-picture-cassettes.md).
 
 1. Open `cassette.3mf` and slice it with 0.2 mm layers, the first layer 0.2 mm too. The file
    carries a pause before the layer at 10.2 mm, the first over the tag's round pocket, and two
@@ -96,7 +97,7 @@ are estimates pending a test print.
 | switch_tray | Wiring side, +Z              | 0°                                         | None                                                                                                   | No       | Switches and wiring install before clamping the plate        |
 | cassette    | Picture side, +Y             | 90° at relief and bed round                | Label 28, tag pocket 25.6, reel rings 2.55, hubs ≤7.5, window 7.5, shoe 2.4, dimples 3.6, lip line 1.2 | No       | One print per title, the tag sealed in at a pause            |
 
-The rear cover reaches forward to the slot, eliminating the old 45 mm bridge.
+The rear cover reaches forward to close the slot, so its roof needs no long bridge.
 See [ADR 0009](adr/0009-integrated-mounts.md).
 
 ### Parts to buy
@@ -132,8 +133,8 @@ Micro-USB socket standing 1 mm past its end and 3 mm tall.
 | LED cathode                                     | GND                                                     |
 
 None of these is a strapping pin. The back has no USB opening
-([ADR 0015](adr/0015-no-usb-opening.md)): flash the board on the bench with the adapter unplugged,
-and update over the air after that.
+([ADR 0010](adr/0010-power-and-controller.md)): flash the board on the bench with the adapter
+unplugged, and update over the air after that.
 Add 4.7 kΩ pull-ups from SDA and SCL to 3V3 if the module has none.
 
 ### Switches and assembly
@@ -155,7 +156,7 @@ tray if necessary.
    From inside the back cover, push the jack's thread into its bore until the collar meets the
    boss, terminal 1 pointing down, and hold it there with a strip of masking tape across the back.
    The jack has no nut: the base's cradle holds it once the shell is on
-   ([ADR 0014](adr/0014-jack-held-without-its-nut.md)).
+   ([ADR 0010](adr/0010-power-and-controller.md)).
 4. Fit the weight in its tray. Solder four wires into the reader's I²C header from behind and
    trim them flush in front, so the joints stand no more than 0.4 mm proud. Slide the reader down
    its rails, antenna forward, the header on the side towards the middle of the box. Lead its

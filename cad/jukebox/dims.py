@@ -56,7 +56,7 @@ class Dims:
     shoe_width: float = 64.0  # the trapezoid along the bottom edge
     shoe_height: float = 4.6
     shoe_bottom: float = 2.2  # bed land beyond the 1 mm face round
-    # NTAG213/215, 25 mm round, sealed into the cassette at a print pause (ADR 0012). The pocket
+    # NTAG213/215, 25 mm round, sealed into the cassette at a print pause (ADR 0007). The pocket
     # takes a coin tag up to 1 mm thick and leaves 0.6 mm of air above it: a layer, and the
     # 0.2 mm more that a thick bridge, a nozzle wide, hangs below its layer.
     tag_diameter: float = 25.0
@@ -220,7 +220,7 @@ class Dims:
     clip_offset: float = 10.5
     # Solid stops just off both ends of the board keep it from sliding, so the clips only ever
     # hold it down. They stand clear of the clips and of the module's overhang. There is no USB
-    # opening: ESPHome is flashed on the bench before assembly and over the air after (ADR 0015).
+    # opening: ESPHome is flashed on the bench before assembly and over the air after (ADR 0010).
     esp_stop_clearance: float = 0.2
     esp_stop_width: float = 10.0
     esp_stop_depth: float = 4.0
@@ -228,10 +228,17 @@ class Dims:
     # Same Sky (formerly CUI) PJ-005A, drawing p.2 of the datasheet dated 09/01/2017. The current
     # revision could not be fetched, so check your jack against these numbers. 5/16-32 bushing.
     # https://www.sameskydevices.com/product/resource/pj-005a.pdf
-    # Its nut and washer go unused (ADR 0014): the collar bears on the inside of a thick panel
+    # Its nut and washer go unused (ADR 0010): the collar bears on the inside of a thick panel
     # for pulls, and a cradle on the base bears on its back for pushes.
-    jack_x: float = -23
-    jack_z: float = 33
+    jack_x: float = -25.5  # its boss clears the weight tray and stays 10 mm from the board's cradle
+    jack_z: float = 14  # as low as the cradle under terminal 1 allows
+    # The label left of the jack, inlaid in cream: "5V" and the polarity symbol.
+    label_text: float = 8.0
+    label_symbol: float = 8.0  # the ring's diameter
+    label_sign: float = 4.0
+    label_stroke: float = 1.2
+    label_spacing: float = 4.0
+    label_gap: float = 10.0  # from the jack's axis to the row's end
     jack_thread: float = 7.9375  # 5/16 in
     jack_length: float = 5.7  # thread, in front of the collar's face
     jack_collar: float = 11.0
@@ -251,7 +258,7 @@ class Dims:
     jack_terminal_short: float = 10.4  # terminals 2 and 3
     jack_insertion: float = 9.0  # how far the drawing's mating plug goes in
     jack_tip_recess: float = 0.2  # the thread's tip, below the back face
-    jack_boss: float = 28
+    jack_boss: float = 24
     jack_clearance: float = 0.2
     jack_fork: float = 4.0  # the cradle's plate behind the collar
     jack_cradle_width: float = 16.0

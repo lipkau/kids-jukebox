@@ -42,7 +42,7 @@ Play key: a cassette going in only loads it. See [ADR 0008](adr/0008-play-key-no
   0.8 mm deep; the picture with any laminate is at most 0.6 mm thick.
 - A round 25 mm NTAG213/215 coin tag is sealed inside while the cassette prints, so the cassette
   has no seam to open and removing the picture never exposes the tag. See
-  [ADR 0012](adr/0012-tag-sealed-at-a-print-pause.md).
+  [ADR 0007](adr/0007-picture-cassettes.md).
 - The tag carries only its ID (NTAG213/215). See [ADR 0003](adr/0003-tag-is-only-an-id.md).
 
 ## Box
@@ -58,7 +58,7 @@ Play key: a cassette going in only loads it. See [ADR 0008](adr/0008-play-key-no
 
 - An ESP32-DevKitC V4 running ESPHome, powered through its 5V pin from the barrel jack. The jack
   is the only opening: flash on the bench, update over the air. See
-  [ADR 0015](adr/0015-no-usb-opening.md).
+  [ADR 0010](adr/0010-power-and-controller.md).
 - An NFC reader that ESPHome supports and that reports tag removal (PN532 or RC522).
 - One GPIO per button. No resistor ladder on one ADC pin: radio-gaga's notes list false presses and
   calibration drift with it.

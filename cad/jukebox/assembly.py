@@ -42,6 +42,7 @@ PRINTED: dict[str, tuple[Callable[[Dims], Part], str, bool]] = {
 # Colours printed into another part: the region, its colour, and the part it belongs to.
 COLOURED = {
     "handle": (parts.handle, CREAM, "body"),
+    "power_label": (parts.power_label, CREAM, "body"),
     "bezel": (lambda d: parts.front_inlays(d)["bezel"], CREAM, "front"),
     "speaker_ring": (lambda d: parts.front_inlays(d)["speaker_ring"], CREAM, "front"),
     "speaker": (lambda d: parts.front_inlays(d)["speaker"], NAVY, "front"),

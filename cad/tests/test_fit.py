@@ -414,7 +414,7 @@ def test_board_stops_hold_it_lengthwise_not_the_clips(items):
 
 
 def test_the_back_is_closed_behind_the_board(items):
-    """No USB opening (ADR 0015): the back wall is solid behind the board's socket."""
+    """No USB opening (ADR 0010): the back wall is solid behind the board's socket."""
     top = D.esp_board_z + D.esp_thickness
     s = D.esp_socket_width / 2 + 2
     wall = block(
@@ -438,6 +438,16 @@ def test_the_shell_lowers_straight_over_the_board(items, name):
     assert _overlap(under, items[name].shape) < 0.01
 
 
+def test_the_power_label_leaves_room_for_the_plug(items):
+    """The label is a flush inlay in the back's first layers, clear of a plug's overmould."""
+    label = items["power_label"].shape.bounding_box()
+    assert D.depth + 0.001 >= label.max.Y
+    assert D.depth - D.inlay_depth - 0.001 <= label.min.Y
+    overmould = 6.0  # radius of a common 5.5 x 2.1 plug's grip
+    assert D.jack_x - overmould >= label.max.X or D.jack_x + overmould <= label.min.X
+    assert D.label_stroke >= 1.2
+
+
 def test_the_jack_is_held_without_its_nut(items):
     """The collar bears on the cover for pulls and on the base's cradle for pushes, the bore
     takes side loads, and ribs beside a solder tab stop it turning. No nut, no washer: nothing
@@ -456,10 +466,15 @@ def test_the_jack_is_held_without_its_nut(items):
         > 10
     )
     assert D.jack_panel >= 2 * 1.2
+    # The boss stands on the base, so the cover holds the part of it above the base's top.
+    r = D.jack_boss / 2
     annulus = rod(x, z, D.jack_seat, D.depth, D.jack_boss) - rod(
         x, z, D.jack_seat - 1, D.depth + 1, D.jack_thread + 2 * D.jack_clearance
     )
-    assert _overlap(cover, annulus) == pytest.approx(annulus.volume)
+    annulus &= block(x - r, x + r, D.jack_seat, D.depth, D.base_thickness, z + r)
+    # The power label's cream inlay is part of the same print.
+    printed = cover + items["power_label"].shape
+    assert _overlap(printed, annulus) == pytest.approx(annulus.volume)
     pulled, pushed = Pos(0, 0.3, 0) * jack, Pos(0, -0.3, 0) * jack
     assert _overlap(pulled, cover) > 0.1
     assert _overlap(pulled, base) < 0.001

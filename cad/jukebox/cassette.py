@@ -1,4 +1,4 @@
-"""The picture cassette: one print, face down, with the tag sealed inside (ADR 0012).
+"""The picture cassette: one print, face down, with the tag sealed inside (ADR 0007).
 
 The face's details are recessed, so print its first layers in a light colour and the reels, the
 tape window and the shoe show in the body's colour. A closed pocket near the back holds the tag:

@@ -114,7 +114,7 @@ def esp32(d: Dims) -> Part:
 
 def jack(d: Dims) -> Part:
     """Collar, body, threaded barrel, bore and pin, and three solder tabs, from the drawing. The
-    nut and washer it comes with stay in the bag (ADR 0014)."""
+    nut and washer it comes with stay in the bag (ADR 0010)."""
     x, z, y = d.jack_x, d.jack_z, d.jack_seat
     tip = y + d.jack_length
     part = rod(x, z, y - d.jack_collar_length, y, d.jack_collar)
