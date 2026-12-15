@@ -506,8 +506,6 @@ def body(d: Dims) -> Part:
     x, z = d.jack_x, d.jack_z
     part += rod(x, z, d.jack_seat, d.depth, d.jack_boss)
     part -= rod(x, z, d.jack_seat - 1, d.depth + 1, d.jack_thread + 2 * d.jack_clearance)
-    part += _usb_tunnel(d)
-    part -= usb_access(d, d.usb_margin)
     return part
 
 
@@ -568,42 +566,6 @@ def sole(d: Dims) -> Part:
     )
 
 
-def usb_access(d: Dims, margin: float = 0) -> Part:
-    """The service plug's path from outside to the board's Micro-USB socket."""
-    w, h = d.usb_plug_width / 2 + margin, d.usb_plug_height / 2 + margin
-    return block(
-        d.esp_x - w,
-        d.esp_x + w,
-        d.esp_end + d.usb_projection,
-        d.depth + 10,
-        d.esp_plug_z - h,
-        d.esp_plug_z + h,
-    )
-
-
-def usb_socket_gap(d: Dims) -> Part:
-    """Room round the socket's last few millimetres, where the sleeve's end closes round it. Open
-    below, so the shell lowers over the socket; the stop on the base closes it there."""
-    s = d.esp_socket_width / 2 + d.usb_socket_clearance
-    top = d.esp_board_z + d.esp_thickness + d.esp_socket_height + d.usb_socket_clearance
-    face = d.esp_end + d.usb_projection
-    return block(d.esp_x - s, d.esp_x + s, d.esp_end, face + 0.01, d.base_thickness, top)
-
-
-def _usb_tunnel(d: Dims) -> Part:
-    """A sleeve round the plug's path, from the back wall to the socket's face, whose end closes
-    round the socket. It starts just past the board's end, so the shell still lowers straight
-    down over the board."""
-    t = d.usb_tunnel_wall
-    w = d.usb_plug_width / 2 + d.usb_margin + t
-    h = d.usb_plug_height / 2 + d.usb_margin + t
-    y0 = d.esp_end + d.esp_stop_clearance
-    sleeve = block(
-        d.esp_x - w, d.esp_x + w, y0, d.back_inner_y + 0.01, d.esp_plug_z - h, d.esp_plug_z + h
-    )
-    return sleeve - usb_socket_gap(d)
-
-
 def esp_clips(d: Dims, bend: float = 0.0) -> Part:
     """Four posts with hooks over the board's ends. A ramp on each hook pushes it aside as the
     board goes in; its square underside holds the board down. With `bend`, each hook stands that
@@ -637,16 +599,15 @@ def esp_clips(d: Dims, bend: float = 0.0) -> Part:
 
 
 def esp_stops(d: Dims) -> Part:
-    """Solid blocks just off both ends of the board, below its top: a USB plug pushed in or pulled
-    out loads them, not the clips. The one under the socket closes the sleeve's end below it."""
+    """Solid blocks just off both ends of the board, below its top, so the board can't slide and
+    the clips only ever hold it down. The socket overhangs the near end above them."""
     x, c = d.esp_x, d.esp_stop_clearance
     z0, z1 = d.base_thickness - 0.1, d.esp_board_z + d.esp_thickness - c
     w = d.esp_stop_width / 2
     far = block(x - w, x + w, d.esp_start - c - d.esp_stop_depth, d.esp_start - c, z0, z1)
-    s = d.esp_socket_width / 2 + d.usb_socket_clearance - c
-    face = d.esp_end + d.usb_projection
-    near = block(x - s, x + s, d.esp_end + c, face, z0, z1)
-    near += block(x - s, x + s, d.esp_end - d.esp_stop_depth, d.esp_end + c, z0, d.esp_board_z - c)
+    # The near stop ends short of the back wall, so the shell lowers past it.
+    back = min(d.esp_end + c + d.esp_stop_depth, d.back_inner_y - d.lip_clearance)
+    near = block(x - w, x + w, d.esp_end + c, back, z0, z1)
     return far + near
 
 

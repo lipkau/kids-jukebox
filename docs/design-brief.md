@@ -47,7 +47,7 @@ Play key: a cassette going in only loads it. See [ADR 0008](adr/0008-play-key-no
 
 ## Box
 
-- Powered by a regulated 5.25 V barrel supply, always on. See [ADR 0010](adr/0010-power-and-controller.md).
+- Powered by a regulated 5.0 V barrel supply, always on. See [ADR 0010](adr/0010-power-and-controller.md).
 - Three keys, **Previous**, **Play/Pause** and **Next**, about 27 × 24 mm, on one key plate held
   from inside, so there is no cap to pry off.
 - One status light, shining through the translucent **Play** key.
@@ -56,9 +56,9 @@ Play key: a cassette going in only loads it. See [ADR 0008](adr/0008-play-key-no
 
 ## Electronics (first pick, to be confirmed on the prototype)
 
-- An ESP32-DevKitC V4 running ESPHome, powered through its 5V pin from the barrel jack, behind a
-  diode so a USB cable for flashing can stay plugged in once the prototype shows that is safe. See
-  [ADR 0013](adr/0013-barrel-and-usb-together.md).
+- An ESP32-DevKitC V4 running ESPHome, powered through its 5V pin from the barrel jack. The jack
+  is the only opening: flash on the bench, update over the air. See
+  [ADR 0015](adr/0015-no-usb-opening.md).
 - An NFC reader that ESPHome supports and that reports tag removal (PN532 or RC522).
 - One GPIO per button. No resistor ladder on one ADC pin: radio-gaga's notes list false presses and
   calibration drift with it.

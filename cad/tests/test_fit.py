@@ -16,7 +16,6 @@ from jukebox.parts import (
     jack_cradle,
     post,
     rod,
-    usb_access,
 )
 
 
@@ -403,7 +402,7 @@ def test_board_clip_hooks_are_strong_and_let_the_board_in(items):
     assert _overlap(board, sprung) < 0.001
 
 
-def test_board_stops_take_the_usb_plug_not_the_clips(items):
+def test_board_stops_hold_it_lengthwise_not_the_clips(items):
     board, stops, clips = items["esp32"].shape, esp_stops(D), esp_clips(D)
     gap = D.esp_stop_clearance
     assert gap < D.clip_clearance
@@ -414,33 +413,15 @@ def test_board_stops_take_the_usb_plug_not_the_clips(items):
         assert _overlap(pushed, clips) < 0.001, sign
 
 
-def test_usb_service_plug_reaches_socket(items):
-    plug = usb_access(D)
-    assert plug.distance_to(items["esp32"].shape) < 0.001
-    for item in items.values():
-        assert _overlap(plug, item.shape) < 0.001, item.name
-    assert D.usb_margin >= 0.2
-
-
-def test_the_usb_opening_leads_only_to_the_socket(items):
-    """Nothing posted through the opening gets past the socket into the box: a 1 mm probe, on a
-    0.5 mm grid across the whole opening, finds no straight way in."""
-    m = D.usb_margin
-    w, h = D.usb_plug_width / 2 + m, D.usb_plug_height / 2 + m
-    y0, y1 = D.esp_end - 6, D.depth + 1
-    near = block(
-        D.esp_x - w - 2, D.esp_x + w + 2, y0 - 1, y1, D.esp_plug_z - h - 2, D.esp_plug_z + h + 2
-    )
-    blocking = [items[name].shape & near for name in ("body", "base", "esp32")]
-    p, step = D.usb_probe / 2, 0.5
-    steps_x, steps_z = round(2 * (w - p) / step), round(2 * (h - p) / step)
-    for i in range(steps_x + 1):
-        for j in range(steps_z + 1):
-            x = D.esp_x - w + p + i * step
-            z = D.esp_plug_z - h + p + j * step
-            probe = block(x - p, x + p, y0, y1, z - p, z + p)
-            assert max(_overlap(probe, shape) for shape in blocking) > 1e-4, (x, z)
-    assert D.usb_socket_clearance >= 0.2
+def test_the_back_is_closed_behind_the_board(items):
+    """No USB opening (ADR 0015): the back wall is solid behind the board's socket."""
+    top = D.esp_board_z + D.esp_thickness
+    s = D.esp_socket_width / 2 + 2
+    wall = block(
+        D.esp_x - s, D.esp_x + s, D.back_inner_y + 0.1, D.depth - 0.1,
+        top - 2, top + D.esp_socket_height + 2,
+    )  # fmt: skip
+    assert abs(_overlap(wall, items["body"].shape) - wall.volume) < 0.01
 
 
 @pytest.mark.parametrize("name", ["front", "body"])
@@ -590,7 +571,6 @@ def test_coarse_print_dimensions():
             D.clip_thickness,
             D.tag_cover,
             D.led_wall,
-            D.usb_tunnel_wall,
             D.weight_tray_wall,
             D.ledge_rib_width,
         )

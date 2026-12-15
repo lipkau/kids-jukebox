@@ -218,20 +218,12 @@ class Dims:
     clip_land: float = 0.6  # the hook's square front edge, below its ramp
     clip_ramp: float = 2.2
     clip_offset: float = 10.5
-    # Solid stops just off both ends of the board take the push and pull of a USB plug, so the
-    # clips only ever hold it down. They stand clear of the clips and of the module's overhang.
+    # Solid stops just off both ends of the board keep it from sliding, so the clips only ever
+    # hold it down. They stand clear of the clips and of the module's overhang. There is no USB
+    # opening: ESPHome is flashed on the bench before assembly and over the air after (ADR 0015).
     esp_stop_clearance: float = 0.2
     esp_stop_width: float = 10.0
     esp_stop_depth: float = 4.0
-    usb_plug_height: float = 7
-    usb_plug_width: float = 13
-    usb_margin: float = 0.6
-    # A sleeve from the back wall to the socket: it guides the plug, and its end closes round the
-    # socket, so nothing posted into the opening reaches the inside.
-    usb_tunnel_wall: float = 1.2
-    usb_socket_clearance: float = 0.25
-    # The fit tests post a probe this wide into the opening: it must find no way past the socket.
-    usb_probe: float = 1.0
 
     # Same Sky (formerly CUI) PJ-005A, drawing p.2 of the datasheet dated 09/01/2017. The current
     # revision could not be fetched, so check your jack against these numbers. 5/16-32 bushing.
@@ -532,10 +524,6 @@ class Dims:
     @property
     def esp_start(self) -> float:
         return self.esp_end - self.esp_length
-
-    @property
-    def esp_plug_z(self) -> float:
-        return self.esp_board_z + self.esp_thickness + self.esp_socket_height / 2
 
     def esp_pin(self, side: int, n: int) -> tuple[float, float]:
         """X and Y of the board's `n`th pin from its antenna end. Side +1 is the row from 3V3 to

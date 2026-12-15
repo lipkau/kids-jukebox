@@ -1,7 +1,7 @@
 # ADR 0013: Let the barrel supply and USB be plugged in together
 
-Status: accepted, 2026-12-15. Supersedes the USB rule in
-[ADR 0010](0010-power-and-controller.md). Its jack mounting is superseded by
+Status: superseded by [ADR 0015](0015-no-usb-opening.md), 2026-12-15: there is no USB opening, so
+the diode and the 5.25 V adapter are gone. Its jack mounting was superseded by
 [ADR 0014](0014-jack-held-without-its-nut.md).
 
 ## Decision
