@@ -8,20 +8,16 @@ speaker. The video description says the 3D models and component list are open so
 2026-12-12 neither branch of the repository holds them, nor a schematic.
 
 The [build video](https://www.youtube.com/watch?v=hf311daZqMk) ("Building a Screen-Free Music Player
-Was Harder Than I Thought", 2026-06-06) confirms the behaviour we chose (out pauses, same back
-resumes, a different one starts from the beginning) and the lookup table over data written onto the
-tag. Lessons that apply to us:
+Was Harder Than I Thought", 2026-06-06) describes playback on insertion and a lookup
+table for tag IDs. Our [design brief](design-brief.md) specifies how we handle playback.
 
 - **Buttons went through more iterations than anything else in the case.** Separate button caps
   rotated in their holes and stuck. The fix was one plate that carries all buttons and moves as a
-  unit: more reliable and a better click. Ours uses one button plate too, which also leaves no
-  loose cap to pry off.
+  unit: more reliable and a better click. Check every proposed key for binding and retention.
 - **Print the case on its back.** Designed to print upright, it came out faster, with less material
-  and a better finish on every visible surface when sliced lying on its back. Ours designs for that
-  orientation from the start.
+  and a better finish on every visible surface when sliced lying on its back. Check the orientation of each shell in the slicer.
 - **Magnets hold the cassette.** 6 × 3 mm magnets were the sweet spot between holding and pulling
-  out without sticking. Useful if a card carrier or concept B needs a detent; keep them clear of the
-  antenna.
+  out without sticking. Any retention design needs a check for loose parts after wear.
 - **"Given enough volume, kids are extremely good at finding the upper limit."** He added a volume
   cap the same evening. Ours caps it in Home Assistant.
 - **Mapping cards in a spreadsheet broke on typos.** He moved to a web page; ours maps in Home
@@ -45,7 +41,7 @@ Lessons from its code and notes:
   pins free.
 - **Mapping cards on the device** needed a setup mode over the serial monitor, later a web page.
   Ours maps cards in Home Assistant.
-- **Unknown card: red light, three flashes.** A good, cheap signal we keep.
+- **Unknown card: red light, three flashes.** One way to signal an unmapped title.
 
 ## radio-gaga by nbr23
 
@@ -56,4 +52,4 @@ hysteresis on the dial zones, and a boot under a second with a static IP and cac
 
 ## Toniebox and Yoto
 
-The behaviour we copy: a card or figure in starts it, out pauses it, the same one back continues.
+Inserting a card or figure starts playback. Removing it pauses playback and returning it resumes it.

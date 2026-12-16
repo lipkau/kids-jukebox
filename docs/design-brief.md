@@ -1,73 +1,90 @@
-# Design brief
+# Shared design brief
 
-A screen-free music player for a two-year-old. She puts a picture card into the box, and her speaker
-plays the music or audiobook that belongs to the card. The box makes no sound itself: it reads the
-card and Home Assistant does the rest.
+A two-year-old chooses music by the picture on a cassette. She can load it, feel when it seats,
+press a key and take it out again without a parent holding the player steady. A parent maintains
+the library and chooses the speaker. The box is a screen-free remote for Home Assistant.
 
-Two concepts share this brief and the electronics. [Concept A](concept-a-cassette-player.md) (a
-cassette player with the card in its front window) comes first; concept B (a flat tile on top, with
-buttons) follows.
+Use these requirements to compare prototypes. Each concept documents its own dimensions, parts,
+print orientations, assembly and test results. The [first sketch](concept-a-cassette-player.md)
+records the earlier card-based design.
 
-## Who uses it
+## Playback
 
-- A two-year-old. Every part she can reach is bigger than a small-parts cylinder (31.7 mm across,
-  57 mm deep), and nothing comes loose when chewed, pulled or thrown.
-- A parent, who adds cards, maps them in Home Assistant and picks the speaker.
+| Action                             | Expected result                                                                              |
+| ---------------------------------- | -------------------------------------------------------------------------------------------- |
+| Insert a known cassette            | Select its title and wait for Play.                                                          |
+| Press Play/Pause                   | Start or resume the selected title, or pause it if playing.                                  |
+| Press Previous or Next             | Move one track in the indicated direction.                                                   |
+| Remove the cassette                | Pause playback. Ignore a brief loss of the tag while it wobbles.                             |
+| Return the same cassette           | Play resumes from the saved position, even the next morning.                                 |
+| Change cassettes                   | Play starts a different playlist at track one or resumes an audiobook at its saved position. |
+| Insert an unknown cassette         | Keep playback stopped and notify the parent with the tag ID.                                 |
+| Press a key with no title selected | Leave the speaker alone.                                                                     |
 
-## Behaviour
+Home Assistant sets and limits volume. There is no volume control on the player.
+[ADR 0011](adr/0011-explicit-play.md) explains why loading and playing are separate actions.
 
-Modelled on the Toniebox, without its ear-squeeze volume and tilt gestures.
+## Cassette and controls
 
-| She does                     | What happens                                                                                                    |
-| ---------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| Puts a card in               | The card's content plays on her speaker.                                                                        |
-| Takes the card out           | The speaker pauses.                                                                                             |
-| Puts the same card back      | Playback continues where it paused, even the next morning.                                                      |
-| Puts a different card in     | That card's content starts. An audiobook resumes at its saved position; a playlist starts from the first track. |
-| Presses **Next**             | The next track.                                                                                                 |
-| Presses **Previous**         | The previous track.                                                                                             |
-| Puts in a card nobody mapped | The status light flashes; the parent gets a notification with the card's tag ID.                                |
+- Use the visual cues of a retro cassette player. A thick edge makes orientation easy to feel.
+  Check that an upside-down cassette cannot be mistaken for a seated one or get stuck.
+- Give positive tactile feedback at the end of insertion. A child should be able to lift the
+  cassette without lifting the player. Keep fingers clear of pinch points.
+- The picture identifies the title at a glance. A parent can reassign the cassette by replacing
+  the artwork and changing its mapping. The NFC tag stays enclosed throughout a label change.
+  See [ADR 0012](adr/0012-reusable-media.md).
+- Give Previous, Play/Pause and Next large, distinct shapes or symbols. A press at the centre,
+  edge or corner must register once. Check return, adjacent keys, long holds and rolling presses.
+- Design for frequent use. Record which parts wear, how to replace them and whether service
+  disturbs the electronics. A worn contact or catch should not cost a new case or cassette.
 
-- Volume has no control on the box. Home Assistant sets it when a card starts and caps it.
-- Taking the card out is the only pause. There is no play/pause button.
-- A short loss of the tag (a wobbling card) must not pause: the box reports a removal only after the
-  tag has been missing for a while (tuned on the prototype, around 0.5 s).
+## Electronics and power
 
-## Physical media
+- An ESP32 running ESPHome reports the current tag ID, removal and each key to Home Assistant.
+  Use an ESPHome-supported NFC reader with removal detection. Tune the removal delay on the bench.
+- Keep the tag close and parallel to the reader. Check reception through the printed walls with
+  all hardware in place. Test a hovering tag, a reversed cassette and a quick swap as well as a
+  seated cassette.
+- Use one digital input per key, avoid boot strapping pins and debounce each input. A parent maps
+  the UID of an NTAG213 or NTAG215 to a title in Home Assistant. Music Assistant plays it on the
+  chosen speaker. See [ADR 0001](adr/0001-playback-through-home-assistant.md) and
+  [ADR 0003](adr/0003-tag-is-only-an-id.md).
+- Use a regulated external 5 V supply with a centre-positive 5.5 × 2.1 mm barrel plug. Document
+  the matching jack and insertion depth. Keep the player connected and battery-free.
+  See [ADR 0013](adr/0013-external-power.md).
+- Restrain the boards, switches, socket and insulated wiring inside. Route cable loads into
+  the enclosure and keep the cord out of reach. Keep mains voltage outside the player.
 
-- A card with a printed picture glued or laminated on. Extending the library costs a card, a print
-  and a laminating pouch.
-- Default size: ISO ID-1 (85.6 × 54 mm), the size of blank NFC PVC cards and printable label sheets.
-  The CAD keeps it a parameter.
-- Thickness: 0.76 mm (bare card) to about 1.5 mm (laminated). Every slot or pocket accepts both.
-- The tag sits inside the card or under the laminate, never as a bare sticker she can peel off.
-- The tag carries only its ID (NTAG213/215). See [ADR 0003](adr/0003-tag-is-only-an-id.md).
+## Printer and files
 
-## Box
+| Item                  | Design input                                                                                                                         |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Process               | Fused deposition modelling (FDM)                                                                                                     |
+| Nozzle                | 0.4 mm                                                                                                                               |
+| Starting layer height | 0.2 mm, including the first layer when using a height-based pause                                                                    |
+| Starting materials    | PETG for rigid parts and TPU where grip or flex is needed                                                                            |
+| Build area            | Report the largest part in print orientation and allow for any skirt or brim. The printer model and usable bed size are unspecified. |
 
-- Powered by a USB-C cable, always on. See [ADR 0002](adr/0002-usb-power-no-battery.md).
-- Buttons: a big **Next** and a **Previous**, about 30 mm across, on one button plate held from
-  inside, so there is no cap to pry off.
-- One diffused status light.
-- No exposed screws, no openings a finger or a crumb can get lost in, rounded edges.
-- Heavy and grippy enough that pushing a card in does not slide or tip it.
+Check sliding fits, bridges, first-layer expansion and insert bores on the intended machine.
+Slice a representative part before printing a set. Record any manual stops in millimetres and
+check the first layer above each insert in the slicer. Recheck the tag after the print cools.
 
-## Electronics (first pick, to be confirmed on the prototype)
+Keep dimensions and clearances in [build123d](adr/0005-cad-as-code-with-build123d.md).
+Supply editable STEP geometry, bed-oriented STLs, assembly views and tests for measurable fits.
 
-- An ESP32 board running ESPHome, powered through its USB-C port.
-- An NFC reader that ESPHome supports and that reports tag removal (PN532 or RC522).
-- One GPIO per button. No resistor ladder on one ADC pin: radio-gaga's notes list false presses and
-  calibration drift with it.
-- No ESP32 strapping pins (such as GPIO0) for buttons or the light.
+## Prototype checks
 
-## Software
+Treat prototypes as adult test pieces. A CAD fit check cannot establish safe use by a child.
 
-- ESPHome sends the tag scan to Home Assistant, and a removal and the button presses as events.
-- A Home Assistant automation maps tag IDs to Music Assistant content and a speaker, keeps the
-  resume rules above, sets the volume and handles unknown cards. See
-  [ADR 0001](adr/0001-playback-through-home-assistant.md).
-
-## Open questions
-
-- What the status light shows, beyond "unknown card".
-- One fixed speaker, or a choice in Home Assistant?
+1. Check for sharp edges, trapping gaps, exposed screws and accessible tags. Check again after
+   drops, twisting, pulling and chewing loads. Screen every reachable or detached piece with a
+   [small-parts cylinder](https://www.cpsc.gov/FAQ/Small-Parts-and-Choking-Hazard-Labeling-FAQs)
+   (approximately 31.7 mm across and 57 mm deep). Reject anything that fits inside. Avoid
+   [loose magnets](https://www.cpsc.gov/Safety-Education/Safety-Education-Centers/Magnets).
+2. On the intended surface, try one-handed loading, removal and off-centre key presses. Check for
+   sliding and tipping. Pull and twist the cable and inspect the socket, case and wire restraints.
+3. Measure key force and travel at the centre, edges and corners. Measure seating and extraction
+   forces. Repeat after cycling the keys, changing cassettes and replacing artwork. Record missed
+   or repeated commands, force drift, damage and loosened parts.
+4. Verify the playback table with real tags and a speaker. Check power polarity, regulator
+   temperature and reliable Wi-Fi and NFC operation together.

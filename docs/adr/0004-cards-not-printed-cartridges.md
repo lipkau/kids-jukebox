@@ -1,6 +1,6 @@
 # ADR 0004: Cards, not printed cartridges or figures
 
-Status: accepted, 2026-12-12
+Status: accepted, 2026-12-12. [ADR 0012](0012-reusable-media.md) supersedes this choice for new designs.
 
 ## Decision
 
@@ -9,8 +9,8 @@ The tag is inside the card or under the laminate.
 
 ## Why
 
-A new title costs a card, a print and a laminating pouch, and takes minutes. A card is never a
-choking hazard at age two, and laminating seals the tag in.
+A new title costs a card, a print and a laminating pouch, and takes minutes. Lamination encloses
+the tag. Check the edges and tag retention after wear.
 
 ## Alternatives
 
