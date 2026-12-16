@@ -6,7 +6,14 @@ Music Assistant play the title on a speaker in the house.
 
 - [Shared design brief](docs/design-brief.md) covers playback, toddler use, electronics and the 0.4 mm FDM nozzle.
 - [Concept A](docs/concept-a-cassette-player.md) records the first cassette-player sketch.
+- [Concept B · Sundae](docs/concept-b-sundae.md) is a horizontal deck with a reusable cassette,
+  three keys and an [ESPHome controller](sundae.yaml).
 - [Prior art](docs/prior-art.md) and [design decisions](docs/adr/) explain the project's history.
+
+[![Sundae with a picture cassette loaded](docs/images/concept-b/loaded.jpg)](docs/concept-b-sundae.md)
+
+Sundae is an engineering prototype for adults to test. See the [build instructions](CONTRIBUTING.md)
+for the CAD exports and the [A4 label sheet](docs/labels/Sundae-labels.pdf) for printable artwork.
 
 ## Licence
 

@@ -1,0 +1,241 @@
+# Concept B · Sundae
+
+![Sundae with a cassette seated above the three transport keys](images/concept-b/loaded.jpg)
+
+A 196 × 166 mm tabletop player. Drop the cassette in picture up, with its thick
+edge towards the keys, and press until the two sides settle. Lift it at the
+scoops. The deck is 48 mm high from the table, 55.2 mm with the cassette in.
+Allow another 40 mm behind the case plus the bend and strain relief of the cord.
+
+**Engineering prototype for adults to test.** The illustrations show the CAD,
+including simplified component envelopes. Wiring, adhesive, heat-set inserts
+and manufacturing variation are outside the solid model. No physical endurance,
+force, RF, electrical or child-use tests have been performed.
+
+This design implements the [shared brief](design-brief.md). The cassette loads flat.
+Side detents in a replaceable surround grip the cassette. The tag is sealed in the
+cassette independently of the picture. See the decisions on [media](adr/0014-sundae-cassette.md),
+[power](adr/0015-sundae-power.md) and [key travel](adr/0016-sundae-keys.md).
+
+## Hardware
+
+![Open tray with the reader, controller, power inlet and three stages of key assembly](images/concept-b/inside.jpg)
+
+The red PN532 board sits under the well. The ESP32 sits on the right.
+From left to right the keys show the exposed switches, the travel stop and the cap.
+
+| Quantity     | Part                                                                                                                                    | Fit                                                                                                                |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| 1            | [Espressif ESP32-DevKitC V4](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32/esp32-devkitc/user_guide.html), WROOM-32E | [27.94 × 48.26 mm board](https://dl.espressif.com/dl/schematics/esp32_devkitc_v4_dimensions.pdf), no headers       |
+| 1            | [Elechouse PN532 V3](https://www.elechouse.com/elechouse/images/product/PN532_module_V3/PN532_shematic_drowing.pdf)                     | 42.7 × 40.4 mm, no headers, mounting centres 27.8 × 25.2 mm                                                        |
+| 12           | [CHERRY MX2A Black MX2A-11NN](https://www.cherry.de/en-us/product/mx2a-black), plate mount                                              | Four per key, [full-height MX geometry](https://media.digikey.com/PDF/Data%20Sheets/Cherry%20PDFs/MX%20Series.pdf) |
+| 1            | [Same Sky PJ-005A](https://www.sameskydevices.com/product/resource/pj-005a.pdf)                                                         | 5/16-32 bush, 10.8 mm shoulder, 2 mm centre pin. Check the May 2026 drawing                                        |
+| 1            | [Mean Well GST18E05-P1J](https://www.meanwell.com/Upload/PDF/GST18E/GST18E-SPEC.PDF)                                                    | Regulated 5 V, centre positive. P1J barrel 5.5 × 2.1 mm, 11 ± 0.5 mm long                                          |
+| 18           | [M3 × 5.7 brass heat-set inserts](https://www.cnckitchen.com/blog/are-our-heat-set-insert-datasheets-wrong)                             | 4 mm bores. Calibrate on scrap first                                                                               |
+| 18           | M3 low-head screws (DIN 7984), heads up to Ø5.6 × 2.4 mm                                                                                | 8 × 25 mm shell, 6 × 16 mm switch modules, 2 × 16 mm jack, 2 × 10 mm controller                                    |
+| Per cassette | Ø25 mm NFC sticker, e.g. NTAG213, up to 0.4 mm thick                                                                                    | Non-metallic, in a closed Ø26 × 0.8 mm pocket                                                                      |
+| Per cassette | Clear polycarbonate, 94 × 42 × 1.5 mm, R2 corners                                                                                       | Cut to the lens DXF and deburr                                                                                     |
+| Per cassette | Printed 97 × 39 mm insert and resilient strip                                                                                           | 0.3 mm finished stock. Soft silicone foam wiper 3 × 32 × 1.2 mm including adhesive                                 |
+
+Allow for insulated stranded wire, heat shrink, flexible wire restraints, adhesive
+compatible with the plastics and a thin compliant bedding layer for the jack.
+Check the supplied boards against their drawings. The model assumes 1.6 mm
+PCB stock and solder joints trimmed flush on the antenna side. The ESP32 clamp
+requires a headerless board. Remove any fitted headers before assembly.
+
+### Ordering in Germany
+
+Match the part numbers above and measure the delivered boards before printing.
+
+- Reichelt carries the [ESP32-DevKitC-32E](https://www.reichelt.de/de/de/shop/produkt/entwicklungsboard_esp32-wroom-32e-341303),
+  [three-pin MX2A-11NN](https://www.reichelt.de/de/de/shop/produkt/cherry_mx_black_-_tastenmodul_-_schnappbefestigung-361526)
+  and [GST18E05-P1J with EU plug](https://www.reichelt.de/de/de/shop/produkt/steckernetzteil_15_w_5_v_3_a-171086).
+  The board usually comes with pin headers.
+- [TME](https://www.tme.eu/en/details/pj005a/dc-power-connectors/same-sky-r/pj-005a/) and
+  [DigiKey](https://www.digikey.de/de/products/detail/same-sky-formerly-cui-devices/PJ-005A/165838)
+  list the PJ-005A by its 2 mm centre pin. Check the mating plug and insertion depth in the drawings.
+- For each cassette, use a [25 mm NTAG213 sticker](https://nfc.supply/de/p/2) and
+  [1.5 mm clear polycarbonate](https://acrylstore24.de/shop/kunststoffplatten/folie-polycarbonat-platten/).
+  [HOKOSIL](https://www.hokosil.de/Silikonschaum-Sonderprofile) takes enquiries for custom foam strips.
+- For the fasteners, select [standard M3 inserts](https://www.3djake.de/cnc-kitchen/gewindeeinsatz-m3-standard)
+  and [DIN 7984 low-head screws](https://www.rosentaler-schrauben.de/Befestigungstechnik/Schrauben/Innensechskant-Schrauben/DIN-7984-Zylinderkopf-mit-Innensechskant-niedriger-Kopf/)
+  in all three lengths.
+
+### Choose one tray
+
+Measure the two PN532 mounting holes and confirm the centres match the drawing.
+The standard `print/tray.stl` has 4.4 mm pins for 5 mm holes.
+[KAMAMI’s V3 modules](https://kamami.pl/en/rfid/564011-modrfid-nfc-pn532-non-contact-identification-module-rfid-nfc-5906623455966.html)
+list 3 mm holes. For those, substitute `variants/tray-for-3mm-reader-holes.stl`
+with 2.5 mm pins. Both versions use the same floor to limit lift. If the centre
+spacing differs, adapt the mounts before printing.
+
+## Print and build
+
+Download the `concept-b` artifact from the CI run or
+[build the files locally](../CONTRIBUTING.md#cad). Use the oriented STLs in the print folder in millimetres. Start with PETG,
+a 0.4 mm nozzle, 0.2 mm layers including the first, four walls and five top
+and bottom layers. Use a bed with room for 196 × 166 mm plus any skirt or brim.
+Inspect bridge paths and first-layer expansion before starting. The grille
+grooves are blind. Keep supports out of the detent gaps, label channel and tag
+pocket. Pilot the fit on one outer key module and one cassette first.
+
+| Parts                      | Material and build face                                    | Check                                                         |
+| -------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------- |
+| tray, cover                | Teal PETG bottom down, cream PETG face down                | Jack bore, posts, counterbores and 3.2 mm grille bridges      |
+| sole                       | Grippy TPU, table side down                                | Flat bond over every screw                                    |
+| floor                      | Rigid dark PETG, tape side down                            | 12.6 mm bridge over the shoe recess                           |
+| surround                   | 95A TPU, flange down                                       | Clear 1.8 mm slots behind the bows                            |
+| cassette, frame            | Vermilion PETG, label side down and face down respectively | Pause in the core. Keep the two label ports clear             |
+| previous, play_pause, next | PETG, flanges down                                         | Colour change for marks after 11.4 mm on skips, 13 mm on Play |
+| three plates, three stops  | Solid PETG, flat backs down                                | Square cutouts 14.1 mm. Verify all switch clips engage        |
+| esp_clamp, jack_bridge     | PETG, strap flat and fork upside down                      | Seat without bending the boards or solder tabs                |
+
+For repeated servicing, the plate DXFs also allow accurately cut 1.6 mm insulating
+sheet. Measure actual thickness. A variation here changes switch preload.
+The printed stop goes above each plate and covers the perimeter of each switch
+flange. Keep each plate paired with its stop. The centre pair is wider.
+
+### Cassette and artwork
+
+![Thick shoe and two orientation notches facing the matching well](images/concept-b/fit.jpg)
+
+The Ø26 × 0.8 mm pocket for a Ø25 mm NFC sticker is at the centre of the core,
+53 mm from either side and 33 mm from either end. A 2 mm skin covers the reader
+side after printing. Check that the tag is no more than 0.4 mm thick.
+
+![Label sliding out of the side of the cassette](images/concept-b/label.jpg)
+
+Use the [A4 sheet](labels/Sundae-labels.pdf) or edit the [single label](../cad/sundae/label.svg).
+Check the 50 mm scale line on the sheet before trimming.
+
+1. Print the core first. The face that will touch the paper is on the bed.
+   **Pause after 10.0 mm**, before the bridge at 10.2 mm. The STL has no
+   embedded pause. Park the nozzle clear and stick the tag flat to the pocket
+   floor, fully below the rim. Resume. Inspect the 26 mm bridge and check the
+   tag after cooling. Section a sacrificial print to inspect roof fusion.
+2. Place the clear pane in the frame from behind. Bond its perimeter to the
+   ledge, leaving the viewing area clear. Bond the wiper in the narrow groove
+   beside the right opening. The CAD shows its compressed 1 mm thickness.
+   The wiper should touch the insert without creasing it. Dry fit before closing.
+3. Permanently bond the frame to the core along the mating lands. Use a thin,
+   controlled bond line. Keep adhesive out of both side slots. Allow a full cure.
+   The pane is larger than its opening. The tag is separately sealed in the core.
+4. Print the supplied rainbow label at actual size, trim to 97 × 39 mm and
+   round the corners to R2. Use water-resistant stock. Slide it through the
+   **right** slot under the pane. Push the trailing edge about 2 mm below
+   the surface with a flat plastic strip. Confirm it cannot slide out if shaken.
+5. For a change, take the cassette away from the child. Feed an 8–10 mm wide,
+   thin, blunt plastic shim into the narrow **left** port until the print
+   protrudes on the right. Replace the print and reassign the same UID to the
+   new playlist in Home Assistant. The artwork carries no data.
+
+The 68 mm wide shoe adds 3.2 mm to the 16 mm body at the head end. Two keys
+in the surround enter reliefs beside it. The wrong end will sit high. Do not force
+it. This is a mechanical orientation cue. An NFC field can also read a hovering
+or reversed tag. Have Home Assistant wait for Play before starting playback.
+
+### Electronics and assembly
+
+1. Fit the threaded inserts flush before fitting electronics. Eight go in the
+   cover, six in the key plinths, two in the controller posts and two at the jack.
+   Check the tip of each screw clears the blind end. Dry assemble first.
+2. Place four switches in each plate. Wire the two contact pins of each group
+   in parallel, one side to ground, the other to its GPIO. Insulate the joints.
+   Run the wires out through the two rear notches of each plinth. Seat each
+   plate, place its stop over the switches and secure the stack with two screws.
+3. With power disconnected, fit the PJ-005A from inside, without the supplied
+   external nut or washer. Slide the thread into the bore. The shoulder sits
+   against the wall. Seat the bridge over its body behind the shoulder and
+   screw down both ends. Fit a thin compliant shim to take up the nominal
+   0.3 mm collar gap and bond against rotation. Keep the fork off the solder
+   tabs. Check the plug seats fully. The design allows 10.1 mm of insertion
+   and the threaded nose projects 0.5 mm.
+4. Solder the controller leads from below. Keep the upper contact strips clear
+   under the clamp. Route the wires in the two channels under the solder rows
+   and out at the USB end. Seat the PCB antenna towards the rear, USB towards
+   the keys, and fit the clamp with two 10 mm screws. Check it bears on the
+   PCB edges clear of components. The USB port is for programming on the bench.
+5. Select I²C on the [PN532](https://www.elechouse.com/elechouse/images/product/PN532_module_V3/PN532_%20Manual_V3.pdf)
+   with switch 1 ON, 2 OFF. Solder short leads on the component side. Set
+   the board on the two nonmetallic posts with components down and I²C pads
+   towards the controller. Leave the underside of the antenna free of loose
+   loops. Dress the bundle down towards the base and across to the right.
+   Secure insulated wires along the floor, away from moving caps and screw posts.
+   Keep the jack leads slack and strain-relieved. Check for trapped wires.
+6. Lay the rigid well floor over the posts, recess towards the keys. Its two
+   small rings limit reader lift. Fit the TPU surround over it. Put each key
+   on its four stems and lower the cover over them. Check for free return, then
+   fasten the shell from underneath. Bond the full sole over the countersunk
+   hardware after electrical and mechanical testing. Renew the bond after service.
+
+### Connections
+
+| From                              | To                                                          |
+| --------------------------------- | ----------------------------------------------------------- |
+| Jack terminal 1, centre           | DevKitC 5V                                                  |
+| Jack terminal 2, sleeve           | DevKitC GND. Insulate unused switched terminal 3 separately |
+| PN532 VCC, GND                    | DevKitC 3V3, GND                                            |
+| PN532 SDA, SCL                    | GPIO21, GPIO22                                              |
+| Previous, Play/Pause, Next groups | GPIO25, GPIO26, GPIO27 respectively, closing to GND         |
+
+Verify polarity and 5 V before connecting the controller. Use only the designated
+supply. Other voltages can share the plug shape. Unplug the adapter before USB
+programming. Espressif specifies mutually exclusive power sources. Check the
+3.3 V rail and regulator temperature with the reader polling and Wi-Fi active.
+No mains voltage enters the case.
+
+The [ESPHome configuration](../sundae.yaml) exposes a cassette UID and three binary sensors
+via the native API. Use rising edges for transport commands. Brief tag losses
+get 750 ms grace. A change of UID updates the state. Mapping the UID to a player
+and playlist belongs in Home Assistant. The automation for playback, resume,
+volume limits and unknown tags is outside this prototype. See the
+[controller setup](../CONTRIBUTING.md#esphome).
+
+## Force and wear
+
+Four [MX Black switches](https://www.cherry.de/en-us/product/mx2a-black) share a cap.
+Each nominally closes at 2 mm and 0.60 N. The flat cap rests on their stems
+with 0.2 mm preload. It can rock slightly. One contact closes the circuit.
+The controller waits for 15 ms closed and 80 ms continuously open to avoid
+retriggering as a finger rolls across the key.
+
+| Press                         | Estimated finger force at first contact | Estimated finger movement |
+| ----------------------------- | --------------------------------------- | ------------------------- |
+| Dead centre                   | 2.4 N                                   | 1.8 mm                    |
+| 4 mm inside a straight edge   | 1.3–1.4 N                               | 1.9–2.1 mm                |
+| 4 mm inside a diagonal corner | About 1.2 N                             | 1.9–2.0 mm                |
+
+These are design estimates. The edge model pivots a rigid key on the opposite
+flange and balances moments. It assumes each spring rises linearly from 0.30 N
+to 0.60 N at 2 mm. It omits cap weight, friction, flex, tolerances and contact
+bounce. The centre stop acts at 3 mm and the outer rim at 3.2 mm. Under the
+nominal tilt model the nearest stem can reach at least 2.64 mm before a stop
+in any direction. The small extra margin is sensitive to print accuracy.
+A switch life rating does not establish a life for this assembly.
+
+The replaceable TPU surround has two 26 mm long, 2 mm thick bows. Each cam
+moves out about 0.9 mm on entry and relaxes in a side recess. The side walls
+of the cassette are rigid. There are no magnets. The feel depends on the
+actual TPU. Start with a 2–5 N extraction target and check that the deck stays
+down. If necessary tune the bulge in 0.1 mm steps on the surround alone.
+
+## Prototype acceptance
+
+- Use a force gauge and a rounded probe at the centre, all edge midpoints
+  and all corners of each key. Target one event per push, 1–3.5 N to operate,
+  full return and no neighbour activation. Test rolls, simultaneous presses and
+  firm holds. Check switch travel, stop contact and no stem bottoming at overload.
+- Check every cassette for positive seating, comfortable removal, tag detection
+  and correct UID after repeated swaps. Reject a loose label or a lifting lens.
+- Suggested screening run on sacrificial samples: 100,000 presses per key
+  alternating centre and corners, 10,000 cassette changes and 100 label swaps.
+  Recheck forces and captures periodically. Reject cracks, shedding, missed
+  inputs, sticking or more than 20% force drift. Change a worn surround,
+  switch module or key independently. Retire a damaged cassette.
+- Test drops, twisting, compression, cord pulls, socket rotation, sliding and
+  tipping on the intended surface. Check all seams, screw covers, wiper, printed
+  details, label, lens, tag containment and wiring after abuse. Check for pinching
+  and [small parts after breakage](https://www.cpsc.gov/FAQ/Small-Parts-and-Choking-Hazard-Labeling-FAQs).
+  Keep the [cord out of the child's reach](https://www.cpsc.gov/Safety-Education/Safety-Alerts).
+  Keep untested and damaged units away from children.

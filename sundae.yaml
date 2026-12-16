@@ -1,0 +1,83 @@
+esphome:
+  name: sundae
+  friendly_name: Sundae
+
+esp32:
+  board: esp32dev
+  framework:
+    type: esp-idf
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+api:
+  encryption:
+    key: !secret sundae_api_key
+ota:
+  - platform: esphome
+    encryption:
+logger:
+
+i2c:
+  sda: GPIO21
+  scl: GPIO22
+  frequency: 100kHz
+
+pn532_i2c:
+  update_interval: 250ms
+  on_tag:
+    then:
+      - script.stop: clear_cassette
+      - text_sensor.template.publish:
+          id: cassette
+          state: !lambda 'return x;'
+  on_tag_removed:
+    then:
+      - script.execute: clear_cassette
+
+text_sensor:
+  - platform: template
+    name: Cassette UID
+    id: cassette
+    update_interval: never
+
+script:
+  - id: clear_cassette
+    mode: restart
+    then:
+      - delay: 750ms
+      - text_sensor.template.publish:
+          id: cassette
+          state: ""
+
+# The four normally open contacts on a key share a pin. A rocking press may
+# briefly let one contact go before the next closes.
+binary_sensor:
+  - platform: gpio
+    name: Previous
+    pin:
+      number: GPIO25
+      inverted: true
+      mode: INPUT_PULLUP
+    filters:
+      - delayed_on: 15ms
+      - delayed_off: 80ms
+  - platform: gpio
+    name: Play Pause
+    pin:
+      number: GPIO26
+      inverted: true
+      mode: INPUT_PULLUP
+    filters:
+      - delayed_on: 15ms
+      - delayed_off: 80ms
+  - platform: gpio
+    name: Next
+    pin:
+      number: GPIO27
+      inverted: true
+      mode: INPUT_PULLUP
+    filters:
+      - delayed_on: 15ms
+      - delayed_off: 80ms
