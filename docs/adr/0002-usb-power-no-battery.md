@@ -1,6 +1,6 @@
 # ADR 0002: USB power, no battery
 
-Status: accepted, 2026-12-12
+Status: accepted, 2026-12-12. [ADR 0013](0013-external-power.md) supersedes the connector choice.
 
 ## Decision
 

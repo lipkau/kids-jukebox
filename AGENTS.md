@@ -1,7 +1,7 @@
 # kids-jukebox
 
-An NFC card player for a two-year-old: an ESP32 with ESPHome reads a card and Home Assistant plays
-its content on a speaker. [`docs/design-brief.md`](docs/design-brief.md) is the requirements; read
+An ESP32 running ESPHome reads a cassette for a two-year-old. Home Assistant plays the title
+on a speaker. [`docs/design-brief.md`](docs/design-brief.md) is the requirements; read
 it and the concept you are working on before you change a design.
 
 ## Validate

@@ -5,7 +5,9 @@ holds the picture card upright, so the picture shows what is playing. The card g
 and sticks out far enough to pull it out again. The **Previous** and **Next** buttons sit where a
 cassette player has its transport keys.
 
-Everything in [the design brief](design-brief.md) applies. This page adds what is specific to A.
+This is the original card-based sketch. It used ISO ID-1 cards (85.6 × 54 mm), automatic playback
+on insertion, a diffused status light and USB-C power. The [shared brief](design-brief.md) records
+the current requirements for comparing prototypes.
 
 ## Card pocket
 

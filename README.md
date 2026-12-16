@@ -1,15 +1,12 @@
 # kids-jukebox
 
-A screen-free music player for a toddler. She puts a picture card into the box, and a speaker in the
-house plays the music or audiobook that belongs to the card. The box reads the card's NFC tag with an
-ESP32 running ESPHome; Home Assistant and Music Assistant do the playing.
+A screen-free music player for a two-year-old. She picks a picture cassette, puts it in the player
+and presses Play. An ESP32 running ESPHome reads the NFC tag and the keys. Home Assistant and
+Music Assistant play the title on a speaker in the house.
 
-Work in progress: the design is being settled before any hardware or CAD.
-
-- [Design brief](docs/design-brief.md): behaviour, physical media, box, electronics
-- [Concept A: cassette player](docs/concept-a-cassette-player.md)
-- [Prior art](docs/prior-art.md) and what we learned from it
-- [Decisions](docs/adr/)
+- [Shared design brief](docs/design-brief.md) covers playback, toddler use, electronics and the 0.4 mm FDM nozzle.
+- [Concept A](docs/concept-a-cassette-player.md) records the first cassette-player sketch.
+- [Prior art](docs/prior-art.md) and [design decisions](docs/adr/) explain the project's history.
 
 ## Licence
 
