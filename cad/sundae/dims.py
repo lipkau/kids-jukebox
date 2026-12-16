@@ -43,6 +43,7 @@ class Deck:
     esp_z: float = 12
     esp_w: float = 27.94
     esp_l: float = 48.26
+    esp_row_pitch: float = 25.4
     board: float = 1.6
     reader_w: float = 42.7
     reader_d: float = 40.4
@@ -74,7 +75,7 @@ class Deck:
     relief: float = 0.6
     sink: float = 8.8
     gap: float = 0.8
-    lead: float = 1
+    lead: float = 2.4
     scoop: float = 13
     scoop_width: float = 44
     scoop_blend: float = 11
@@ -83,9 +84,13 @@ class Deck:
     liner_gap: float = 0.35
     liner_floor: float = 2
     rib: float = 2.4
+    pier_arm: float = 30
+    floor_clearance: float = 0.3
     bow_span: float = 26
     bow_wall: float = 2
-    bulge: float = 1.7
+    bow_slot: float = 1.8
+    bulge: float = 1.25
+    cam_half: float = 2.6
     detent_z: float = 4.4
     detent_y: float = -7
     # Closed, pill-ended flutes on each side.
@@ -97,8 +102,8 @@ class Deck:
     # Four MX switches support each loose cap. A mask bypasses overload into the plinth.
     key_y: float = -51.6
     key_step: float = 58
-    skip_w: float = 42
-    play_w: float = 54
+    skip_w: float = 36
+    play_w: float = 48
     key_d: float = 34
     key_r: float = 10
     key_clearance: float = 0.55
@@ -142,6 +147,19 @@ class Deck:
     def reader_holes(self):
         # Looking down through the antenna side mirrors the component-side drawing.
         return [(s * 13.9, self.reader_y + s * 12.6) for s in (-1, 1)]
+
+    @property
+    def pier_x(self):
+        return self.tape_w / 2 + self.gap + 1.6
+
+    @property
+    def pier_ends(self):
+        # Inner tips of the four horizontal arms, with the direction towards the rear.
+        return [
+            (side * (self.pier_x + 1 - self.pier_arm), self.tape_y + offset, end)
+            for side in (-1, 1)
+            for end, offset in ((-1, -13), (1, 25))
+        ]
 
     @property
     def seat(self):

@@ -84,12 +84,12 @@ pocket. Pilot the fit on one outer key module and one cassette first.
 | -------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------- |
 | tray, cover                | Teal PETG bottom down, cream PETG face down                | Jack bore, posts, counterbores and 3.2 mm grille bridges      |
 | sole                       | Grippy TPU, table side down                                | Flat bond over every screw                                    |
-| floor                      | Rigid dark PETG, tape side down                            | 12.6 mm bridge over the shoe recess                           |
+| floor                      | Rigid dark PETG, tape side down                            | 12.6 mm bridge and four locating tabs underneath              |
 | surround                   | 95A TPU, flange down                                       | Clear 1.8 mm slots behind the bows                            |
 | cassette, frame            | Vermilion PETG, label side down and face down respectively | Pause in the core. Keep the two label ports clear             |
 | previous, play_pause, next | PETG, flanges down                                         | Colour change for marks after 11.4 mm on skips, 13 mm on Play |
 | three plates, three stops  | Solid PETG, flat backs down                                | Square cutouts 14.1 mm. Verify all switch clips engage        |
-| esp_clamp, jack_bridge     | PETG, strap flat and fork upside down                      | Seat without bending the boards or solder tabs                |
+| esp_clamp, jack_bridge     | PETG, strap flat and fork upside down                      | Bridge the 2.6 mm channels. Check solder clearance            |
 
 For repeated servicing, the plate DXFs also allow accurately cut 1.6 mm insulating
 sheet. Measure actual thickness. A variation here changes switch preload.
@@ -131,8 +131,12 @@ Check the 50 mm scale line on the sheet before trimming.
    new playlist in Home Assistant. The artwork carries no data.
 
 The 68 mm wide shoe adds 3.2 mm to the 16 mm body at the head end. Two keys
-in the surround enter reliefs beside it. The wrong end will sit high. Do not force
-it. This is a mechanical orientation cue. An NFC field can also read a hovering
+in the surround enter reliefs beside it. The 2.4 mm bevel guides the cassette
+at the corners and ends. It narrows to 1 mm over each spring to preserve the
+flexible wall. The seated clearance is 0.8 mm per side. Backwards, the shoe
+hits the floor. Picture down, the frame hits the two keys in either direction.
+Both mistakes leave the cassette visibly high. Lift it out without forcing it.
+This is a mechanical orientation cue. An NFC field can also read a hovering
 or reversed tag. Have Home Assistant wait for Play before starting playback.
 
 ### Electronics and assembly
@@ -151,11 +155,12 @@ or reversed tag. Have Home Assistant wait for Play before starting playback.
    0.3 mm collar gap and bond against rotation. Keep the fork off the solder
    tabs. Check the plug seats fully. The design allows 10.1 mm of insertion
    and the threaded nose projects 0.5 mm.
-4. Solder the controller leads from below. Keep the upper contact strips clear
-   under the clamp. Route the wires in the two channels under the solder rows
-   and out at the USB end. Seat the PCB antenna towards the rear, USB towards
-   the keys, and fit the clamp with two 10 mm screws. Check it bears on the
-   PCB edges clear of components. The USB port is for programming on the bench.
+4. Solder the controller leads from below and route the wires along the two
+   channels towards the USB end. Seat the PCB antenna towards the rear and
+   USB towards the keys. Centre the two 2.6 mm wide, 0.8 mm deep grooves in the
+   clamp over the solder rows, 25.4 mm apart. The narrow lands just inside the
+   rows must sit flat on bare PCB. Check for solder contact, rocking or board
+   flex before tightening the two 10 mm screws. Use USB only on the bench.
 5. Select I²C on the [PN532](https://www.elechouse.com/elechouse/images/product/PN532_module_V3/PN532_%20Manual_V3.pdf)
    with switch 1 ON, 2 OFF. Solder short leads on the component side. Set
    the board on the two nonmetallic posts with components down and I²C pads
@@ -163,8 +168,10 @@ or reversed tag. Have Home Assistant wait for Play before starting playback.
    loops. Dress the bundle down towards the base and across to the right.
    Secure insulated wires along the floor, away from moving caps and screw posts.
    Keep the jack leads slack and strain-relieved. Check for trapped wires.
-6. Lay the rigid well floor over the posts, recess towards the keys. Its two
-   small rings limit reader lift. Fit the TPU surround over it. Put each key
+6. Fit the four L-shaped tabs under the well floor around the inner ends
+   of the tray supports, recess towards the keys. Check that the floor sits
+   flat and cannot slide out of alignment. Allow 0.3 mm clearance per side.
+   Its two small rings limit reader lift. Fit the TPU surround over it. Put each key
    on its four stems and lower the cover over them. Check for free return, then
    fasten the shell from underneath. Bond the full sole over the countersunk
    hardware after electrical and mechanical testing. Renew the bond after service.
@@ -194,6 +201,8 @@ volume limits and unknown tags is outside this prototype. See the
 
 ## Force and wear
 
+The skip keys are 36 × 34 mm and Play is 48 × 34 mm. Each gap between
+the exposed key faces is 16 mm. The captive flanges extend under the cover.
 Four [MX Black switches](https://www.cherry.de/en-us/product/mx2a-black) share a cap.
 Each nominally closes at 2 mm and 0.60 N. The flat cap rests on their stems
 with 0.2 mm preload. It can rock slightly. One contact closes the circuit.
@@ -203,8 +212,8 @@ retriggering as a finger rolls across the key.
 | Press                         | Estimated finger force at first contact | Estimated finger movement |
 | ----------------------------- | --------------------------------------- | ------------------------- |
 | Dead centre                   | 2.4 N                                   | 1.8 mm                    |
-| 4 mm inside a straight edge   | 1.3–1.4 N                               | 1.9–2.1 mm                |
-| 4 mm inside a diagonal corner | About 1.2 N                             | 1.9–2.0 mm                |
+| 4 mm inside a straight edge   | 1.3–1.4 N                               | 1.9–2.0 mm                |
+| 4 mm inside a diagonal corner | About 1.2 N                             | 1.8–1.9 mm                |
 
 These are design estimates. The edge model pivots a rigid key on the opposite
 flange and balances moments. It assumes each spring rises linearly from 0.30 N
@@ -214,11 +223,31 @@ nominal tilt model the nearest stem can reach at least 2.64 mm before a stop
 in any direction. The small extra margin is sensitive to print accuracy.
 A switch life rating does not establish a life for this assembly.
 
-The replaceable TPU surround has two 26 mm long, 2 mm thick bows. Each cam
-moves out about 0.9 mm on entry and relaxes in a side recess. The side walls
-of the cassette are rigid. There are no magnets. The feel depends on the
-actual TPU. Start with a 2–5 N extraction target and check that the deck stays
-down. If necessary tune the bulge in 0.1 mm steps on the surround alone.
+### Spring slots
+
+![Empty well from above with two narrow slots just inside the left and right rims](images/concept-b/springs.jpg)
+
+Look along the two short sides of the dark surround, just forward of centre.
+Each vertical slit in this view is 26 mm long and 1.8 mm wide. The slit goes
+through all 8.8 mm of TPU and ends against the rigid 2 mm floor. There is no
+straight opening to the electronics. The joint between the parts is unsealed.
+
+![Right spring in section with the cassette seated and the air gap highlighted in yellow](images/concept-b/spring-section.svg)
+
+The yellow area in this section is empty space. The 2 mm strip between it and
+the cassette is the spring. It is attached
+at both ends. The cassette pushes its rounded cam out into the slot, then the
+spring returns as the cam enters the side recess. The cam projects 1.25 mm
+across a 0.8 mm gap. That leaves 0.45 mm of nominal movement per side on a
+centred pass. The ramps are about 28° from vertical and the cassette lips have
+a 0.6 mm radius. An off-centre approach can push one side farther.
+
+Check for trapped fibres, crumbs, liquid and edges that can be picked up or
+torn. Inspect the moving gaps during insertion and removal. Reject any trapping,
+damage, sticking or loss of the tactile seat. Remove the surround for cleaning
+and dry completely before reassembly. Bridging a slot with TPU would tie the
+moving strip to the rim and change its stiffness. Retest force and fatigue
+after any change to the material or spring geometry.
 
 ## Prototype acceptance
 
@@ -226,6 +255,19 @@ down. If necessary tune the bulge in 0.1 mm steps on the surround alone.
   and all corners of each key. Target one event per push, 1–3.5 N to operate,
   full return and no neighbour activation. Test rolls, simultaneous presses and
   firm holds. Check switch travel, stop contact and no stem bottoming at overload.
+- Press a 10 mm round probe midway between each pair of keys at 5 N and
+  monitor both inputs. Reject simultaneous triggers. Repeat while rolling
+  the probe towards each key.
+- Try 20 one-handed insertions without looking, starting slightly sideways,
+  corner first and at an angle. Repeat with a narrow grip at each scoop.
+  Require a clear tactile seat without wedging or a second hand. Try both
+  face-down directions and the reversed shoe. All must stay high and lift free.
+- Weigh the assembled player without a cassette. Measure peak insertion and
+  extraction forces with a gauge on the intended surface, new and after 1,000
+  changes. Pull vertically at each scoop separately. Target a peak pull no
+  greater than 40% of the player's weight in newtons (2.35 N for 600 g).
+  Reject any lifting, tipping or sliding even below that target. Tune the cam
+  projection on the replaceable surround in 0.1 mm steps and retest.
 - Check every cassette for positive seating, comfortable removal, tag detection
   and correct UID after repeated swaps. Reject a loose label or a lifting lens.
 - Suggested screening run on sacrificial samples: 100,000 presses per key

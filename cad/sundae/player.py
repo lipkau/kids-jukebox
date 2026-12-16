@@ -129,12 +129,10 @@ def tray(d: Deck):
     # middle is clear for an antenna and wires, with no fasteners near the sticker.
     h = d.seat - d.liner_floor - d.floor
     for side in (-1, 1):
-        x = side * (d.tape_w / 2 + d.gap + 1.6)
-        part += pad(x, d.tape_y, d.floor, d.rib, 52, 1, h)
-        for end in (-1, 1):
-            part += pad(
-                x - side * 14, d.tape_y + (25 if end > 0 else -13), d.floor, 30, d.rib, 1, h
-            )
+        part += pad(side * d.pier_x, d.tape_y, d.floor, d.rib, 52, 1, h)
+    for tip, y, _ in d.pier_ends:
+        centre = tip + (d.pier_arm / 2 if tip > 0 else -d.pier_arm / 2)
+        part += pad(centre, y, d.floor, d.pier_arm, d.rib, 1, h)
 
     for x in d.keys.values():
         part += plinth(d, x)

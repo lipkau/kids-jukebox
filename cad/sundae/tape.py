@@ -2,7 +2,7 @@
 and a replaceable TPU surround with two spring detents.
 """
 
-from build123d import Box, Pos, RectangleRounded, chamfer, extrude, fillet, loft
+from build123d import Box, Plane, Polygon, Pos, RectangleRounded, chamfer, extrude, fillet, loft
 
 from .dims import Deck
 from .player import level, mouth, pad, pin
@@ -31,8 +31,19 @@ def cassette(d: Deck):
     body += fillet(level(shoe, -d.shoe), 1.4)
     for s in (-1, 1):
         body -= pad(s * 40, -32, -1, 8, 10, 1, 6)
-        notch = _bump(d.tape_w / 2 + 0.8, d.detent_y, d.detent_z, 1.6, 14, 3.8)
+        # Extend the cutter past the side. The two lips meet the wall 2.3 mm
+        # above and below the cam centre, clear of the lower corner round.
+        profile = Plane.XZ * Polygon((1, -4.4), (-1, -0.2), (-1, 0.2), (1, 4.4), align=None)
+        notch = Pos(d.tape_w / 2, d.detent_y, d.detent_z) * extrude(profile, 7, both=True)
         body -= _hand(s, notch)
+    lips = [
+        e
+        for e in body.edges()
+        if abs(abs(e.center().X) - d.tape_w / 2) < 0.01
+        and abs(e.center().Y - d.detent_y) < 0.01
+        and abs(abs(e.center().Z - d.detent_z) - 2.3) < 0.01
+    ]
+    body = fillet(lips, 0.6)
     return Pos(0, d.tape_y, d.seat) * body
 
 
@@ -75,6 +86,22 @@ def floor(d: Deck):
     y = d.tape_y + d.shoe_y
     a += pad(0, y, base - d.shoe - 0.4, d.shoe_w + 6, d.shoe_d + 5, 4, d.shoe + 0.4)
     a -= pad(0, y, d.seat - d.shoe - 0.4, d.shoe_w + 1.6, d.shoe_d + 1.6, 3.8, d.shoe + 1)
+    # Four short L-shaped fences register the floor even with the cassette removed.
+    for tip, cy, end in d.pier_ends:
+        side = 1 if tip > 0 else -1
+        x = tip - side * d.floor_clearance
+        y = cy - end * (d.rib / 2 + d.floor_clearance)
+        outline = Polygon(
+            *(
+                (x + side * dx, y + end * dy)
+                for dx, dy in ((-3, 4), (0, 4), (0, 0), (8, 0), (8, -3), (-3, -3))
+            ),
+            align=None,
+        )
+        foot = Pos(0, 0, base) * extrude(
+            fillet(outline.vertices(), 0.7), amount=3.2, dir=(0, 0, -1)
+        )
+        a += chamfer(level(foot, base - 3.2), 0.5)
     # The PCB bears on its posts. Limit upward lift at the mounting holes.
     for x, cy in d.reader_holes:
         a += pin(x, cy, base - 0.6, 7.2, 0.6) - pin(x, cy, base - 1, 5.4, 2)
@@ -97,8 +124,12 @@ def surround(d: Deck):
     for s in (-1, 1):
         x = d.tape_w / 2 + d.gap
         y = d.tape_y + d.detent_y
-        a -= pad(s * (x + d.bow_wall + 0.9), y, d.seat - 1, 1.8, d.bow_span, 0.8, d.sink + 2)
-        a += _hand(s, _bump(x + 0.8, y, d.seat + d.detent_z, d.bulge, 10, 2.1))
+        # A full-depth entry bevel here would cut through the bow into its slot.
+        lip = pad(s * (x + 2.2), y, shoulder, 4.4, d.bow_span + 6, 2, d.skin)
+        a += chamfer(level(lip, d.height), 1)
+        slot = s * (x + d.bow_wall + d.bow_slot / 2)
+        a -= pad(slot, y, d.seat - 1, d.bow_slot, d.bow_span, 0.8, d.sink + 2)
+        a += _hand(s, _bump(x + 0.8, y, d.seat + d.detent_z, d.bulge, 10, d.cam_half))
         tooth = pad(s * 40, d.tape_y - 32, d.seat, 5.6, 7, 1.2, 4.2)
         a += chamfer(level(tooth, d.seat + 4.2), 0.9)
     return a

@@ -168,6 +168,11 @@ def shoot(view, angle, elevation, span, target, ratio):
 parts["plug"].hide_render = True
 shoot("loaded", 22, 51, 288, (0, -4, 20), 1.23)
 
+# Look straight down with the cassette removed so both slot openings are visible.
+for name in tape | {"plug"}:
+    parts[name].hide_render = True
+shoot("springs", 0, 89.99, 150, (0, 24, 46), 1.28)
+
 hidden = tape | {"cover", "surround", "floor", "previous", "play_pause", "previous_stop"}
 for name, obj in parts.items():
     obj.hide_render = name in hidden or name.startswith("bolt_previous")

@@ -5,13 +5,12 @@ from math import cos, radians, sin
 from struct import iter_unpack
 
 import pytest
-from build123d import Pos, Rot, export_stl
+from build123d import Box, Pos, Rot, export_stl
 
-from sundae.build import flatten_bed, hardware_parts, on_bed, printed
+from sundae.build import hardware_parts, on_bed, printed, snap_stl_zeros
 from sundae.dims import SIZE, SMALL_HOLES
 from sundae.hardware import reader
 from sundae.player import pin, tray
-from sundae.tape import floor
 
 
 @pytest.fixture(scope="module")
@@ -63,27 +62,106 @@ def test_retention_and_stops(parts):
     assert d.key_bottom - d.travel - d.stop_step > d.plate_z + d.mx_housing
 
 
-def test_lift_detent_wrong_way_and_sticker(parts):
+def test_key_separation(parts):
+    d = SIZE
+    for side, key in ((-1, "previous"), (1, "next")):
+        # Probe both raised faces, above the much wider captive flanges.
+        centre = side * (d.play_w / 2 + 8)
+        gap = Pos(centre, d.key_y, d.height + 4) * Box(16, d.key_d, 8)
+        for name in (key, "play_pause"):
+            assert overlap(gap, parts[name]) < 1e-5
+
+
+def test_empty_floor_registration(parts):
+    d = SIZE
+    for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        clearance = d.floor_clearance
+        shifted = Pos(dx * clearance, dy * clearance, 0) * parts["floor"]
+        assert overlap(shifted, parts["tray"]) < 1e-5
+        assert overlap(shifted, parts["cassette"]) < 1e-5
+        assert overlap(Pos(dx * 0.5, dy * 0.5, 0) * parts["floor"], parts["tray"]) > 0.1
+
+
+def test_wrong_orientations_stop_high(parts):
+    d = SIZE
+    # At 3 mm proud, the reversed shoe still hits the floor. With the label down
+    # it is the frame that must hit the two keys, independently of the side cams.
+    centre = Pos(0, d.tape_y, d.seat + d.tape_h / 2)
+    raised = Pos(0, 0, 3) * centre
+    backwards = raised * Rot(0, 0, 180) * centre.inverse() * parts["cassette"]
+    assert overlap(backwards, parts["floor"]) > 1
+    for flip in (Rot(180, 0, 0), Rot(0, 180, 0)):
+        inverted = raised * flip * centre.inverse() * parts["frame"]
+        for side in (-1, 1):
+            area = Pos(side * 40, d.tape_y - 32, d.seat + 2.1) * Box(6, 7, 4.2)
+            tooth = parts["surround"] & area
+            assert overlap(inverted, tooth) > 0.1
+
+
+def test_off_centre_entry(parts):
+    d = SIZE
+    # Sample a hand-guided approach from each corner. The broad end bevels
+    # accept more error than the two narrower side springs.
+    centre = Pos(0, d.tape_y, 0)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            for depth, x, y, yaw in ((0.15, 2.4, 2.6, 0), (1.2, 0.65, 1.8, 0), (0.6, 0, 0.3, 3)):
+                pose = Pos(sx * x, sy * y, d.sink - depth) * centre * Rot(0, 0, sx * yaw)
+                tape = pose * centre.inverse() * parts["cassette"]
+                assert overlap(tape, parts["surround"]) < 1e-5, (sx, sy, depth)
+    # The wider mouth must narrow again below the lead-in.
+    assert overlap(Pos(0, 2.6, 5) * parts["cassette"], parts["surround"]) > 1
+
+
+def test_detent_stroke(parts):
+    d = SIZE
+    tape = parts["cassette"]
+    assert 0.4 <= d.bulge - d.gap <= 0.5
+    assert d.bulge / (d.cam_half - 0.2) <= 1 / 3**0.5  # 30 degrees from vertical
+    raised = Pos(0, 0, 2.7) * tape
+    contact = raised & parts["surround"]
+    assert len(contact.solids()) == 2
+    for patch in contact.solids():
+        box = patch.bounding_box()
+        assert pytest.approx(d.bulge - d.gap) == box.size.X
+        assert abs(box.center().Y - d.tape_y - d.detent_y) < 0.01
+    assert overlap(raised, parts["floor"]) < 1e-5
+    for side in (-1, 1):
+        x = d.tape_w / 2 + d.gap + d.bow_wall + d.bow_slot / 2
+        y = d.tape_y + d.detent_y
+        slot = Pos(side * x, y, d.seat + d.sink / 2) * Box(d.bow_slot, d.bow_span - 2, d.sink)
+        assert overlap(slot, parts["surround"]) < 1e-5
+        assert overlap(Pos(0, 0, -1) * slot, parts["floor"]) == pytest.approx(slot.volume / d.sink)
+        # A continuous lip must separate the moving gap from the entry bevel.
+        lip = Pos(side * (x - d.bow_slot / 2 - 0.5), y, d.height - 0.5) * Box(1, d.bow_span - 2, 1)
+        assert overlap(lip, parts["surround"]) == pytest.approx(lip.volume)
+
+
+def test_lift_and_sticker(parts):
     d = SIZE
     tape = parts["cassette"]
     assert len(tape.shells()) == 2
     assert d.sticker_skin >= 2 and d.liner_floor >= 2
     assert d.pause / 0.2 == pytest.approx(round(d.pause / 0.2))
     assert d.tape_h - d.sink >= 7
-    assert d.bulge > d.gap and d.bulge - d.gap < 1.8
-    # At full seat the cams relax. Halfway out the interference is confined to the TPU.
-    midway = Pos(0, 0, d.detent_z) * tape
-    assert overlap(midway, parts["surround"]) > 1
-    assert overlap(midway, parts["floor"]) < 1e-5
     assert overlap(Pos(0, 0, d.sink + d.shoe + 0.2) * tape, parts["surround"]) < 1e-5
-    backwards = Pos(0, d.tape_y, 0) * Rot(0, 0, 180) * Pos(0, -d.tape_y, 0) * tape
-    assert overlap(backwards, parts["floor"]) > 1
-    assert overlap(backwards, parts["surround"]) > 1
     assert overlap(Pos(0, 0, 0.1) * parts["surround"], parts["cover"]) > 1
     assert overlap(Pos(0, 0, -0.1) * parts["floor"], parts["tray"]) > 1
     for shift in (3, 15, 50, 95):
         assert overlap(Pos(shift, 0, 0) * parts["paper_label"], parts["frame"]) < 1e-5
     assert overlap(Pos(0, 0, 0.2) * parts["clear_lens"], parts["frame"]) > 1
+
+
+def test_clamp_clears_solder_rows(parts):
+    d = SIZE
+    for side in (-1, 1):
+        # Probe the 1.7 mm pad strip at either limit of the PCB pocket.
+        for shift in (-0.3, 0.3):
+            x = d.esp_x + side * 12.7 + shift
+            strip = Pos(x, d.esp_y, d.esp_z + d.board + 0.4) * Box(1.7, d.esp_l, 0.8)
+            assert overlap(strip, parts["esp_clamp"]) < 1e-5
+        bearing = Pos(d.esp_x + side * 10.7, d.esp_y, d.esp_z + d.board + 0.2) * Box(1, 46, 0.4)
+        assert overlap(bearing, parts["esp_clamp"]) == pytest.approx(bearing.volume)
 
 
 def test_boards_and_jack_are_trapped(parts):
@@ -128,10 +206,11 @@ def test_tilted_press_reaches_a_switch_before_overload():
     assert d.preload + d.travel + d.stop_step <= 3.4 + 1e-6
 
 
-def test_inverted_floor_has_exactly_shared_stl_edges(tmp_path):
-    path = tmp_path / "floor.stl"
-    export_stl(on_bed("floor", floor(SIZE)), path, tolerance=0.025, angular_tolerance=0.16)
-    flatten_bed(path)
+@pytest.mark.parametrize("name", ["floor", "cassette"])
+def test_inverted_print_has_exactly_shared_stl_edges(tmp_path, parts, name):
+    path = tmp_path / f"{name}.stl"
+    export_stl(on_bed(name, parts[name]), path, tolerance=0.025, angular_tolerance=0.16)
+    snap_stl_zeros(path)
     edges = set()
     for triangle in iter_unpack("<12fH", path.read_bytes()[84:]):
         a, b, c = triangle[3:6], triangle[6:9], triangle[9:12]

@@ -18,9 +18,9 @@ def esp_support(d: Deck):
     shelf -= pad(x, y, z, d.esp_w + 0.6, d.esp_l + 0.6, 0.6, d.board + 1)
     shelf -= pad(x, y, d.floor - 1, 18.6, 44, 1, 16)
     for s in (-1, 1):
-        shelf -= pad(x + s * 12.75, y, d.floor - 1, 3.7, 51, 0.5, z - d.floor + 1)
+        shelf -= pad(x + s * d.esp_row_pitch / 2, y, d.floor - 1, 3.7, 51, 0.5, z - d.floor + 1)
         # Lead exits through the end wall.
-        shelf -= pad(x + s * 12.75, y - d.esp_l / 2, d.floor - 1, 3.7, 9, 0.5, 6)
+        shelf -= pad(x + s * d.esp_row_pitch / 2, y - d.esp_l / 2, d.floor - 1, 3.7, 9, 0.5, 6)
     shelf -= pad(x, y - 24, z, 11, 8, 1, 5)
     shelf += pad(x, y + 30, d.floor, 7, 12, 1, 5)
     for a, b in esp_holes(d):
@@ -34,6 +34,10 @@ def esp_clamp(d: Deck):
     clamp = pad(x, y, z, 31, 71, 6, 3.2)
     clamp += pad(x, y + 38, z, 13, 13, 3, 3.2)
     clamp -= pad(x, y + 3, z - 1, 20, 59, 1.8, 6)
+    # Solder can wick through both header rows. Bear on the strips inboard of them.
+    for side in (-1, 1):
+        row = x + side * d.esp_row_pitch / 2
+        clamp -= Pos(row, y, z) * Box(2.6, d.esp_l + 2, 1.6)
     for a, b in esp_holes(d):
         clamp -= pin(a, b, z - 1, d.screw_clearance, 6)
     return clamp

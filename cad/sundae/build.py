@@ -93,17 +93,17 @@ def on_bed(name, part):
     return Pos(-box.center().X, -box.center().Y, -box.min.Z) * part
 
 
-def flatten_bed(path):
-    # OCCT rotates adjacent faces independently. Their nominally shared
-    # z=0 vertices can differ by 1e-14 mm in the binary STL.
+def snap_stl_zeros(path):
+    # OCCT rotates adjacent faces independently. Coordinates on the print bed
+    # or a symmetry plane can differ by 1e-14 mm even in the binary STL.
     facets = np.memmap(
         path,
         dtype=[("normal", "<3f"), ("points", "<f", (3, 3)), ("attribute", "<u2")],
         offset=84,
         mode="r+",
     )
-    z = facets["points"][:, :, 2]
-    z[np.abs(z) < 1e-6] = 0
+    points = facets["points"]
+    points[np.abs(points) < 1e-6] = 0
     facets.flush()
 
 
@@ -120,7 +120,7 @@ def drawings(out, d):
 
 def export_part(part, name, stl, step):
     export_stl(on_bed(name, part), stl, tolerance=0.025, angular_tolerance=0.16)
-    flatten_bed(stl)
+    snap_stl_zeros(stl)
     export_step(part, step)
 
 

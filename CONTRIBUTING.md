@@ -33,8 +33,8 @@ uv run --python 3.13 --script render_sundae.py
 
 The script uses its own Python environment for Blender and CairoSVG. On a minimal
 Debian installation it also needs `libsm6`, `libice6` and `libcairo2`. For a quicker
-preview append `--width 640 --samples 3`. Inspect the loaded deck, the open tray,
-the cassette underside and the label change. The script also writes `Sundae.glb`.
+preview append `--width 640 --samples 3`. Inspect the loaded deck, the empty well and spring slots,
+the open tray, the cassette underside and the label change. The script also writes `Sundae.glb`.
 Keep the small illustrations in `docs/images/concept-b/` in sync when a visible part changes.
 CI attaches the models, renders and label sheets to each run as the `concept-b` artifact.
 
