@@ -29,11 +29,38 @@ jobs:
       - run: npm ci
       - run: npx biome ci --reporter=github
 
+  cad:
+    name: CAD
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: cad
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      # OpenCascade's wheels link libGL even though nothing here draws with it.
+      - name: Install libGL if the runner lacks it
+        run: ldconfig -p | grep -q 'libGL.so.1 ' || { sudo apt-get update && sudo apt-get install -y --no-install-recommends libgl1; }
+      - run: uv sync --locked
+      - run: uv run ruff check --output-format=github .
+      - run: uv run ruff format --check .
+      - run: uv run pytest -q
+      - name: Export parts and render views
+        run: uv run python -m jukebox.build out
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: cad
+          path: cad/out/
+          if-no-files-found: error
+
   # The only check the main branch ruleset requires. Add every new job to `needs`.
   ci-result:
     name: CI result
     if: always()
-    needs: [checks]
+    needs: [checks, cad]
     runs-on: ubuntu-latest
     steps:
       - name: Fail unless every job passed or was skipped

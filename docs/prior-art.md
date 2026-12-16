@@ -56,4 +56,6 @@ hysteresis on the dial zones, and a boot under a second with a static IP and cac
 
 ## Toniebox and Yoto
 
-The behaviour we copy: a card or figure in starts it, out pauses it, the same one back continues.
+The behaviour we started from: a card or figure in starts it, out pauses it, the same one back
+continues. We kept the last two; a cassette going in only loads it
+([ADR 0008](adr/0008-play-key-no-auto-play.md)).

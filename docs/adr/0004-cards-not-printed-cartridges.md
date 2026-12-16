@@ -1,6 +1,6 @@
 # ADR 0004: Cards, not printed cartridges or figures
 
-Status: accepted, 2026-12-12
+Status: superseded for concept A by [ADR 0007](0007-picture-cassettes.md), 2026-12-13
 
 ## Decision
 
