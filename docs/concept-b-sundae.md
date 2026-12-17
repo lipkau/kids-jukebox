@@ -15,7 +15,7 @@ force, RF, electrical or child-use tests have been performed.
 This design implements the [shared brief](design-brief.md). The cassette loads flat.
 Side detents in a replaceable surround grip the cassette. The tag is sealed in the
 cassette independently of the picture. See the decisions on [media](adr/0014-sundae-cassette.md),
-[power](adr/0015-sundae-power.md) and [key travel](adr/0016-sundae-keys.md).
+[power](adr/0015-sundae-power.md), [key travel](adr/0016-sundae-keys.md) and [servicing](adr/0017-sundae-service.md).
 
 ## Hardware
 
@@ -23,12 +23,14 @@ cassette independently of the picture. See the decisions on [media](adr/0014-sun
 
 The red PN532 board sits under the well. The ESP32 sits on the right.
 From left to right the keys show the exposed switches, the travel stop and the cap.
+The three narrow red blocks just behind the keys show clearance for the inline connectors.
 
 | Quantity     | Part                                                                                                                                    | Fit                                                                                                                |
 | ------------ | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
 | 1            | [Espressif ESP32-DevKitC V4](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32/esp32-devkitc/user_guide.html), WROOM-32E | [27.94 × 48.26 mm board](https://dl.espressif.com/dl/schematics/esp32_devkitc_v4_dimensions.pdf), no headers       |
 | 1            | [Elechouse PN532 V3](https://www.elechouse.com/elechouse/images/product/PN532_module_V3/PN532_shematic_drowing.pdf)                     | 42.7 × 40.4 mm, no headers, mounting centres 27.8 × 25.2 mm                                                        |
 | 12           | [CHERRY MX2A Black MX2A-11NN](https://www.cherry.de/en-us/product/mx2a-black), plate mount                                              | Four per key, [full-height MX geometry](https://media.digikey.com/PDF/Data%20Sheets/Cherry%20PDFs/MX%20Series.pdf) |
+| 3 pairs      | [JST RCY two-pole inline connectors](https://www.jst-mfg.com/product/pdf/eng/eRCY.pdf) with matching terminated leads                   | One per key. Check each mated pair fits a 24 × 7 × 5 mm envelope. Use one 2.5 mm cable tie per pair                |
 | 1            | [Same Sky PJ-005A](https://www.sameskydevices.com/product/resource/pj-005a.pdf)                                                         | 5/16-32 bush, 10.8 mm shoulder, 2 mm centre pin. Check the May 2026 drawing                                        |
 | 1            | [Mean Well GST18E05-P1J](https://www.meanwell.com/Upload/PDF/GST18E/GST18E-SPEC.PDF)                                                    | Regulated 5 V, centre positive. P1J barrel 5.5 × 2.1 mm, 11 ± 0.5 mm long                                          |
 | 18           | [M3 × 5.7 brass heat-set inserts](https://www.cnckitchen.com/blog/are-our-heat-set-insert-datasheets-wrong)                             | 4 mm bores. Calibrate on scrap first                                                                               |
@@ -54,6 +56,9 @@ Match the part numbers above and measure the delivered boards before printing.
 - [TME](https://www.tme.eu/en/details/pj005a/dc-power-connectors/same-sky-r/pj-005a/) and
   [DigiKey](https://www.digikey.de/de/products/detail/same-sky-formerly-cui-devices/PJ-005A/165838)
   list the PJ-005A by its 2 mm centre pin. Check the mating plug and insertion depth in the drawings.
+- For the three removable switch banks, [Androegg's JST/BEC leads](https://www.androegg.de/shop/jst-300mm-anschlusskabel-2-polig-jst-300mm-bec-2-pin-male-female/)
+  come in packs of two pairs. Check the mated dimensions before fitting them.
+  Trim to length and use these plugs only for switch signals.
 - For each cassette, use a [25 mm NTAG213 sticker](https://nfc.supply/de/p/2) and
   [1.5 mm clear polycarbonate](https://acrylstore24.de/shop/kunststoffplatten/folie-polycarbonat-platten/).
   [HOKOSIL](https://www.hokosil.de/Silikonschaum-Sonderprofile) takes enquiries for custom foam strips.
@@ -64,16 +69,20 @@ Match the part numbers above and measure the delivered boards before printing.
 ### Choose one tray
 
 Measure the two PN532 mounting holes and confirm the centres match the drawing.
-The standard `print/tray.stl` has 4.4 mm pins for 5 mm holes.
+The standard `PETG/tray.3mf` has 4.4 mm pins for 5 mm holes.
 [KAMAMI’s V3 modules](https://kamami.pl/en/rfid/564011-modrfid-nfc-pn532-non-contact-identification-module-rfid-nfc-5906623455966.html)
-list 3 mm holes. For those, substitute `variants/tray-for-3mm-reader-holes.stl`
+list 3 mm holes. For those, substitute `variants/tray-for-3mm-reader-holes.3mf`
 with 2.5 mm pins. Both versions use the same floor to limit lift. If the centre
 spacing differs, adapt the mounts before printing.
 
 ## Print and build
 
-Download the `concept-b` artifact from the CI run or
-[build the files locally](../CONTRIBUTING.md#cad). Use the oriented STLs in the print folder in millimetres. Start with PETG,
+Download **`concept-b-3mf`** from the CI run for the print files and
+[print notes](../cad/sundae/printing.md). The full `concept-b` artifact also
+includes these files under `3mf/`, equivalent STLs in `print/`, STEP, DXF and
+the labels. You can also [build locally](../CONTRIBUTING.md#cad). Import each
+3MF at 100% in its supplied orientation. Choose your own machine and filament
+profiles. Add pauses and colour changes in your slicer. Start with PETG,
 a 0.4 mm nozzle, 0.2 mm layers including the first, four walls and five top
 and bottom layers. Use a bed with room for 196 × 166 mm plus any skirt or brim.
 Inspect bridge paths and first-layer expansion before starting. The grille
@@ -82,10 +91,10 @@ pocket. Pilot the fit on one outer key module and one cassette first.
 
 | Parts                      | Material and build face                                    | Check                                                         |
 | -------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------- |
-| tray, cover                | Teal PETG bottom down, cream PETG face down                | Jack bore, posts, counterbores and 3.2 mm grille bridges      |
-| sole                       | Grippy TPU, table side down                                | Flat bond over every screw                                    |
+| tray, cover                | Teal PETG bottom down, cream PETG face down                | Jack bore, posts, 9.6 mm rail roofs and 3.2 mm grille bridges |
+| sole                       | 95A TPU, table side down                                   | All 14 dovetails and two catches intact                       |
 | floor                      | Rigid dark PETG, tape side down                            | 12.6 mm bridge and four locating tabs underneath              |
-| surround                   | 95A TPU, flange down                                       | Clear 1.8 mm slots behind the bows                            |
+| surround                   | 95A TPU, flange down                                       | Four guide ramps and clear 1.8 mm slots behind the bows       |
 | cassette, frame            | Vermilion PETG, label side down and face down respectively | Pause in the core. Keep the two label ports clear             |
 | previous, play_pause, next | PETG, flanges down                                         | Colour change for marks after 11.4 mm on skips, 13 mm on Play |
 | three plates, three stops  | Solid PETG, flat backs down                                | Square cutouts 14.1 mm. Verify all switch clips engage        |
@@ -110,7 +119,7 @@ Use the [A4 sheet](labels/Sundae-labels.pdf) or edit the [single label](../cad/s
 Check the 50 mm scale line on the sheet before trimming.
 
 1. Print the core first. The face that will touch the paper is on the bed.
-   **Pause after 10.0 mm**, before the bridge at 10.2 mm. The STL has no
+   **Pause after 10.0 mm**, before the bridge at 10.2 mm. Neither mesh format has an
    embedded pause. Park the nozzle clear and stick the tag flat to the pocket
    floor, fully below the rim. Resume. Inspect the 26 mm bridge and check the
    tag after cooling. Section a sacrificial print to inspect roof fusion.
@@ -133,7 +142,9 @@ Check the 50 mm scale line on the sheet before trimming.
 The 68 mm wide shoe adds 3.2 mm to the 16 mm body at the head end. Two keys
 in the surround enter reliefs beside it. The 2.4 mm bevel guides the cassette
 at the corners and ends. It narrows to 1 mm over each spring to preserve the
-flexible wall. The seated clearance is 0.8 mm per side. Backwards, the shoe
+flexible wall. Four short side guides narrow the clearance from 0.8 mm to
+0.4 mm per side. Each has a 2 mm high, 45° ramp with 0.6 mm rounds. These are
+part of the replaceable surround. Backwards, the shoe
 hits the floor. Picture down, the frame hits the two keys in either direction.
 Both mistakes leave the cassette visibly high. Lift it out without forcing it.
 This is a mechanical orientation cue. An NFC field can also read a hovering
@@ -146,8 +157,13 @@ or reversed tag. Have Home Assistant wait for Play before starting playback.
    Check the tip of each screw clears the blind end. Dry assemble first.
 2. Place four switches in each plate. Wire the two contact pins of each group
    in parallel, one side to ground, the other to its GPIO. Insulate the joints.
-   Run the wires out through the two rear notches of each plinth. Seat each
+   Route the two branches through the open rear notches of each plinth.
+   Join them to a short two-wire lead with one JST RCY pair per key. Mark
+   the harnesses by key. Keep the leads clear of the stops and stems. Seat each
    plate, place its stop over the switches and secure the stack with two screws.
+   Thread a 2.5 mm cable tie under the bridge behind each key. Plug in the pair,
+   lay it across the bridge and secure the housings with the tie. Leave slack
+   on both ends. Trim flush and check that no cut edge can rub a lead.
 3. With power disconnected, fit the PJ-005A from inside, without the supplied
    external nut or washer. Slide the thread into the bore. The shoulder sits
    against the wall. Seat the bridge over its body behind the shoulder and
@@ -173,8 +189,36 @@ or reversed tag. Have Home Assistant wait for Play before starting playback.
    flat and cannot slide out of alignment. Allow 0.3 mm clearance per side.
    Its two small rings limit reader lift. Fit the TPU surround over it. Put each key
    on its four stems and lower the cover over them. Check for free return, then
-   fasten the shell from underneath. Bond the full sole over the countersunk
-   hardware after electrical and mechanical testing. Renew the bond after service.
+   fasten the shell from underneath. Check all eight heads sit below the
+   surface before fitting the sole.
+
+### Sole and wear parts
+
+![Underside of the tray beside the matching dovetails and catches on the sole](images/concept-b/service.jpg)
+
+The keys are towards the bottom of both views. The flexible sole covers all
+eight screw heads. The tray pockets are blind. Use the matching tray and sole
+from the same build. The earlier flat sole cannot engage these pockets.
+
+1. Unplug the player. Place it upside down with the keys supported clear of
+   the bench. Start with the sole 12 mm towards the keys from its final position.
+   Set all 14 dovetails into the wide ends of the pockets. Hold the two front
+   catches clear with thin, blunt plastic shims. Slide the sole 12 mm towards
+   the jack. Withdraw both shims and press the catches home.
+2. Check both catches, then pull the sole forward and lift at every edge. Reject
+   a loose fit, a torn lug, an exposed screw or a sole that can be peeled off.
+   Keep the assembly away from children while testing how easily it opens.
+3. For service, insert the shims at the front seam, 56 mm either side of centre.
+   Ease both 18 mm wide catches clear of their pockets. Slide the sole 12 mm
+   towards the keys, then lift it off. Never lever against the screw heads.
+4. Remove the eight shell screws, turn the player upright and lift the cover.
+   Lift out the surround as one piece, leaving the rigid floor, reader and wiring
+   seated. A worn cam or guide needs only a replacement `surround.3mf`. Caps
+   lift off separately. Keep the cassette closed.
+5. For a switch failure, free only that connector's tie, unplug by the housings
+   and remove the two module screws. Lift the stop and wired plate through the
+   open wire exits. Swap the module, secure its plug with a fresh tie and check
+   the key assignment. Reassemble and repeat the retention and input checks.
 
 ### Connections
 
@@ -223,7 +267,12 @@ nominal tilt model the nearest stem can reach at least 2.64 mm before a stop
 in any direction. The small extra margin is sensitive to print accuracy.
 A switch life rating does not establish a life for this assembly.
 
-### Spring slots
+### Guides and spring slots
+
+![Four tapered guides highlighted in gold with sections of the cassette entering and seating](images/concept-b/guides.png)
+
+The gold highlights locate the guides in the drawings. The entire surround prints
+as a single part in one material.
 
 ![Empty well from above with two narrow slots just inside the left and right rims](images/concept-b/springs.jpg)
 
@@ -240,7 +289,12 @@ at both ends. The cassette pushes its rounded cam out into the slot, then the
 spring returns as the cam enters the side recess. The cam projects 1.25 mm
 across a 0.8 mm gap. That leaves 0.45 mm of nominal movement per side on a
 centred pass. The ramps are about 28° from vertical and the cassette lips have
-a 0.6 mm radius. An off-centre approach can push one side farther.
+a 0.6 mm radius. With a level cassette starting 0.8 mm to one side, the
+guides should bring it to within 0.4 mm of centre before peak cam contact.
+That limits the calculated stroke on the loaded side to 0.85 mm, down from
+1.25 mm without the guides. This estimate assumes free sliding. Friction,
+twist, flex and print tolerances can change the result. Inspect the cassette
+and guides for scuffs or binding on both insertion and removal.
 
 Check for trapped fibres, crumbs, liquid and edges that can be picked up or
 torn. Inspect the moving gaps during insertion and removal. Reject any trapping,
@@ -263,8 +317,8 @@ after any change to the material or spring geometry.
   Require a clear tactile seat without wedging or a second hand. Try both
   face-down directions and the reversed shoe. All must stay high and lift free.
 - Weigh the assembled player without a cassette. Measure peak insertion and
-  extraction forces with a gauge on the intended surface, new and after 1,000
-  changes. Pull vertically at each scoop separately. Target a peak pull no
+  extraction forces with a gauge on the intended surface when new and after
+  100, 1,000, 5,000 and 10,000 changes. Pull vertically at each scoop separately. Target a peak pull no
   greater than 40% of the player's weight in newtons (2.35 N for 600 g).
   Reject any lifting, tipping or sliding even below that target. Tune the cam
   projection on the replaceable surround in 0.1 mm steps and retest.
@@ -275,6 +329,10 @@ after any change to the material or spring geometry.
   Recheck forces and captures periodically. Reject cracks, shedding, missed
   inputs, sticking or more than 20% force drift. Change a worn surround,
   switch module or key independently. Retire a damaged cassette.
+- Refit the sole repeatedly, checking for rail wear and loss of catch engagement.
+  Try to slide and peel it without tools, including with one catch released.
+  Reject any screw access, torn TPU or loose fragment. Confirm every key harness
+  stays restrained after servicing and that the other two keys still work.
 - Test drops, twisting, compression, cord pulls, socket rotation, sliding and
   tipping on the intended surface. Check all seams, screw covers, wiper, printed
   details, label, lens, tag containment and wiring after abuse. Check for pinching

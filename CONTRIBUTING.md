@@ -17,11 +17,12 @@ uv run pytest -q
 uv run python -m sundae.build
 ```
 
-The build writes the assembled STEP, individual STEPs, print-oriented STLs, cutting
-outlines and display meshes to `out/sundae2/`. The default assembly uses the 5 mm
-reader holes. The alternate tray for 3 mm holes goes in `variants/` so it cannot be
-printed by accident with the other tray. The [build guide](docs/concept-b-sundae.md)
-explains how to choose the tray and set the slicer pause.
+The build writes the assembly and part STEPs, print-oriented STLs, 3MF files,
+cutting outlines and display meshes to `out/sundae2/`. The `3mf/` folder is
+the standalone `concept-b-3mf` CI artifact. Each file uses the same oriented
+triangles as its STL. The default assembly uses 5 mm reader holes. The
+alternative tray is in `variants/` in each bundle. The [print notes](cad/sundae/printing.md)
+cover material choice, tray selection and the manual NFC pause.
 
 ### Views and 3D preview
 
@@ -34,7 +35,7 @@ uv run --python 3.13 --script render_sundae.py
 The script uses its own Python environment for Blender and CairoSVG. On a minimal
 Debian installation it also needs `libsm6`, `libice6` and `libcairo2`. For a quicker
 preview append `--width 640 --samples 3`. Inspect the loaded deck, the empty well and spring slots,
-the open tray, the cassette underside and the label change. The script also writes `Sundae.glb`.
+the open tray, the cassette underside, the label change and the two sole mating faces. The script also writes `Sundae.glb`.
 Keep the small illustrations in `docs/images/concept-b/` in sync when a visible part changes.
 CI attaches the models, renders and label sheets to each run as the `concept-b` artifact.
 

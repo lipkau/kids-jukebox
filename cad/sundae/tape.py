@@ -2,7 +2,18 @@
 and a replaceable TPU surround with two spring detents.
 """
 
-from build123d import Box, Plane, Polygon, Pos, RectangleRounded, chamfer, extrude, fillet, loft
+from build123d import (
+    Axis,
+    Box,
+    Plane,
+    Polygon,
+    Pos,
+    RectangleRounded,
+    chamfer,
+    extrude,
+    fillet,
+    loft,
+)
 
 from .dims import Deck
 from .player import level, mouth, pad, pin
@@ -108,6 +119,22 @@ def floor(d: Deck):
     return a
 
 
+def _guide(d, offset, length):
+    x = d.tape_w / 2 + d.guide_gap
+    top = d.height
+    z = top - d.guide_lead
+    back = x + 4
+    profile = Plane.XZ * Polygon(
+        (x, d.seat), (x, z), (x + d.guide_lead, top), (back, top), (back, d.seat), align=None
+    )
+    corners = [
+        v for v in profile.vertices() if abs(v.Z - z) < 0.001 or abs(v.X - x - d.guide_lead) < 0.001
+    ]
+    ramp = extrude(fillet(corners, 0.6), amount=length, dir=(0, 1, 0))
+    ends = [e for e in ramp.edges().filter_by(Axis.Z) if abs(e.center().X - x) < 0.01]
+    return Pos(0, d.tape_y + offset - length / 2, 0) * fillet(ends, 0.9)
+
+
 def surround(d: Deck):
     shoulder = d.height - d.skin
     a = Pos(0, 0, d.seat) * extrude(mouth(d, d.border + d.flange), shoulder - d.seat)
@@ -132,4 +159,7 @@ def surround(d: Deck):
         a += _hand(s, _bump(x + 0.8, y, d.seat + d.detent_z, d.bulge, 10, d.cam_half))
         tooth = pad(s * 40, d.tape_y - 32, d.seat, 5.6, 7, 1.2, 4.2)
         a += chamfer(level(tooth, d.seat + 4.2), 0.9)
-    return a
+    # Centre on short lands outside the moving springs. Narrowing the entire
+    # pocket would increase drag and change the preload at both cams.
+    guides = [_guide(d, y, length) for y, length in d.guides]
+    return a.fuse(*guides, *(_hand(-1, guide) for guide in guides)).clean()

@@ -120,6 +120,8 @@ def finish(name, obj, code):
             code = "E1B059"
         elif name.endswith("_stop"):
             code = "66B9B0"
+        elif name.startswith("connector_"):
+            code = "D95439"
         elif name.startswith("mx_"):
             code = "283442"
         elif name == "plug":
@@ -192,6 +194,16 @@ for name, obj in parts.items():
     elif name in {"floor", "surround"}:
         obj.location = (0, 0.36, -0.336)
 shoot("fit", 26, 52, 224, (0, 13, 6), 1.10)
+
+# Show the two mating faces together, front ends towards the viewer.
+for name, obj in parts.items():
+    obj.hide_render = name not in {"tray", "sole"} and not name.startswith("bolt_shell")
+    if name == "sole":
+        obj.location = (1.04, 0, 0)
+    else:
+        obj.rotation_euler.y = pi
+        obj.location = (-1.0, 0, 0.35)
+shoot("service", 0, 66, 438, (0, 0, 12), 2.12)
 
 # Only the assembly belongs in the viewer. glTF uses metres.
 bpy.ops.object.select_all(action="DESELECT")

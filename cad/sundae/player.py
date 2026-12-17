@@ -2,7 +2,9 @@
 
 from build123d import (
     Axis,
+    Box,
     Circle,
+    Plane,
     Polygon,
     Pos,
     RectangleRounded,
@@ -111,7 +113,7 @@ def cover(d: Deck):
 
 def tray(d: Deck):
     from .hardware import esp_support, jack_support, reader_support
-    from .transport import plinth
+    from .transport import connector_cradle, plinth
 
     part = jack_support(d, _shell(d, False)) + esp_support(d)
     for post in reader_support(d):
@@ -136,13 +138,65 @@ def tray(d: Deck):
 
     for x in d.keys.values():
         part += plinth(d, x)
-    return part
+        part += connector_cradle(d, x)
+    return part.cut(*_sole_pockets(d))
+
+
+def _dovetail_profile(d, clearance=0):
+    # A short straight neck leaves a lip at the entrance. The flanks widen
+    # at 45 degrees so the TPU prints flat and the tray bridges only the roof.
+    neck = 2.4 + clearance
+    z = d.rail_height + clearance
+    head = neck + z - 0.8
+    return Plane.XZ * Polygon(
+        (-neck, -clearance),
+        (neck, -clearance),
+        (neck, 0.8),
+        (head, z),
+        (-head, z),
+        (-neck, 0.8),
+        align=None,
+    )
+
+
+def _sole_pockets(d):
+    gap = d.rail_clearance
+    slot = _dovetail_profile(d, gap)
+    # Lower the entire sole into the wide ends, then slide it towards the jack.
+    opening = Pos(0, -d.sole_slide, d.rail_height / 2) * Box(
+        slot.bounding_box().size.X, d.rail_length + 2 * gap, d.rail_height + 2 * gap
+    )
+    # Extend the undercut through the short gap between window and seat.
+    half = d.rail_length / 2 + gap
+    channel = Pos(0, half) * extrude(slot, d.sole_slide + 2 * half, dir=(0, -1, 0))
+    groove = opening + channel
+    for x, y in d.sole_rails:
+        yield Pos(x, y) * groove
+    for side in (-1, 1):
+        yield pad(
+            side * d.lock_x,
+            d.lock_y,
+            -1,
+            18 + 2 * gap,
+            5 + 2 * gap,
+            1 + gap,
+            d.lock_height + gap + 1,
+        )
 
 
 def sole(d: Deck):
     i = d.sole_inset
     part = pad(0, 0, -d.sole, d.width - 2 * i, d.depth - 2 * i, d.corner - i, d.sole)
-    return fillet(level(part, -d.sole), 0.7)
+    part = fillet(level(part, -d.sole), 0.7)
+    rail = extrude(_dovetail_profile(d), d.rail_length / 2, both=True)
+    for x, y in d.sole_rails:
+        part += Pos(x, y) * rail
+    # These broad catches are integral with the flexible front edge. A pair
+    # of flat shims releases them without exposing plugs or separate feet.
+    for side in (-1, 1):
+        lock = pad(side * d.lock_x, d.lock_y, 0, 18, 5, 1, d.lock_height)
+        part += chamfer(level(lock, d.lock_height), 0.4)
+    return part
 
 
 def key(d: Deck, x: float):

@@ -1,9 +1,11 @@
-"""Build print-oriented STLs, manufacturing outlines and a populated STEP assembly."""
+"""Build print-oriented 3MF and STL files, cutting outlines and a populated STEP assembly."""
 
 import json
+import shutil
 import sys
 from pathlib import Path
 
+import lib3mf
 import numpy as np
 from build123d import (
     Color,
@@ -73,6 +75,7 @@ def hardware_parts(d: Deck):
         **tape.label_parts(d),
     }
     for name, x in d.keys.items():
+        items[f"connector_{name}"] = transport.connector(d, x)
         for i, s in enumerate(transport.switches(d, x)):
             items[f"mx_{name}_{i}"] = s
         for i, (a, b) in enumerate(transport.screws(d, x)):
@@ -118,9 +121,26 @@ def drawings(out, d):
         doc.write(out / f"{name}.dxf")
 
 
-def export_part(part, name, stl, step):
+def export_3mf(stl, destination):
+    # Reuse the bed-oriented, seam-corrected triangulation, including the closed NFC cavity.
+    model = lib3mf.get_wrapper().CreateModel()
+    model.QueryReader("stl").ReadFromFile(str(stl))
+    model.SetUnit(lib3mf.ModelUnit.MilliMeter)
+    objects = model.GetMeshObjects()
+    if objects.Count() != 1 or not objects.MoveNext():
+        raise ValueError(f"{stl} must contain one printable mesh")
+    mesh = objects.GetCurrentMeshObject()
+    if not mesh.IsManifoldAndOriented():
+        raise ValueError(f"{stl} is open or inconsistently wound")
+    mesh.SetName(stl.stem)
+    destination.mkdir(parents=True, exist_ok=True)
+    model.QueryWriter("3mf").WriteToFile(str(destination / f"{stl.stem}.3mf"))
+
+
+def export_part(part, name, stl, step, models):
     export_stl(on_bed(name, part), stl, tolerance=0.025, angular_tolerance=0.16)
     snap_stl_zeros(stl)
+    export_3mf(stl, models)
     export_step(part, step)
 
 
@@ -128,6 +148,7 @@ def build(out: Path):
     for folder in ("print", "parts", "display"):
         (out / folder).mkdir(exist_ok=True, parents=True)
     drawings(out, SIZE)
+    models = out / "3mf"
     prints = printed(SIZE)
     parts = prints | hardware_parts(SIZE)
     colours = {}
@@ -138,7 +159,14 @@ def build(out: Path):
         part.label = name
         part.color = Color(colours[name])
         if name in prints:
-            export_part(part, name, out / "print" / f"{name}.stl", out / "parts" / f"{name}.step")
+            material = "TPU" if name in {"sole", "surround"} else "PETG"
+            export_part(
+                part,
+                name,
+                out / "print" / f"{name}.stl",
+                out / "parts" / f"{name}.step",
+                models / material,
+            )
         export_stl(part, out / "display" / f"{name}.stl", tolerance=0.04, angular_tolerance=0.20)
     # Keep mutually exclusive trays off the same print list.
     alternative = out / "variants" / "tray-for-3mm-reader-holes"
@@ -148,7 +176,9 @@ def build(out: Path):
         "tray",
         alternative.with_suffix(".stl"),
         alternative.with_suffix(".step"),
+        models / "variants",
     )
+    shutil.copyfile(Path(__file__).with_name("printing.md"), models / "README.md")
     (out / "display" / "colours.json").write_text(json.dumps(colours, indent=2))
     export_step(Compound(children=list(parts.values())), out / "Sundae.step")
 

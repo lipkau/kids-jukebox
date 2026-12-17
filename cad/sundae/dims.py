@@ -15,6 +15,13 @@ class Deck:
     floor: float = 4.8
     sole: float = 2
     sole_inset: float = 5
+    sole_slide: float = 12
+    rail_length: float = 10
+    rail_height: float = 2.4
+    rail_clearance: float = 0.4
+    lock_height: float = 1.8
+    lock_y: float = -72
+    lock_x: float = 56
     rim: float = 2.4
     seam_clearance: float = 0.3
     # Long screws from the underside. The tray supports the joint at each boss.
@@ -76,6 +83,10 @@ class Deck:
     sink: float = 8.8
     gap: float = 0.8
     lead: float = 2.4
+    guide_gap: float = 0.4
+    guide_lead: float = 2
+    # (offset from cassette centre, contact length) on each short side.
+    guides: tuple = ((-23, 4), (18, 7))
     scoop: float = 13
     scoop_width: float = 44
     scoop_blend: float = 11
@@ -124,6 +135,13 @@ class Deck:
     module_depth: float = 40
     module_r: float = 4.4
     screw_y: float = 13
+
+    @property
+    def sole_rails(self):
+        # Keep the loading windows clear of the screw wells and jack inserts.
+        sides = [(x, y) for x in (-78, 78) for y in (-57, -23, 14, 55)]
+        ends = [(x, y) for x in (-41, 0, 41) for y in (-60, 69)]
+        return sides + ends
 
     def switch_x(self, x):
         return 12 if x else 16

@@ -24,10 +24,30 @@ def plinth(d: Deck, x):
     for sign in (-1, 1):
         cx = x + sign * d.switch_x(x)
         a -= pad(cx, d.key_y, z - 1, 17, 36.8, 1, h + 2)
-        a -= pad(cx, d.key_y + 18, z - 1, 10, 9, 1, 13)
+        # The pre-wired plate must lift out with both branches of its harness.
+        a -= pad(cx, d.key_y + 18, z - 1, 10, 9, 1, h + 2)
     for sx, sy in screws(d, x):
         a -= pin(sx, sy, d.plate_z - 14, d.pilot, 15)
     return a
+
+
+def _connector_centre(d, x):
+    # Stagger the right cradle away from the ESP32's forward mounting post.
+    return (x - 13 if x > 0 else x, d.key_y + 29)
+
+
+def connector_cradle(d, x):
+    cx, cy = _connector_centre(d, x)
+    # Thread a 2.5 mm cable tie under the bridge before laying in the connector.
+    cradle = pad(cx, cy, d.floor, 22, 8, 1, 4)
+    cradle -= Pos(cx, cy, d.floor + 0.6) * Box(3.6, 10, 3.2)
+    return cradle
+
+
+def connector(d, x):
+    """Clearance envelope for a mated JST RCY pair, with room for the housing ribs."""
+    cx, cy = _connector_centre(d, x)
+    return Pos(cx, cy, d.floor + 4 + 2.5) * Box(24, 7, 5)
 
 
 def plate_outline(d, x):

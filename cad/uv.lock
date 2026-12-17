@@ -318,6 +318,7 @@ version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
     { name = "build123d" },
+    { name = "lib3mf" },
     { name = "numpy" },
     { name = "pillow" },
 ]
@@ -331,6 +332,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "build123d", specifier = ">=0.14.0" },
+    { name = "lib3mf", specifier = ">=2.5.0" },
     { name = "numpy", specifier = ">=2.5.5" },
     { name = "pillow", specifier = ">=13.0.0" },
 ]

@@ -4,10 +4,11 @@ from itertools import combinations
 from math import cos, radians, sin
 from struct import iter_unpack
 
+import lib3mf
 import pytest
 from build123d import Box, Pos, Rot, export_stl
 
-from sundae.build import hardware_parts, on_bed, printed, snap_stl_zeros
+from sundae.build import export_3mf, hardware_parts, on_bed, printed, snap_stl_zeros
 from sundae.dims import SIZE, SMALL_HOLES
 from sundae.hardware import reader
 from sundae.player import pin, tray
@@ -113,6 +114,63 @@ def test_off_centre_entry(parts):
     assert overlap(Pos(0, 2.6, 5) * parts["cassette"], parts["surround"]) > 1
 
 
+def test_guides_centre_before_the_cams(parts):
+    d = SIZE
+    ring = parts["surround"]
+    # Intersect the actual ring so that a missing guide or a misplaced pair fails.
+    for side in (-1, 1):
+        for height in (5.02, 2.7, 0):
+            cassette = Pos(0, 0, height) * parts["cassette"]
+            for offset, expected in ((0.39, 0), (0.41, 2)):
+                contact = ring & (Pos(side * offset, 0, 0) * cassette)
+                guides = [
+                    s
+                    for s in (contact.solids() if contact else [])
+                    if abs(s.center().Y - d.tape_y - d.detent_y) > d.bow_span / 2
+                ]
+                assert len(guides) == expected
+                if guides:
+                    assert sorted(s.center().Y for s in guides) == pytest.approx([1, 42], abs=0.1)
+        # At peak cam loading the 0.4 mm guide limit bounds one-sided deflection.
+        contact = ring & (Pos(side * d.guide_gap, 0, 2.7) * parts["cassette"])
+        assert sorted(s.bounding_box().size.X for s in contact.solids()) == pytest.approx(
+            [0.05, 0.85], abs=1e-5
+        )
+
+
+def test_sole_requires_release_and_slide(parts):
+    d = SIZE
+    sole, tray = parts["sole"], parts["tray"]
+    # The locked sole cannot slide forward or drop vertically. Each front catch
+    # must obstruct the slide even if the other catch is released.
+    blocked = (Pos(0, -1, 0) * sole) & tray
+    assert sorted(s.center().X for s in blocked.solids()) == pytest.approx([-d.lock_x, d.lock_x])
+    assert overlap(Pos(0, 0, -1) * sole, tray) > 1
+
+    # Ignore the flexed front edge. Check the actual rail path and the wide
+    # openings where all dovetails must pull straight out together.
+    rails = sole & (Pos(0, 5, d.rail_height / 2) * Box(200, 146, d.rail_height))
+    assert len(rails.solids()) == len(d.sole_rails)
+    for shift in (0, d.sole_slide / 2, d.sole_slide):
+        assert overlap(Pos(0, -shift, 0) * rails, tray) < 1e-5
+    for drop in (0.6, 1.2, 1.8):
+        assert overlap(Pos(0, -d.sole_slide, -drop) * rails, tray) < 1e-5
+
+
+def test_switch_harness_can_be_removed(parts):
+    d = SIZE
+    for name, x in d.keys.items():
+        plug = parts["connector_" + name].bounding_box()
+        cx, cy = plug.center().X, plug.center().Y
+        strap = Pos(cx, cy, d.floor + 1.1) * Box(2.6, 12, 1.4)
+        assert overlap(strap, parts["tray"]) < 1e-5
+        assert overlap(Pos(0, 0, 2) * strap, parts["tray"]) > 1
+        # Both wire exits must be open all the way up to the removable plate.
+        for side in (-1, 1):
+            wire = Pos(x + side * d.switch_x(x), d.key_y + 20, d.floor + 12) * Box(6, 6, 22)
+            assert overlap(wire, parts["tray"]) < 1e-5
+
+
 def test_detent_stroke(parts):
     d = SIZE
     tape = parts["cassette"]
@@ -204,6 +262,33 @@ def test_tilted_press_reaches_a_switch_before_overload():
             slope = min(d.travel / (far + inner), (d.travel + d.stop_step) / (far + outer))
             assert d.preload + slope * (far + near) >= d.actuation + 0.55
     assert d.preload + d.travel + d.stop_step <= 3.4 + 1e-6
+
+
+@pytest.mark.parametrize("name", ["cassette", "surround", "sole", "tray", "cover"])
+def test_printable_3mf_round_trip(tmp_path, parts, name):
+    part = on_bed(name, parts[name])
+    stl = tmp_path / f"{name}.stl"
+    export_stl(part, stl, tolerance=0.025, angular_tolerance=0.16)
+    snap_stl_zeros(stl)
+    export_3mf(stl, tmp_path)
+    model = lib3mf.get_wrapper().CreateModel()
+    reader = model.QueryReader("3mf")
+    reader.SetStrictModeActive(True)
+    reader.ReadFromFile(str(stl.with_suffix(".3mf")))
+    assert reader.GetWarningCount() == 0
+    assert model.GetUnit() == lib3mf.ModelUnit.MilliMeter
+    items = model.GetBuildItems()
+    assert items.Count() == 1 and items.MoveNext()
+    item = items.GetCurrent()
+    mesh = model.GetMeshObjectByID(item.GetObjectResourceID())
+    assert mesh.GetName() == name
+    assert mesh.IsManifoldAndOriented() and mesh.IsValid()
+    assert mesh.GetTriangleCount() == (stl.stat().st_size - 84) // 50
+    box = item.GetOutbox()
+    expected = part.bounding_box()
+    assert list(box.MinCoordinate) == pytest.approx(tuple(expected.min), abs=0.03)
+    assert list(box.MaxCoordinate) == pytest.approx(tuple(expected.max), abs=0.03)
+    assert box.MinCoordinate[2] == pytest.approx(0, abs=1e-5)
 
 
 @pytest.mark.parametrize("name", ["floor", "cassette"])
