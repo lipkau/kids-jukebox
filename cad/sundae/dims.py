@@ -1,0 +1,202 @@
+"""Sundae dimensions. Origin at the centre of the base, +Y towards the cable."""
+
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class Deck:
+    width: float = 196
+    depth: float = 166
+    corner: float = 26
+    height: float = 46
+    split: float = 20
+    skin: float = 4
+    wall: float = 3.2
+    floor: float = 4.8
+    sole: float = 2
+    sole_inset: float = 5
+    sole_slide: float = 12
+    rail_length: float = 10
+    rail_height: float = 2.4
+    rail_clearance: float = 0.4
+    lock_height: float = 1.8
+    lock_y: float = -72
+    lock_x: float = 56
+    rim: float = 2.4
+    seam_clearance: float = 0.3
+    # Long screws from the underside. The tray supports the joint at each boss.
+    screw_xys: tuple = tuple(
+        (sx * x, sy * y) for sx in (-1, 1) for sy in (-1, 1) for x, y in ((88, 52), (31.5, 74))
+    )
+    boss: float = 11
+    screw_clearance: float = 3.5
+    head: float = 6.8
+    head_depth: float = 2.8
+    pilot: float = 4.0  # M3 x 5.7 heat-set insert
+    pilot_depth: float = 10
+    jack_z: float = 14
+    jack_thread: float = 7.94
+    jack_shoulder: float = 10.8
+    jack_length: float = 5.7
+    jack_body: float = 8.4
+    jack_collar: float = 2.5
+    jack_mouth: float = 5.7
+    jack_pin: float = 2.0
+    insertion: float = 10.1
+    plug_length: float = 11
+    # Headerless ESP32-DevKitC V4. The antenna points to +Y.
+    esp_x: float = 75
+    esp_y: float = 9
+    esp_z: float = 12
+    esp_w: float = 27.94
+    esp_l: float = 48.26
+    esp_row_pitch: float = 25.4
+    board: float = 1.6
+    reader_w: float = 42.7
+    reader_d: float = 40.4
+    reader_hole_d: float = 5
+    reader_pin_d: float = 4.4
+    reader_shift: float = 5
+    reader_clear: float = 0.8
+    # Face-up cassette and its drop pocket.
+    tape_y: float = 24
+    tape_w: float = 106
+    tape_d: float = 66
+    tape_h: float = 16
+    tape_r: float = 9
+    tape_round: float = 2.6
+    sticker_d: float = 25
+    sticker_clearance: float = 0.5
+    sticker_depth: float = 0.8
+    sticker_skin: float = 2
+    frame: float = 4
+    window_w: float = 94
+    window_d: float = 42
+    window_y: float = 5
+    lens: float = 1.5
+    card: float = 0.3
+    shoe: float = 3.2
+    shoe_y: float = -25
+    shoe_w: float = 68
+    shoe_d: float = 11
+    relief: float = 0.6
+    sink: float = 8.8
+    gap: float = 0.8
+    lead: float = 2.4
+    guide_gap: float = 0.4
+    guide_lead: float = 2
+    # (offset from cassette centre, contact length) on each short side.
+    guides: tuple = ((-23, 4), (18, 7))
+    scoop: float = 13
+    scoop_width: float = 44
+    scoop_blend: float = 11
+    border: float = 5
+    flange: float = 3
+    liner_gap: float = 0.35
+    liner_floor: float = 2
+    rib: float = 2.4
+    pier_arm: float = 30
+    floor_clearance: float = 0.3
+    bow_span: float = 26
+    bow_wall: float = 2
+    bow_slot: float = 1.8
+    bulge: float = 1.25
+    cam_half: float = 2.6
+    detent_z: float = 4.4
+    detent_y: float = -7
+    # Closed, pill-ended flutes on each side.
+    flute_x: float = 76.5
+    flute_depth: float = 2.4
+    flute_width: float = 3.2
+    flute_pitch: float = 5.6
+    flute_lengths: tuple = (12, 19, 23, 25, 26, 26, 26, 25, 23, 19, 12)
+    # Four MX switches support each loose cap. A mask bypasses overload into the plinth.
+    key_y: float = -51.6
+    key_step: float = 58
+    skip_w: float = 36
+    play_w: float = 48
+    key_d: float = 34
+    key_r: float = 10
+    key_clearance: float = 0.55
+    key_lip: float = 3
+    key_base: float = 2.4
+    key_proud: float = 5
+    play_extra: float = 1.6
+    key_round: float = 3.4
+    travel: float = 3
+    preload: float = 0.2
+    stop_step: float = 0.2
+    actuation: float = 2.0
+    mx_y: float = 10.5
+    mx_rest: float = 10.2
+    mx_housing: float = 6.6
+    mx_square: float = 14.1
+    plate: float = 1.6
+    module_depth: float = 40
+    module_r: float = 4.4
+    screw_y: float = 13
+
+    @property
+    def sole_rails(self):
+        # Keep the loading windows clear of the screw wells and jack inserts.
+        sides = [(x, y) for x in (-78, 78) for y in (-57, -23, 14, 55)]
+        ends = [(x, y) for x in (-41, 0, 41) for y in (-60, 69)]
+        return sides + ends
+
+    def switch_x(self, x):
+        return 12 if x else 16
+
+    def module_w(self, x):
+        return 46 if x else 56
+
+    @property
+    def plate_z(self):
+        return self.key_bottom - self.mx_rest + self.preload
+
+    @property
+    def reader_y(self):
+        return self.tape_y + self.reader_shift
+
+    @property
+    def reader_z(self):
+        return self.seat - self.liner_floor - self.reader_clear - self.board
+
+    @property
+    def reader_holes(self):
+        # Looking down through the antenna side mirrors the component-side drawing.
+        return [(s * 13.9, self.reader_y + s * 12.6) for s in (-1, 1)]
+
+    @property
+    def pier_x(self):
+        return self.tape_w / 2 + self.gap + 1.6
+
+    @property
+    def pier_ends(self):
+        # Inner tips of the four horizontal arms, with the direction towards the rear.
+        return [
+            (side * (self.pier_x + 1 - self.pier_arm), self.tape_y + offset, end)
+            for side in (-1, 1)
+            for end, offset in ((-1, -13), (1, 25))
+        ]
+
+    @property
+    def seat(self):
+        return self.height - self.sink
+
+    @property
+    def keys(self):
+        return {"previous": -self.key_step, "play_pause": 0, "next": self.key_step}
+
+    @property
+    def key_bottom(self):
+        return self.height - self.skin - self.key_base
+
+    @property
+    def pause(self):
+        # The cassette prints with its label face down.
+        return self.tape_h - self.frame - self.sticker_skin
+
+
+SIZE = Deck()
+# Some PN532 V3 sellers specify smaller mounting holes on the same board outline.
+SMALL_HOLES = Deck(reader_hole_d=3, reader_pin_d=2.5)

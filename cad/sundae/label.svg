@@ -1,0 +1,23 @@
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" width="97mm" height="39mm" viewBox="0 0 97 39">
+  <title>Sundae cassette insert, trim at 97 × 39 mm</title>
+  <rect width="97" height="39" fill="#fff1d2"/>
+  <g fill="none" stroke-width="2.25">
+    <path d="M37 13a9 9 0 0 1 18 0 M15 5h19m24 0h19" stroke="#ef5035"/>
+    <path d="M40 13a6 6 0 0 1 12 0 M15 8.3h19m24 0h19" stroke="#ffb31c"/>
+    <path d="M43 13a3 3 0 0 1 6 0 M15 11.6h19m24 0h19" stroke="#129d91"/>
+  </g>
+  <g fill="#153644">
+    <path d="M11 6l1 2.4L14.2 9 12 10l-1 2.1-1-2.1-2.2-1 2.2-.6zM81 5.2l1.2 2.8 2.8 1-2.8 1.1L81 13l-1-2.9L77.5 9 80 8z"/>
+    <g id="reel" transform="translate(22 24)">
+      <circle r="9.3"/>
+      <circle r="5.9" fill="#fff1d2"/>
+      <path d="M-1.2-7h2.4v3h-2.4z M-1.2 4h2.4v3h-2.4z" id="teeth"/>
+      <use xlink:href="#teeth" transform="rotate(60)"/>
+      <use xlink:href="#teeth" transform="rotate(120)"/>
+    </g>
+    <use xlink:href="#reel" x="48"/>
+    <rect x="34" y="20" width="24" height="8" rx="4"/>
+    <rect x="37" y="21.9" width="18" height="4.2" rx="2.1" fill="#fff1d2"/>
+    <path d="M41 21v3m5-3v3m5-3v3" stroke="#153644" stroke-width="1.25"/>
+  </g>
+</svg>
