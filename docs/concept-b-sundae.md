@@ -70,7 +70,7 @@ Match the part numbers above and measure the delivered boards before printing.
 ### Choose one tray
 
 Measure the two PN532 mounting holes and confirm the centres match the drawing.
-The standard `PETG/tray.3mf` has 4.4 mm pins for 5 mm holes.
+In the general download, `PETG/tray.3mf` has 4.4 mm pins for 5 mm holes.
 [KAMAMI’s V3 modules](https://kamami.pl/en/rfid/564011-modrfid-nfc-pn532-non-contact-identification-module-rfid-nfc-5906623455966.html)
 list 3 mm holes. For those, substitute `variants/tray-for-3mm-reader-holes.3mf`
 with 2.5 mm pins. Both versions use the same floor to limit lift. If the centre
@@ -78,9 +78,11 @@ spacing differs, adapt the mounts before printing.
 
 ## Print and build
 
-Download **`concept-b-3mf`** from the CI run for the print files and
+For a Prusa CORE One L+ INDX, download **`concept-b-indx`** and follow the
+[four-colour instructions](#four-colour-keys-on-indx). The general download
+**`concept-b-3mf`** includes individual print files and
 [print notes](../cad/sundae/printing.md). The full `concept-b` artifact also
-includes these files under `3mf/`, equivalent STLs in `print/`, STEP, DXF and
+includes the general files under `3mf/`, equivalent STLs in `print/`, STEP, DXF and
 the labels. You can also [build locally](../CONTRIBUTING.md#cad). Import each
 3MF at 100% in its supplied orientation. Choose your own machine and filament
 profiles. Add the NFC pause in your slicer. Start with PETG,
@@ -106,9 +108,30 @@ sheet. Measure actual thickness. A variation here changes switch preload.
 The printed stop goes above each plate and covers the perimeter of each switch
 flange. Keep each plate paired with its stop. The centre pair is wider.
 
-### Keys and colour
+### Four-colour keys on INDX
 
-The key 3MFs each contain one object with two aligned volumes, **Cap** on filament 1
+Use your own 0.4 mm INDX profile with four PETG colours loaded. The
+`concept-b-indx` archive includes German instructions in `00_Druckhinweise.txt`.
+Print the two files in `01_Tasten/` as separate jobs. Leave the parts
+of each key together. Check the tool colours in Preview before printing.
+
+| Print job           | Cap      | Symbol        | First symbol layer at 0.2 mm |
+| ------------------- | -------- | ------------- | ---------------------------- |
+| `01-Skip.3mf`       | 1 · Gold | 2 · Dark teal | 11.6 mm                      |
+| `02-Play-Pause.3mf` | 3 · Red  | 4 · Cream     | 13.2 mm                      |
+
+For one job, use `03_Alternativen/Sundae-INDX-4-Farben.3mf` instead.
+It uses the same four slots but [changes tools more often](adr/0019-sundae-indx.md).
+The original single-key files in `03_Alternativen/Einzeltasten/` each use 1 and 2.
+
+Print the remaining parts in `02_Teile/`, including all three switch plates
+and stops. For 3 mm PN532 holes, substitute the tray in `03_Alternativen/`.
+The STEP and DXF files under `04_CAD/` are for reference. Set the NFC pause
+manually as described below, even when colour changes are automatic.
+
+### Individual keys and colour
+
+The individual key 3MFs each contain one object with two aligned volumes, **Cap** on filament 1
 and **Symbol** on filament 2. Open the object in PrusaSlicer's sidebar to select
 them. The display colours depend on the active filament presets. Keep the two
 volumes together so the raised marks print onto the key face. The STL is fused.

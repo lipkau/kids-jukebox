@@ -25,8 +25,26 @@ in the same coordinates. Standard base materials hold the design colours.
 PrusaSlicer reads its part names and filament numbers from triangle ranges
 in `Metadata/Slic3r_PE_model.config`. Keep the interface flush and the symbol
 on the cap when changing the shape. The default assembly uses 5 mm reader holes. The
-alternative tray is in `variants/` in each bundle. The [print notes](cad/sundae/printing.md)
+alternative tray is in `variants/` in the general downloads. The [print notes](cad/sundae/printing.md)
 cover material choice, tray selection and the manual NFC pause.
+
+### INDX print package
+
+After `sundae.build`, run this from `cad/` to reproduce the `concept-b-indx` artifact.
+
+```sh
+uv run python -m sundae.indx "$(git rev-parse HEAD)"
+```
+
+The exporter places the individual 3MF meshes on three layouts in `out/indx/`.
+The revision pins the assembly link in the German instructions. CI uses the PR
+head or push SHA. Keep this folder separate from `out/sundae2/` so that the
+generic downloads retain their original file structure.
+
+Check the two recommended jobs and the combined alternative in PrusaSlicer.
+Each key should expand into a cap and a symbol. Verify the [tool assignments](docs/concept-b-sundae.md#four-colour-keys-on-indx)
+and that the last three 0.2 mm layers of each key print on its cap.
+Leave the printer profile and NFC pause to the person slicing the parts.
 
 ### Views and 3D preview
 

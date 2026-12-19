@@ -1,0 +1,72 @@
+Sundae · Konzept B | Druckpaket für Prusa CORE One L+ INDX
+0,4-mm-Düsen · PETG und TPU 95A
+
+Erst einen Prototyp für Erwachsene drucken. Passungen, Haltbarkeit und
+Kindersicherheit sind am realen Aufbau noch zu prüfen.
+
+TASTEN · Empfohlen sind zwei Druckaufträge
+
+Das eigene INDX-Profil mit den passenden Düsen und Filamenten wählen.
+Die beiden Dateien im Ordner 01_Tasten jeweils einzeln importieren.
+Vier PETG-Farben laden. Vorschlag für die Werkzeugplätze in PrusaSlicer
+
+  1  Gold         #FBB633    Kappen der beiden Sprungtasten
+  2  Dunkelpetrol #153644    Symbole der beiden Sprungtasten
+  3  Rot          #EF5035    Kappe der Play/Pause-Taste
+  4  Creme        #FFEFCF    Symbol der Play/Pause-Taste
+
+  01-Skip.3mf         Zurück und Weiter zusammen, 1 → 2 bei Z = 11,6 mm
+  02-Play-Pause.3mf   Play/Pause einzeln,         3 → 4 bei Z = 13,2 mm
+
+Andere Belegung möglich. Dann die Teile in der Objektliste entsprechend
+zuordnen. Jede Taste aufklappen. „Cap“ und „Symbol“ müssen zusammenbleiben.
+Das Symbol sitzt oben auf der Taste. Es darf nicht separat aufs Druckbett.
+Vorschau nach Werkzeug bzw. Filament prüfen. Die letzten drei Schichten
+jeder Taste bilden das Symbol. Für die Farben ist kein manueller Wechsel nötig.
+
+Alternative für einen einzigen Druckauftrag
+Im Ordner 03_Alternativen liegt Sundae-INDX-4-Farben.3mf mit allen drei
+Tasten auf einer Platte. Nur eine Variante drucken. Im Test mit PrusaSlicer
+2.9.2 ergab die gemeinsame Platte 62 Werkzeugwechsel, die zwei Aufträge
+jeweils einen. Der konkrete Drucker kann abweichen. Die unveränderten
+Einzeltasten in 03_Alternativen/Einzeltasten belegen jeweils 1 und 2.
+
+WEITERE DRUCKTEILE · 02_Teile
+
+Genau eine Bodenwanne passend zur PN532-Platine auswählen. Lochabstände
+prüfen (27,8 × 25,2 mm). Bei Ø5-mm-Bohrungen 02_Teile/PETG/tray.3mf
+verwenden, bei Ø3 mm stattdessen 03_Alternativen/tray-for-3mm-reader-holes.3mf
+in PETG. Alle übrigen Dateien in 02_Teile einmal drucken, einschließlich
+aller drei *_plate und *_stop. Bodenwanne, Sohle und Kassettenauflage
+aus demselben Paket verwenden.
+
+Startwerte für den Probedruck
+  100 % Maßstab, 0,20 mm Schichthöhe ab der ersten Schicht, vier Perimeter,
+  fünf geschlossene Schichten oben und unten. Für die großen PETG-Teile
+  zunächst 20 % Infill testen, *_plate und *_stop massiv drucken.
+  Sohle und Kassettenschacht-Einsatz separat in TPU 95A mit passendem
+  Flex-Profil. Beide bleiben austauschbar. Größtes Teil 196 × 166 mm.
+  Brücken und Passungen in der Vorschau prüfen. Kein Stützmaterial in
+  geschlossenen Hohlräumen, Feder- und Führungsschlitzen oder im Etikettenkanal.
+  Zuerst eine Schalterplatte samt Anschlag prüfen. CHERRY MX2A-11NN von
+  oben einclipsen. Die quadratischen Löcher bleiben frei, ohne Kleber.
+
+KASSETTE · Druckpause selbst setzen
+
+02_Teile/PETG/cassette.3mf separat drucken. Die 27-mm-Brücke ohne Tag testen.
+Keine Stützen in der mittigen NFC-Tasche. Die Pause in PrusaSlicer vor
+der Schicht Z = 10,2 mm setzen. Dann sind 10,0 mm fertig gedruckt.
+Düse wegparken. Einen NFC-Aufkleber Ø25 mm, höchstens 0,4 mm dick,
+flach in die Ø27 × 1 mm große Aussparung kleben. Erst fortsetzen,
+wenn er vollständig unter dem Rand liegt. Nach dem Abkühlen NFC testen.
+
+Die 3MF-Dateien enthalten keine Maschinenprofile, Druckpausen oder G-Codes.
+Der Vergleich oben beruht auf einer Simulation mit acht Werkzeugplätzen.
+STEP-Dateien dienen als CAD-Referenz.
+Die 3MF-Dateien enthalten die Druckausrichtung und die Farbzuordnungen.
+
+Montage, Stückliste und Prüfungen
+https://github.com/lipkau/kids-jukebox/blob/{revision}/docs/concept-b-sundae.md
+
+© 2026 Oliver Lipkau | CC BY-SA 4.0 | https://creativecommons.org/licenses/by-sa/4.0/
+Druckplatten für vier Farben aus den drei Originaltasten zusammengestellt.
