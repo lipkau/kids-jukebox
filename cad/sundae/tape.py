@@ -87,7 +87,13 @@ def label_parts(d):
         "clear_lens": pad(0, y, z + 0.6, d.window_w, d.window_d, 2, d.lens),
         "paper_label": pad(2.5, y, z, 97, 39, 2, d.card),
         "wiper": Pos(49.5, y, z + (1.3 + d.card) / 2) * Box(3, 32, 1.3 - d.card),
-        "sticker": pin(0, d.tape_y, d.seat + d.sticker_skin + 0.4, d.sticker_d, 0.4),
+        "sticker": pin(
+            0,
+            d.tape_y,
+            d.seat + d.sticker_skin + d.sticker_depth - d.sticker_thickness,
+            d.sticker_d,
+            d.sticker_thickness,
+        ),
     }
 
 
@@ -115,7 +121,8 @@ def floor(d: Deck):
         a += chamfer(level(foot, base - 3.2), 0.5)
     # The PCB bears on its posts. Limit upward lift at the mounting holes.
     for x, cy in d.reader_holes:
-        a += pin(x, cy, base - 0.6, 7.2, 0.6) - pin(x, cy, base - 1, 5.4, 2)
+        keeper = d.reader_clear - 0.2
+        a += pin(x, cy, base - keeper, 7.2, keeper) - pin(x, cy, base - 1, 5.4, 2)
     return a
 
 

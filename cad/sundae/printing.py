@@ -1,0 +1,120 @@
+"""Print colours and PrusaSlicer volume assignments without a machine profile."""
+
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from xml.etree import ElementTree as ET
+
+import lib3mf
+import numpy as np
+from build123d import Pos, export_stl
+
+from . import player
+
+
+def snap_stl_zeros(path):
+    # OCCT rotates adjacent faces independently. Coordinates on the print bed
+    # or a symmetry plane can differ by 1e-14 mm even in the binary STL.
+    facets = np.memmap(
+        path,
+        dtype=[("normal", "<3f"), ("points", "<f", (3, 3)), ("attribute", "<u2")],
+        offset=84,
+        mode="r+",
+    )
+    points = facets["points"]
+    points[np.abs(points) < 1e-6] = 0
+    facets.flush()
+
+
+def export_print_stl(shape, path):
+    export_stl(shape, path, tolerance=0.025, angular_tolerance=0.16)
+    snap_stl_zeros(path)
+
+
+def _read_mesh(stl):
+    model = lib3mf.get_wrapper().CreateModel()
+    model.QueryReader("stl").ReadFromFile(str(stl))
+    model.SetUnit(lib3mf.ModelUnit.MilliMeter)
+    objects = model.GetMeshObjects()
+    if objects.Count() != 1 or not objects.MoveNext():
+        raise ValueError(f"{stl} must contain one printable mesh")
+    mesh = objects.GetCurrentMeshObject()
+    if not mesh.IsManifoldAndOriented():
+        raise ValueError(f"{stl} is open or inconsistently wound")
+    return model, mesh
+
+
+def _material(group, name, colour):
+    rgba = bytes.fromhex(colour.lstrip("#") + "FF")
+    return group.AddMaterial(f"{name} {colour}", lib3mf.Color(*rgba))
+
+
+def _assign_volumes(model, mesh, split, colours):
+    # PrusaSlicer indexes volumes by inclusive triangle ranges in one object.
+    # This keeps the floating glyphs aligned even when the plate is rearranged.
+    root = ET.Element("config")
+    obj = ET.SubElement(root, "object", id=str(mesh.GetResourceID()), instances_count="1")
+    for tool, (label, start, end) in enumerate(
+        (
+            ("Cap", 0, split),
+            ("Symbol", split, mesh.GetTriangleCount()),
+        ),
+        start=1,
+    ):
+        volume = ET.SubElement(obj, "volume", firstid=str(start), lastid=str(end - 1))
+        ET.SubElement(
+            volume, "metadata", type="volume", key="name", value=f"{label} {colours[tool - 1]}"
+        )
+        ET.SubElement(volume, "metadata", type="volume", key="extruder", value=str(tool))
+    model.AddCustomContentType("config", "text/xml")
+    config = model.AddAttachment(
+        "/Metadata/Slic3r_PE_model.config", "http://schemas.slic3r.org/3mf/2017/06/model"
+    )
+    config.ReadFromBuffer(ET.tostring(root, encoding="utf-8", xml_declaration=True))
+
+
+def _key_mesh(d, name, colours):
+    x = d.keys[name]
+    placement = Pos(-x, -d.key_y, -d.key_bottom)
+    with TemporaryDirectory() as tmp:
+        meshes = []
+        for i, shape in enumerate(player.key_layers(d, x)):
+            stl = Path(tmp) / f"{i}.stl"
+            export_print_stl(placement * shape, stl)
+            meshes.append(_read_mesh(stl))
+    (model, cap), (_, symbol) = meshes
+    # Preserve separate closed surfaces at the shared Z plane. Welding them
+    # would lose the material boundary. The STEP and STL remain one solid.
+    base = cap.GetVertices()
+    triangles = cap.GetTriangleIndices()
+    marks = symbol.GetTriangleIndices()
+    for triangle in marks:
+        triangle.Indices[:] = [v + len(base) for v in triangle.Indices]
+    cap.SetGeometry(base + symbol.GetVertices(), triangles + marks)
+    if not cap.IsManifoldAndOriented():
+        raise ValueError(f"{name} has invalid colour volumes")
+    group = model.AddBaseMaterialGroup()
+    group_id = group.GetUniqueResourceID()
+    first = _material(group, "Cap", colours[0])
+    second = _material(group, "Symbol", colours[1])
+    cap.SetObjectLevelProperty(group_id, first)
+    cap.SetAllTriangleProperties(
+        [lib3mf.TriangleProperties(group_id, (first,) * 3)] * len(triangles)
+        + [lib3mf.TriangleProperties(group_id, (second,) * 3)] * len(marks)
+    )
+    _assign_volumes(model, cap, len(triangles), colours)
+    return model, cap
+
+
+def export_3mf(stl, destination, d, colour):
+    name = stl.stem
+    if name in d.keys:
+        contrast = "#FFEFCF" if name == "play_pause" else "#153644"
+        model, mesh = _key_mesh(d, name, (colour, contrast))
+    else:
+        model, mesh = _read_mesh(stl)
+        group = model.AddBaseMaterialGroup()
+        material = _material(group, name, colour)
+        mesh.SetObjectLevelProperty(group.GetUniqueResourceID(), material)
+    mesh.SetName(name)
+    destination.mkdir(parents=True, exist_ok=True)
+    model.QueryWriter("3mf").WriteToFile(str(destination / f"{name}.3mf"))

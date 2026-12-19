@@ -1,22 +1,53 @@
 # Sundae · printing Concept B
 
-These files are for adult prototype testing. Each 3MF contains one part in millimetres, oriented for the bed.
-Select your own printer and filament profiles. **Add the NFC pause manually.** No G-code, pauses or colour
-changes are embedded.
+For adult prototype testing. Each 3MF contains one bed-oriented object in millimetres. Use your own printer and filament
+profiles at 100% scale. There is no embedded G-code. **Add the NFC pause manually.**
 
-- Start with a 0.4 mm nozzle, 0.2 mm layers including the first, four walls and five top and bottom layers.
-  Allow 196 × 166 mm plus any skirt or brim. Centre the model and keep its orientation and 100% scale.
-- Print one of each file in PETG and TPU. Choose **one tray**. For 5 mm reader holes use `PETG/tray.3mf`.
-  For 3 mm holes use `variants/tray-for-3mm-reader-holes.3mf` in PETG instead.
-  Check the 27.8 × 25.2 mm mounting centres on the actual PN532 board.
-- **Print `PETG/cassette.3mf` separately. Pause after 10.0 mm, before the 10.2 mm bridge.**
-  Park the nozzle clear. Stick a Ø25 mm NFC tag up to 0.4 mm thick flat inside the central pocket.
-  Keep it below the rim. Verify the bridge in the slicer, resume and test the tag after cooling.
-  Each additional cassette needs another core and frame, a separate clear lens, wiper, tag and paper label.
-- For contrasting symbols change colour after 11.4 mm on Previous and Next and after 13 mm on Play/Pause.
-- Use 95A TPU for the surround and sole. Keep the two 1.8 mm spring slots, four ramps and sliding
-  dovetails clear. Check first-layer expansion at the tray slots. Inspect the 9.6 mm slot roofs,
-  floor bridges, label channel and tag pocket. Keep supports out of enclosed spaces and moving fits.
+Start with a 0.4 mm nozzle, 0.2 mm layers including the first, four walls and five top and bottom layers.
+Allow 196 × 166 mm plus any skirt or brim. Print each file once in the material named by its folder.
+Choose **one tray**. For 5 mm reader holes use `PETG/tray.3mf`. For 3 mm holes use
+`variants/tray-for-3mm-reader-holes.3mf` in PETG instead. Check the 27.8 × 25.2 mm mounting centres on the actual PN532 board.
+
+## Two-colour keys in PrusaSlicer
+
+Keep each key together as **one object with two parts**. Expand the object in the sidebar to see
+`Cap` and `Symbol`. Do not split them into separate objects or move the symbol down to the bed.
+The raised symbol prints directly onto the cap. The three plates and stops are separate parts.
+
+- **Two filaments** — Select a printer profile with at least two filaments before importing.
+  Assign filament 1 to Cap and 2 to Symbol. Match the loaded spools to the colours below.
+  Preview by filament and verify the last three layers print the symbol in the second colour.
+- **Single filament** — Keep both parts on filament 1. Seeing one colour in the editor is expected.
+  Slice, then use the layer slider's **+** in Preview to [add a colour change](https://help.prusa3d.com/article/color-change_1687)
+  at the first symbol layer. Check your printer supports the configured change command.
+  Print the two skip keys together and Play/Pause separately. A manual change affects the whole bed.
+
+| Keys           | Cap          | Symbol            | Last cap layer | First symbol layer at 0.2 mm |
+| -------------- | ------------ | ----------------- | -------------- | ---------------------------- |
+| previous, next | Gold #FBB633 | Dark teal #153644 | 11.4 mm        | 11.6 mm                      |
+| play_pause     | Red #EF5035  | Cream #FFEFCF     | 13.0 mm        | 13.2 mm                      |
+
+At other layer heights locate the first symbol paths in Preview. The swatches in PrusaSlicer can reflect
+your filament presets even when the file contains the design colours.
+
+## Mounts and flexible parts
+
+- Keep the four square holes in each `*_plate` clear. They take snap-in **CHERRY MX2A-11NN** switches.
+  No crossbars, glue or Omron sockets. Print a plate and its matching stop first and verify all four clips seat.
+- Check the six tray tongues at the case seam, both braced reader supports, the 9.44 mm slot roofs,
+  the floor bridges and the label channel. Keep supports out of enclosed spaces and moving fits.
+- Use 95A TPU for the surround and sole. Keep the two 1.8 mm spring slots, four ramps and sliding dovetails clear.
+  Check first-layer expansion at the tray slots. Use the tray and sole from the same revision.
+  Inspect all 14 flared heads and both catches for curling, weak layers or tears.
+
+## NFC and label
+
+**Print `PETG/cassette.3mf` separately. Pause after 10.0 mm, before the 10.2 mm bridge.**
+Park the nozzle clear. Stick a nominal Ø25 mm NFC tag up to 0.4 mm thick flat inside the central
+Ø27 × 1 mm pocket. Keep it below the rim. PrusaSlicer may warn about a long bridge. Check in Preview that
+there is **no support material inside the pocket**. It would block the sticker and be sealed inside the core.
+Verify your PETG can bridge 27 mm on a test print before embedding a tag. Test the tag after cooling.
+Each additional cassette needs another core and frame, a separate clear lens, wiper, tag and paper label.
 
 See the [assembly and bench checks](https://github.com/lipkau/kids-jukebox/pull/5)
 before use. Keep the prototype away from children.

@@ -1,9 +1,9 @@
 """Mechanical envelopes for headerless boards and a trapped rear jack. All in mm."""
 
-from build123d import Box, Pos, Rot
+from build123d import Box, Pos, Rot, chamfer
 
 from .dims import Deck
-from .player import pad, pin
+from .player import level, pad, pin
 
 
 def esp_holes(d):
@@ -69,10 +69,19 @@ def reader(d: Deck):
 
 def reader_support(d: Deck):
     for x, y in d.reader_holes:
-        # The removable floor captures the PCB over two nonmetallic locators.
+        # Brace the tall pedestal against the adjacent floor support. Leave
+        # room for the downward-facing chips, solder joints and lead exit.
+        shoulder = d.reader_z - 6.4
+        base = pad(x, y, d.floor, 15, 15, 4, shoulder - d.floor)
+        tip, cy, _ = min(d.pier_ends, key=lambda p: (p[0] - x) ** 2 + (p[1] - y) ** 2)
+        web = pad((x + tip) / 2, cy, d.floor, abs(tip - x) + 6, 4.8, 1, shoulder - d.floor - 4)
+        top = d.reader_z + d.board + 0.2
+        peg = pin(x, y, d.reader_z, d.reader_pin_d, top - d.reader_z)
         yield (
-            pin(x, y, d.floor, 7.2, d.reader_z - d.floor)
-            + pin(x, y, d.reader_z, d.reader_pin_d, d.board + 0.2)
+            chamfer(level(base, shoulder), 3.2)
+            + web
+            + pin(x, y, shoulder, 7.2, d.reader_z - shoulder)
+            + chamfer(level(peg, top), 0.3)
         )
 
 

@@ -5,8 +5,6 @@ import shutil
 import sys
 from pathlib import Path
 
-import lib3mf
-import numpy as np
 from build123d import (
     Color,
     Compound,
@@ -20,6 +18,7 @@ from build123d import (
 
 from . import hardware, player, tape, transport
 from .dims import SIZE, SMALL_HOLES, Deck
+from .printing import export_3mf, export_print_stl
 
 COLOURS = {
     "sole": "#183D44",
@@ -37,6 +36,10 @@ COLOURS = {
     "reader": "#C32B20",
     "sticker": "#EBBD69",
     "floor": "#14434A",
+    "esp_clamp": "#92A5A9",
+    "jack_bridge": "#92A5A9",
+    **{f"{name}_plate": "#E1B059" for name in SIZE.keys},
+    **{f"{name}_stop": "#66B9B0" for name in SIZE.keys},
 }
 
 
@@ -96,20 +99,6 @@ def on_bed(name, part):
     return Pos(-box.center().X, -box.center().Y, -box.min.Z) * part
 
 
-def snap_stl_zeros(path):
-    # OCCT rotates adjacent faces independently. Coordinates on the print bed
-    # or a symmetry plane can differ by 1e-14 mm even in the binary STL.
-    facets = np.memmap(
-        path,
-        dtype=[("normal", "<3f"), ("points", "<f", (3, 3)), ("attribute", "<u2")],
-        offset=84,
-        mode="r+",
-    )
-    points = facets["points"]
-    points[np.abs(points) < 1e-6] = 0
-    facets.flush()
-
-
 def drawings(out, d):
     for name, profile in {
         "skip_plate": Pos(-d.key_step, -d.key_y) * transport.plate_outline(d, d.key_step),
@@ -121,26 +110,9 @@ def drawings(out, d):
         doc.write(out / f"{name}.dxf")
 
 
-def export_3mf(stl, destination):
-    # Reuse the bed-oriented, seam-corrected triangulation, including the closed NFC cavity.
-    model = lib3mf.get_wrapper().CreateModel()
-    model.QueryReader("stl").ReadFromFile(str(stl))
-    model.SetUnit(lib3mf.ModelUnit.MilliMeter)
-    objects = model.GetMeshObjects()
-    if objects.Count() != 1 or not objects.MoveNext():
-        raise ValueError(f"{stl} must contain one printable mesh")
-    mesh = objects.GetCurrentMeshObject()
-    if not mesh.IsManifoldAndOriented():
-        raise ValueError(f"{stl} is open or inconsistently wound")
-    mesh.SetName(stl.stem)
-    destination.mkdir(parents=True, exist_ok=True)
-    model.QueryWriter("3mf").WriteToFile(str(destination / f"{stl.stem}.3mf"))
-
-
 def export_part(part, name, stl, step, models):
-    export_stl(on_bed(name, part), stl, tolerance=0.025, angular_tolerance=0.16)
-    snap_stl_zeros(stl)
-    export_3mf(stl, models)
+    export_print_stl(on_bed(name, part), stl)
+    export_3mf(stl, models, SIZE, COLOURS[name])
     export_step(part, step)
 
 

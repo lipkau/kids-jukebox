@@ -17,7 +17,7 @@ class Deck:
     sole_inset: float = 5
     sole_slide: float = 12
     rail_length: float = 10
-    rail_height: float = 2.4
+    rail_height: float = 2.8
     rail_clearance: float = 0.4
     lock_height: float = 1.8
     lock_y: float = -72
@@ -57,7 +57,7 @@ class Deck:
     reader_hole_d: float = 5
     reader_pin_d: float = 4.4
     reader_shift: float = 5
-    reader_clear: float = 0.8
+    reader_clear: float = 0.6
     # Face-up cassette and its drop pocket.
     tape_y: float = 24
     tape_w: float = 106
@@ -66,8 +66,9 @@ class Deck:
     tape_r: float = 9
     tape_round: float = 2.6
     sticker_d: float = 25
-    sticker_clearance: float = 0.5
-    sticker_depth: float = 0.8
+    sticker_clearance: float = 1
+    sticker_depth: float = 1
+    sticker_thickness: float = 0.4
     sticker_skin: float = 2
     frame: float = 4
     window_w: float = 94

@@ -195,6 +195,21 @@ for name, obj in parts.items():
         obj.location = (0, 0.36, -0.336)
 shoot("fit", 26, 52, 224, (0, 13, 6), 1.10)
 
+# The mounting plate, snap-in switches, travel stop and key are distinct parts.
+for name, obj in parts.items():
+    obj.hide_render = not name.startswith(("play_pause", "mx_play_pause_", "bolt_play_pause_"))
+    if name == "play_pause_plate":
+        obj.location.z = -0.26
+    elif name.startswith("mx_play_pause_"):
+        obj.location.z = -0.10
+    elif name == "play_pause_stop":
+        obj.location.z = 0.06
+    elif name.startswith("bolt_play_pause_"):
+        obj.location.z = 0.24
+    elif name == "play_pause":
+        obj.location.z = 0.48
+shoot("switches", 22, 23, 128, (0, -51.6, 48), 0.83)
+
 # Show the two mating faces together, front ends towards the viewer.
 for name, obj in parts.items():
     obj.hide_render = name not in {"tray", "sole"} and not name.startswith("bolt_shell")

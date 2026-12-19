@@ -15,7 +15,8 @@ force, RF, electrical or child-use tests have been performed.
 This design implements the [shared brief](design-brief.md). The cassette loads flat.
 Side detents in a replaceable surround grip the cassette. The tag is sealed in the
 cassette independently of the picture. See the decisions on [media](adr/0014-sundae-cassette.md),
-[power](adr/0015-sundae-power.md), [key travel](adr/0016-sundae-keys.md) and [servicing](adr/0017-sundae-service.md).
+[power](adr/0015-sundae-power.md), [key travel](adr/0016-sundae-keys.md), [servicing](adr/0017-sundae-service.md)
+and [two-colour printing](adr/0018-sundae-key-colours.md).
 
 ## Hardware
 
@@ -35,7 +36,7 @@ The three narrow red blocks just behind the keys show clearance for the inline c
 | 1            | [Mean Well GST18E05-P1J](https://www.meanwell.com/Upload/PDF/GST18E/GST18E-SPEC.PDF)                                                    | Regulated 5 V, centre positive. P1J barrel 5.5 × 2.1 mm, 11 ± 0.5 mm long                                          |
 | 18           | [M3 × 5.7 brass heat-set inserts](https://www.cnckitchen.com/blog/are-our-heat-set-insert-datasheets-wrong)                             | 4 mm bores. Calibrate on scrap first                                                                               |
 | 18           | M3 low-head screws (DIN 7984), heads up to Ø5.6 × 2.4 mm                                                                                | 8 × 25 mm shell, 6 × 16 mm switch modules, 2 × 16 mm jack, 2 × 10 mm controller                                    |
-| Per cassette | Ø25 mm NFC sticker, e.g. NTAG213, up to 0.4 mm thick                                                                                    | Non-metallic, in a closed Ø26 × 0.8 mm pocket                                                                      |
+| Per cassette | Ø25 mm NFC sticker, e.g. NTAG213, up to 0.4 mm thick                                                                                    | Non-metallic, in a closed Ø27 × 1 mm pocket                                                                        |
 | Per cassette | Clear polycarbonate, 94 × 42 × 1.5 mm, R2 corners                                                                                       | Cut to the lens DXF and deburr                                                                                     |
 | Per cassette | Printed 97 × 39 mm insert and resilient strip                                                                                           | 0.3 mm finished stock. Soft silicone foam wiper 3 × 32 × 1.2 mm including adhesive                                 |
 
@@ -82,36 +83,51 @@ Download **`concept-b-3mf`** from the CI run for the print files and
 includes these files under `3mf/`, equivalent STLs in `print/`, STEP, DXF and
 the labels. You can also [build locally](../CONTRIBUTING.md#cad). Import each
 3MF at 100% in its supplied orientation. Choose your own machine and filament
-profiles. Add pauses and colour changes in your slicer. Start with PETG,
+profiles. Add the NFC pause in your slicer. Start with PETG,
 a 0.4 mm nozzle, 0.2 mm layers including the first, four walls and five top
 and bottom layers. Use a bed with room for 196 × 166 mm plus any skirt or brim.
 Inspect bridge paths and first-layer expansion before starting. The grille
 grooves are blind. Keep supports out of the detent gaps, label channel and tag
 pocket. Pilot the fit on one outer key module and one cassette first.
 
-| Parts                      | Material and build face                                    | Check                                                         |
-| -------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------- |
-| tray, cover                | Teal PETG bottom down, cream PETG face down                | Jack bore, posts, 9.6 mm rail roofs and 3.2 mm grille bridges |
-| sole                       | 95A TPU, table side down                                   | All 14 dovetails and two catches intact                       |
-| floor                      | Rigid dark PETG, tape side down                            | 12.6 mm bridge and four locating tabs underneath              |
-| surround                   | 95A TPU, flange down                                       | Four guide ramps and clear 1.8 mm slots behind the bows       |
-| cassette, frame            | Vermilion PETG, label side down and face down respectively | Pause in the core. Keep the two label ports clear             |
-| previous, play_pause, next | PETG, flanges down                                         | Colour change for marks after 11.4 mm on skips, 13 mm on Play |
-| three plates, three stops  | Solid PETG, flat backs down                                | Square cutouts 14.1 mm. Verify all switch clips engage        |
-| esp_clamp, jack_bridge     | PETG, strap flat and fork upside down                      | Bridge the 2.6 mm channels. Check solder clearance            |
+| Parts                      | Material and build face                                    | Check                                                          |
+| -------------------------- | ---------------------------------------------------------- | -------------------------------------------------------------- |
+| tray, cover                | Teal PETG bottom down, cream PETG face down                | Jack bore, posts, 9.44 mm rail roofs and 3.2 mm grille bridges |
+| sole                       | 95A TPU, table side down                                   | All 14 dovetails and two catches intact                        |
+| floor                      | Rigid dark PETG, tape side down                            | 12.6 mm bridge and four locating tabs underneath               |
+| surround                   | 95A TPU, flange down                                       | Four guide ramps and clear 1.8 mm slots behind the bows        |
+| cassette, frame            | Vermilion PETG, label side down and face down respectively | Pause in the core. Keep the two label ports clear              |
+| previous, play_pause, next | PETG, flanges down                                         | See the two-colour instructions below                          |
+| three plates, three stops  | Solid PETG, flat backs down                                | Square cutouts 14.1 mm. Verify all switch clips engage         |
+| esp_clamp, jack_bridge     | PETG, strap flat and fork upside down                      | Bridge the 2.6 mm channels. Check solder clearance             |
 
 For repeated servicing, the plate DXFs also allow accurately cut 1.6 mm insulating
 sheet. Measure actual thickness. A variation here changes switch preload.
 The printed stop goes above each plate and covers the perimeter of each switch
 flange. Keep each plate paired with its stop. The centre pair is wider.
 
+### Keys and colour
+
+The key 3MFs each contain one object with two aligned volumes, **Cap** on filament 1
+and **Symbol** on filament 2. Open the object in PrusaSlicer's sidebar to select
+them. The display colours depend on the active filament presets. Keep the two
+volumes together so the raised marks print onto the key face. The STL is fused.
+
+With a single filament, leave both volumes on the same tool. At 0.2 mm layers,
+[add a colour change](https://help.prusa3d.com/article/color-change_1687) on the first
+symbol layer in Preview. For Previous and Next, change from gold to dark teal at
+11.6 mm, after the 11.4 mm face. Print Play/Pause separately and change from red
+to cream at 13.2 mm, after the 13 mm face. Check the last three layers before printing.
+
 ### Cassette and artwork
 
 ![Thick shoe and two orientation notches facing the matching well](images/concept-b/fit.jpg)
 
-The Ø26 × 0.8 mm pocket for a Ø25 mm NFC sticker is at the centre of the core,
+The Ø27 × 1 mm pocket for a Ø25 mm NFC sticker is at the centre of the core,
 53 mm from either side and 33 mm from either end. A 2 mm skin covers the reader
-side after printing. Check that the tag is no more than 0.4 mm thick.
+side after printing. A centred Ø25 × 0.4 mm sticker has 1 mm of radial clearance
+and 0.6 mm above it during printing. The reader sits 0.2 mm higher to keep the
+far face of the tag 5.6 mm above the PCB. Use the matching tray and well floor.
 
 ![Label sliding out of the side of the cassette](images/concept-b/label.jpg)
 
@@ -119,9 +135,11 @@ Use the [A4 sheet](labels/Sundae-labels.pdf) or edit the [single label](../cad/s
 Check the 50 mm scale line on the sheet before trimming.
 
 1. Print the core first. The face that will touch the paper is on the bed.
+   A long-bridge warning in PrusaSlicer can prompt you to enable supports. Leave
+   the sealed pocket empty. Check the bridge on a test core first.
    **Pause after 10.0 mm**, before the bridge at 10.2 mm. Neither mesh format has an
    embedded pause. Park the nozzle clear and stick the tag flat to the pocket
-   floor, fully below the rim. Resume. Inspect the 26 mm bridge and check the
+   floor, fully below the rim. Resume. Inspect the 27 mm bridge and check the
    tag after cooling. Section a sacrificial print to inspect roof fusion.
 2. Place the clear pane in the frame from behind. Bond its perimeter to the
    ledge, leaving the viewing area clear. Bond the wiper in the narrow groove
@@ -152,10 +170,20 @@ or reversed tag. Have Home Assistant wait for Play before starting playback.
 
 ### Electronics and assembly
 
+![Play/Pause cap, two screws, stop, four switches and mounting plate separated vertically](images/concept-b/switches.jpg)
+
+The four square openings in each plate are the switch mounts. Use the three-pin
+[CHERRY MX2A-11NN with frame clips](https://www.cherry.de/fileadmin/media/Industrial/Switch/MX_BLACK/Data_sheet_MX2A_Black.pdf).
+The switch housings pass through the plate. A bar across a hole would block one.
+No Omron switch, glue or hot-swap socket is needed. The two electrical pins are
+wired directly and the whole bank unplugs for service.
+
 1. Fit the threaded inserts flush before fitting electronics. Eight go in the
    cover, six in the key plinths, two in the controller posts and two at the jack.
    Check the tip of each screw clears the blind end. Dry assemble first.
-2. Place four switches in each plate. Wire the two contact pins of each group
+2. Press each switch down from the top until both clips engage under the plate
+   and its flange seats flat. Reject loose or partly latched switches. Dry fit
+   the stop above the flanges. Wire the two contact pins of each group
    in parallel, one side to ground, the other to its GPIO. Insulate the joints.
    Route the two branches through the open rear notches of each plinth.
    Join them to a short two-wire lead with one JST RCY pair per key. Mark
@@ -179,7 +207,8 @@ or reversed tag. Have Home Assistant wait for Play before starting playback.
    flex before tightening the two 10 mm screws. Use USB only on the bench.
 5. Select I²C on the [PN532](https://www.elechouse.com/elechouse/images/product/PN532_module_V3/PN532_%20Manual_V3.pdf)
    with switch 1 ON, 2 OFF. Solder short leads on the component side. Set
-   the board on the two nonmetallic posts with components down and I²C pads
+   the board straight down over the short locating pins on the two braced
+   pedestals, with components down and I²C pads
    towards the controller. Leave the underside of the antenna free of loose
    loops. Dress the bundle down towards the base and across to the right.
    Secure insulated wires along the floor, away from moving caps and screw posts.
@@ -188,15 +217,17 @@ or reversed tag. Have Home Assistant wait for Play before starting playback.
    of the tray supports, recess towards the keys. Check that the floor sits
    flat and cannot slide out of alignment. Allow 0.3 mm clearance per side.
    Its two small rings limit reader lift. Fit the TPU surround over it. Put each key
-   on its four stems and lower the cover over them. Check for free return, then
-   fasten the shell from underneath. Check all eight heads sit below the
-   surface before fitting the sole.
+   on its four stems and lower the cover over the six wall-backed alignment
+   tongues. Check for free return, then fasten the shell from underneath.
+   Check all eight heads sit below the surface before fitting the sole.
 
 ### Sole and wear parts
 
 ![Underside of the tray beside the matching dovetails and catches on the sole](images/concept-b/service.jpg)
 
-The keys are towards the bottom of both views. The flexible sole covers all
+The keys are towards the bottom of both views. The 14 TPU dovetails widen by
+1.6 mm per side over 2 mm of rise, about 39° from vertical. Inspect their
+edges for sag and splitting before assembly. The flexible sole covers all
 eight screw heads. The tray pockets are blind. Use the matching tray and sole
 from the same build. The earlier flat sole cannot engage these pockets.
 

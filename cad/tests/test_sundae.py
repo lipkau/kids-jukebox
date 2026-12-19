@@ -8,10 +8,11 @@ import lib3mf
 import pytest
 from build123d import Box, Pos, Rot, export_stl
 
-from sundae.build import export_3mf, hardware_parts, on_bed, printed, snap_stl_zeros
+from sundae.build import COLOURS, hardware_parts, on_bed, printed
 from sundae.dims import SIZE, SMALL_HOLES
 from sundae.hardware import reader
 from sundae.player import pin, tray
+from sundae.printing import export_3mf, snap_stl_zeros
 
 
 @pytest.fixture(scope="module")
@@ -138,6 +139,31 @@ def test_guides_centre_before_the_cams(parts):
         )
 
 
+def test_registration_tongues_are_backed_by_the_case(parts):
+    d = SIZE
+    for side in (-1, 1):
+        # Probe across the former 0.3 mm slit on every wall, up to the split.
+        h = d.split - d.floor
+        z = d.floor + h / 2
+        x = side * (d.width / 2 - d.wall - 1)
+        y = side * (d.depth / 2 - d.wall - 1)
+        probes = [Pos(x, 0, z) * Box(4, 32, h)]
+        probes.extend(Pos(cx, y, z) * Box(20, 4, h) for cx in (-53, 53))
+        for probe in probes:
+            assert overlap(probe, parts["tray"]) == pytest.approx(probe.volume)
+
+
+def test_reader_pedestals_are_braced(parts):
+    d = SIZE
+    for x, y in d.reader_holes:
+        side = 1 if x > 0 else -1
+        # A broad foot under the shoulder and a continuous web into the nearest pier.
+        base = Pos(x, y, d.floor + 7) * Box(12, 12, 14)
+        web = Pos(side * 22, 49 if side > 0 else 11, d.floor + 7) * Box(14, 3, 14)
+        for probe in (base, web):
+            assert overlap(probe, parts["tray"]) == pytest.approx(probe.volume)
+
+
 def test_sole_requires_release_and_slide(parts):
     d = SIZE
     sole, tray = parts["sole"], parts["tray"]
@@ -146,6 +172,8 @@ def test_sole_requires_release_and_slide(parts):
     blocked = (Pos(0, -1, 0) * sole) & tray
     assert sorted(s.center().X for s in blocked.solids()) == pytest.approx([-d.lock_x, d.lock_x])
     assert overlap(Pos(0, 0, -1) * sole, tray) > 1
+    assert d.floor - d.rail_height - d.rail_clearance >= 1.6 - 1e-6
+    assert 1.6 / (d.rail_height - 0.8) <= 0.81
 
     # Ignore the flexed front edge. Check the actual rail path and the wide
     # openings where all dovetails must pull straight out together.
@@ -199,6 +227,13 @@ def test_lift_and_sticker(parts):
     d = SIZE
     tape = parts["cassette"]
     assert len(tape.shells()) == 2
+    pocket = min(tape.shells(), key=lambda s: s.area).bounding_box()
+    tag = parts["sticker"].bounding_box()
+    assert pytest.approx(27) == pocket.size.X
+    assert pytest.approx(27) == pocket.size.Y
+    assert pytest.approx(tag.max.Z) == pocket.max.Z
+    assert pytest.approx(0.6) == tag.min.Z - pocket.min.Z
+    assert d.pause == pytest.approx(10.0)
     assert d.sticker_skin >= 2 and d.liner_floor >= 2
     assert d.pause / 0.2 == pytest.approx(round(d.pause / 0.2))
     assert d.tape_h - d.sink >= 7
@@ -270,7 +305,7 @@ def test_printable_3mf_round_trip(tmp_path, parts, name):
     stl = tmp_path / f"{name}.stl"
     export_stl(part, stl, tolerance=0.025, angular_tolerance=0.16)
     snap_stl_zeros(stl)
-    export_3mf(stl, tmp_path)
+    export_3mf(stl, tmp_path, SIZE, COLOURS[name])
     model = lib3mf.get_wrapper().CreateModel()
     reader = model.QueryReader("3mf")
     reader.SetStrictModeActive(True)

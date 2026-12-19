@@ -111,6 +111,15 @@ def cover(d: Deck):
     return fillet(edges, 0.6)
 
 
+def _register(d, length, side):
+    width = 3.2
+    inside = d.seam_clearance + width
+    # Overlap the wall by 1 mm. Its outside edge stays clear of the seam round.
+    backing = pad(side * (1 - inside) / 2, 0, d.floor, inside + 1, length, 0.8, d.split - d.floor)
+    tab = pad(-side * (d.seam_clearance + width / 2), 0, d.split, width, length, 0.8, d.rim)
+    return backing + chamfer(level(tab, d.split + d.rim), 0.6)
+
+
 def tray(d: Deck):
     from .hardware import esp_support, jack_support, reader_support
     from .transport import connector_cradle, plinth
@@ -118,15 +127,16 @@ def tray(d: Deck):
     part = jack_support(d, _shell(d, False)) + esp_support(d)
     for post in reader_support(d):
         part += post
-    # Registration tabs stay clear of all the pillars and the socket.
+    # The ledge is continuous with the wall below the seam. Only the short
+    # locating tongue above it needs clearance to slide inside the cover.
     for sign in (-1, 1):
-        x = sign * (d.width / 2 - d.wall - d.seam_clearance - 1)
-        tab = pad(x, 0, d.floor, 2, 35, 0.8, d.split + d.rim - d.floor)
-        part += chamfer(level(tab, d.split + d.rim), 0.6)
+        part += Pos(sign * (d.width / 2 - d.wall), 0) * _register(d, 35, sign)
         for side in (-1, 1):
-            y = side * (d.depth / 2 - d.wall - d.seam_clearance - 1)
-            tab = pad(sign * 53, y, d.floor, 23, 2, 0.8, d.split + d.rim - d.floor)
-            part += chamfer(level(tab, d.split + d.rim), 0.6)
+            part += (
+                Pos(sign * 53, side * (d.depth / 2 - d.wall))
+                * Rot(0, 0, 90)
+                * _register(d, 23, side)
+            )
     # Two open U-shaped piers support the cassette across the ends. The space in the
     # middle is clear for an antenna and wires, with no fasteners near the sticker.
     h = d.seat - d.liner_floor - d.floor
@@ -143,11 +153,11 @@ def tray(d: Deck):
 
 
 def _dovetail_profile(d, clearance=0):
-    # A short straight neck leaves a lip at the entrance. The flanks widen
-    # at 45 degrees so the TPU prints flat and the tray bridges only the roof.
+    # Keep the 0.8 mm lip and the full 1.6 mm undercut. At 0.2 mm layers
+    # the TPU flank now steps out 0.16 mm per layer instead of 0.20 mm.
     neck = 2.4 + clearance
     z = d.rail_height + clearance
-    head = neck + z - 0.8
+    head = neck + (z - 0.8) * 1.6 / (d.rail_height - 0.8)
     return Plane.XZ * Polygon(
         (-neck, -clearance),
         (neck, -clearance),
@@ -199,7 +209,7 @@ def sole(d: Deck):
     return part
 
 
-def key(d: Deck, x: float):
+def key_layers(d: Deck, x: float):
     z = d.height + d.key_proud + (0 if x else d.play_extra)
     shoulder = d.height - d.skin
     body = _cap(d, x, 0, shoulder, z - shoulder)
@@ -214,4 +224,9 @@ def key(d: Deck, x: float):
     else:
         icon = Pos(-5.4, 0) * triangle + Pos(3.5, 0) * bar + Pos(10, 0) * bar
     mark = Pos(x, d.key_y, z) * extrude(icon, d.relief)
-    return body + fillet(level(mark, z + d.relief), 0.4)
+    return body, fillet(level(mark, z + d.relief), 0.4)
+
+
+def key(d: Deck, x: float):
+    body, mark = key_layers(d, x)
+    return body + mark
