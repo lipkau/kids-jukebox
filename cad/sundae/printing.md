@@ -30,6 +30,22 @@ The raised symbol prints directly onto the cap. The three plates and stops are s
 At other layer heights locate the first symbol paths in Preview. The swatches in PrusaSlicer can reflect
 your filament presets even when the file contains the design colours.
 
+### Prusament PETG samples
+
+For one trial of the three keys, the test slices fit within one 25 g sample
+of each colour. Use 1.75 mm filament. Allow extra for feeding, purging and retries.
+
+- Previous and Next — [Mango Yellow](https://www.prusa3d.com/de/produkt/prusament-petg-mango-yellow-25g-sample/)
+  for both caps and [Ocean Blue](https://www.prusa3d.com/de/produkt/prusament-petg-ocean-blue-25g-sample/)
+  or existing black PETG for the marks.
+- Play/Pause — [Lipstick Red](https://www.prusa3d.com/product/prusament-petg-lipstick-red-25g-sample/)
+  for the cap and [Signal White](https://www.prusa3d.com/de/produkt/prusament-petg-signal-white-25g-sample/)
+  for the mark.
+
+Check that the printer can feed short samples. The skip caps use about 5.65 m
+of yellow, leaving about 2.5 m for loading and purging at the tested settings.
+Size the rest of the player separately.
+
 ## Mounts and flexible parts
 
 - Keep the four square holes in each `*_plate` clear. They take snap-in **CHERRY MX2A-11NN** switches.

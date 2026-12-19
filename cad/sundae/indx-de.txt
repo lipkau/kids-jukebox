@@ -31,6 +31,36 @@ Tasten auf einer Platte. Nur eine Variante drucken. Im Test mit PrusaSlicer
 jeweils einen. Der konkrete Drucker kann abweichen. Die unveränderten
 Einzeltasten in 03_Alternativen/Einzeltasten belegen jeweils 1 und 2.
 
+FILAMENT · Prusament PETG, 1,75 mm
+
+Für einen Probedruck der drei Tastenkappen mit Symbolen je eine 25-g-Probe
+bestellen. Für einen zweiten Versuch zusätzlich je eine Probe Mango Yellow
+und Lipstick Red einplanen. Die Mengen gelten nur für die Tasten.
+
+1  Mango Yellow   17,25 g   Beide Sprungtasten
+   https://www.prusa3d.com/de/produkt/prusament-petg-mango-yellow-25g-sample/
+2  Ocean Blue      0,20 g   Symbole der Sprungtasten
+   https://www.prusa3d.com/de/produkt/prusament-petg-ocean-blue-25g-sample/
+3  Lipstick Red   12,26 g   Play/Pause-Taste
+   https://www.prusa3d.com/product/prusament-petg-lipstick-red-25g-sample/
+4  Signal White    0,14 g   Play/Pause-Symbol
+   https://www.prusa3d.com/de/produkt/prusament-petg-signal-white-25g-sample/
+
+Die Mengen sind Schätzwerte für die zwei empfohlenen Druckaufträge bei
+20 % Infill. Vor der Bestellung prüfen, ob der Drucker kurze Proben
+einziehen kann. Die gelben Kappen benötigen etwa 5,65 m. Von einer Probe
+bleiben rund 2,5 m für den Zuführweg, das Spülen und die Reserve.
+
+Die Farben nähern sich dem Entwurf an. Lipstick Red ist dunkler, Signal
+White wirkt kühler als Creme. Für die nur 0,6 mm dicken Symbole auf Gelb
+ist schwarzes PETG eine deckendere Alternative zu Ocean Blue.
+
+Für die Bodenwanne und Kassettenauflage bietet sich Ocean Blue an, für
+Kassette und Rahmen Lipstick Red und für den Deckel Signal White. Den
+zusätzlichen Bedarf im Slicer prüfen. Sohle und Einsatz bleiben aus TPU 95A.
+Links zu den 1-kg-Spulen und Angaben zur Berechnung
+https://github.com/lipkau/kids-jukebox/blob/{revision}/docs/concept-b-sundae.md#prusament-shopping-list
+
 WEITERE DRUCKTEILE · 02_Teile
 
 Genau eine Bodenwanne passend zur PN532-Platine auswählen. Lochabstände

@@ -67,6 +67,37 @@ Match the part numbers above and measure the delivered boards before printing.
   and [DIN 7984 low-head screws](https://www.rosentaler-schrauben.de/Befestigungstechnik/Schrauben/Innensechskant-Schrauben/DIN-7984-Zylinderkopf-mit-Innensechskant-niedriger-Kopf/)
   in all three lengths.
 
+### Prusament shopping list
+
+For a trial of the **three keys only**, start with one 25 g sample of each
+Prusament PETG colour (1.75 mm). For a second attempt, add another sample
+each of Mango Yellow and Lipstick Red. The INDX slots below apply to the
+four-colour layouts. The individual key files use slots 1 and 2 for each key.
+
+| INDX slot | Colour       | Key part          | Estimated use | Order from Prusa                                                                                                                                                 |
+| --------- | ------------ | ----------------- | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1         | Mango Yellow | Both skip caps    | 17.25 g       | [25 g](https://www.prusa3d.com/de/produkt/prusament-petg-mango-yellow-25g-sample/) · [1 kg](https://www.prusa3d.com/de/produkt/prusament-petg-mango-yellow-1kg/) |
+| 2         | Ocean Blue   | Both skip symbols | 0.20 g        | [25 g](https://www.prusa3d.com/de/produkt/prusament-petg-ocean-blue-25g-sample/) · [1 kg](https://www.prusa3d.com/de/produkt/prusament-petg-ocean-blue-1kg/)     |
+| 3         | Lipstick Red | Play/Pause cap    | 12.26 g       | [25 g](https://www.prusa3d.com/product/prusament-petg-lipstick-red-25g-sample/) · [1 kg](https://www.prusa3d.com/de/produkt/prusament-petg-lipstick-red-1kg/)    |
+| 4         | Signal White | Play/Pause symbol | 0.14 g        | [25 g](https://www.prusa3d.com/de/produkt/prusament-petg-signal-white-25g-sample/) · [1 kg](https://www.prusa3d.com/de/produkt/prusament-petg-signal-white-1kg/) |
+
+These estimates use the two recommended jobs sliced in PrusaSlicer 2.9.2
+with 0.4 mm nozzles, 0.2 mm layers, four perimeters, five top and bottom
+layers, 20% infill and [PETG density of 1.27 g/cm³](https://prusament.com/wp-content/uploads/2022/10/PETG_Prusament_TDS_2021_10_EN.pdf#page=2).
+Check that short samples can feed through your printer. The two skip caps
+use about 5.65 m of yellow, leaving roughly 2.5 m of a 25 g sample for the
+feed path, priming and purging. Check the actual slice before ordering.
+
+The selections approximate the design using [Prusa’s measured colours](https://help.prusa3d.com/article/hueforge-filament-transparency-values-and-hexcodes_762314).
+Lipstick Red is darker than the design red and Signal White is cooler than
+the cream. The marks are only 0.6 mm thick, so check the contrast on the cap.
+If you have black PETG, try it in place of Ocean Blue for the skip symbols.
+[Jet Black](https://www.prusa3d.com/de/produkt/prusament-petg-jet-black-25g-sample/) is more opaque.
+
+For the complete player, Ocean Blue can also cover the tray and well floor,
+Lipstick Red the cassette and frame, and Signal White the cover. Size those
+orders from the full print jobs. The sole and surround still need **95A TPU**.
+
 ### Choose one tray
 
 Measure the two PN532 mounting holes and confirm the centres match the drawing.
@@ -110,7 +141,7 @@ flange. Keep each plate paired with its stop. The centre pair is wider.
 
 ### Four-colour keys on INDX
 
-Use your own 0.4 mm INDX profile with four PETG colours loaded. The
+Use your own 0.4 mm INDX profile with [four PETG colours](#prusament-shopping-list) loaded. The
 `concept-b-indx` archive includes German instructions in `00_Druckhinweise.txt`.
 Print the two files in `01_Tasten/` as separate jobs. Leave the parts
 of each key together. Check the tool colours in Preview before printing.
