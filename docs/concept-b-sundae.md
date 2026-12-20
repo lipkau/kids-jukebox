@@ -72,7 +72,7 @@ Match the part numbers above and measure the delivered boards before printing.
 For a trial of the **three keys only**, start with one 25 g sample of each
 Prusament PETG colour (1.75 mm). For a second attempt, add another sample
 each of Mango Yellow and Lipstick Red. The INDX slots below apply to the
-four-colour layouts. The individual key files use slots 1 and 2 for each key.
+four-colour layouts. Individual keys in the general download use slots 1 and 2.
 
 | INDX slot | Colour       | Key part          | Estimated use | Order from Prusa                                                                                                                                                 |
 | --------- | ------------ | ----------------- | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -94,9 +94,37 @@ the cream. The marks are only 0.6 mm thick, so check the contrast on the cap.
 If you have black PETG, try it in place of Ocean Blue for the skip symbols.
 [Jet Black](https://www.prusa3d.com/de/produkt/prusament-petg-jet-black-25g-sample/) is more opaque.
 
-For the complete player, Ocean Blue can also cover the tray and well floor,
-Lipstick Red the cassette and frame, and Signal White the cover. Size those
-orders from the full print jobs. The sole and surround still need **95A TPU**.
+### Five-tool setup for the complete player
+
+Keep the four PETG colours loaded and use tool 5 for **Prusament TPU 95A Jet Black**.
+The sole and cassette surround shown in dark teal in the renders will print black.
+The [eight-tool INDX](https://www.prusa3d.com/product/prusa-core-one-l-indx-8-tool/) can leave slots 6–8 free. Each 3MF in
+`concept-b-indx` includes the suggested tool assignments and material swatches.
+Select the printer and filament profiles yourself. Check the tool numbers in
+Preview, including the tray variant. The general `concept-b-3mf` download keeps
+its original single-part files and two-tool key assignments.
+
+| Tool | Prusament · 1.75 mm                                                                           | Print once unless marked as an alternative                              | Estimate |
+| ---- | --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- | -------- |
+| 1    | [PETG Mango Yellow](https://www.prusa3d.com/de/produkt/prusament-petg-mango-yellow-1kg/)      | Previous and Next caps, all three `*_plate` switch plates               | ~24.4 g  |
+| 2    | [PETG Ocean Blue](https://www.prusa3d.com/de/produkt/prusament-petg-ocean-blue-1kg/)          | Skip symbols, **one** tray, `floor` and all three `*_stop` travel stops | ~314 g   |
+| 3    | [PETG Lipstick Red](https://www.prusa3d.com/de/produkt/prusament-petg-lipstick-red-1kg/)      | Play/Pause cap, `cassette` and `frame`                                  | ~70 g    |
+| 4    | [PETG Signal White](https://www.prusa3d.com/de/produkt/prusament-petg-signal-white-1kg/)      | Play/Pause symbol, `cover`, `esp_clamp` and `jack_bridge`               | ~147 g   |
+| 5    | [TPU 95A Jet Black](https://www.prusa3d.com/de/produkt/prusament-tpu-95a-jet-black-500g-nfc/) | `sole` and `surround`, printed separately from the PETG parts           | ~96 g    |
+
+Each wildcard covers `previous`, `play_pause` and `next`. The two TPU parts
+stay replaceable. Use the [Prusament TPU 95A guide](https://help.prusa3d.com/article/prusament-tpu-95a-material-guide_899653)
+for the print surface and profile. The clear lens is cut from polycarbonate,
+and the label wiper is silicone foam. Neither needs a tool slot.
+
+The estimates include the keys, standard tray and one cassette for **one player**.
+They use separate jobs for each non-key part, 100% infill for switch plates
+and stops and 20% elsewhere. The other settings are listed above.
+[TPU density is 1.25 g/cm³](https://storage.googleapis.com/prusa3d-content-prod-14e8-wordpress-prusament-prod/2025/05/80316f6d-tds-prusament_tpu_95a_en-1.pdf#page=2).
+Allow extra for loading, purging, supports, brims and failed prints.
+A single 25 g yellow sample leaves little margin for the three plates.
+Use a second sample or print the hidden plates in another PETG colour.
+Each additional cassette core and frame takes about 58 g of red PETG.
 
 ### Choose one tray
 
@@ -119,20 +147,21 @@ the labels. You can also [build locally](../CONTRIBUTING.md#cad). Import each
 profiles. Add the NFC pause in your slicer. Start with PETG,
 a 0.4 mm nozzle, 0.2 mm layers including the first, four walls and five top
 and bottom layers. Use a bed with room for 196 × 166 mm plus any skirt or brim.
-Inspect bridge paths and first-layer expansion before starting. The grille
+Inspect bridge paths and first-layer expansion before starting. PrusaSlicer
+flagged long bridges on `cover`, `cassette`, `esp_clamp` and `floor`. The grille
 grooves are blind. Keep supports out of the detent gaps, label channel and tag
 pocket. Pilot the fit on one outer key module and one cassette first.
 
-| Parts                      | Material and build face                                    | Check                                                          |
-| -------------------------- | ---------------------------------------------------------- | -------------------------------------------------------------- |
-| tray, cover                | Teal PETG bottom down, cream PETG face down                | Jack bore, posts, 9.44 mm rail roofs and 3.2 mm grille bridges |
-| sole                       | 95A TPU, table side down                                   | All 14 dovetails and two catches intact                        |
-| floor                      | Rigid dark PETG, tape side down                            | 12.6 mm bridge and four locating tabs underneath               |
-| surround                   | 95A TPU, flange down                                       | Four guide ramps and clear 1.8 mm slots behind the bows        |
-| cassette, frame            | Vermilion PETG, label side down and face down respectively | Pause in the core. Keep the two label ports clear              |
-| previous, play_pause, next | PETG, flanges down                                         | See the two-colour instructions below                          |
-| three plates, three stops  | Solid PETG, flat backs down                                | Square cutouts 14.1 mm. Verify all switch clips engage         |
-| esp_clamp, jack_bridge     | PETG, strap flat and fork upside down                      | Bridge the 2.6 mm channels. Check solder clearance             |
+| Parts                      | Material and build face                                       | Check                                                          |
+| -------------------------- | ------------------------------------------------------------- | -------------------------------------------------------------- |
+| tray, cover                | Ocean Blue PETG bottom down, Signal White PETG face down      | Jack bore, posts, 9.44 mm rail roofs and 3.2 mm grille bridges |
+| sole                       | 95A TPU, table side down                                      | All 14 dovetails and two catches intact                        |
+| floor                      | Rigid dark PETG, tape side down                               | 12.6 mm bridge and four locating tabs underneath               |
+| surround                   | 95A TPU, flange down                                          | Four guide ramps and clear 1.8 mm slots behind the bows        |
+| cassette, frame            | Lipstick Red PETG, label side down and face down respectively | Pause in the core. Keep the two label ports clear              |
+| previous, play_pause, next | PETG, flanges down                                            | See the two-colour instructions below                          |
+| three plates, three stops  | Solid PETG, flat backs down                                   | Square cutouts 14.1 mm. Verify all switch clips engage         |
+| esp_clamp, jack_bridge     | PETG, strap flat and fork upside down                         | Bridge the 2.6 mm channels. Check solder clearance             |
 
 For repeated servicing, the plate DXFs also allow accurately cut 1.6 mm insulating
 sheet. Measure actual thickness. A variation here changes switch preload.
@@ -141,7 +170,7 @@ flange. Keep each plate paired with its stop. The centre pair is wider.
 
 ### Four-colour keys on INDX
 
-Use your own 0.4 mm INDX profile with [four PETG colours](#prusament-shopping-list) loaded. The
+Use your own 0.4 mm INDX profile with the [five-tool setup](#five-tool-setup-for-the-complete-player). The
 `concept-b-indx` archive includes German instructions in `00_Druckhinweise.txt`.
 Print the two files in `01_Tasten/` as separate jobs. Leave the parts
 of each key together. Check the tool colours in Preview before printing.
@@ -153,7 +182,8 @@ of each key together. Check the tool colours in Preview before printing.
 
 For one job, use `03_Alternativen/Sundae-INDX-4-Farben.3mf` instead.
 It uses the same four slots but [changes tools more often](adr/0019-sundae-indx.md).
-The original single-key files in `03_Alternativen/Einzeltasten/` each use 1 and 2.
+The single keys in `03_Alternativen/Einzeltasten/` use the same pairs as
+the two recommended jobs. Choose one layout to avoid printing extra keys.
 
 Print the remaining parts in `02_Teile/`, including all three switch plates
 and stops. For 3 mm PN532 holes, substitute the tray in `03_Alternativen/`.
@@ -162,7 +192,7 @@ manually as described below, even when colour changes are automatic.
 
 ### Individual keys and colour
 
-The individual key 3MFs each contain one object with two aligned volumes, **Cap** on filament 1
+In the general `concept-b-3mf` download, the individual key 3MFs each contain one object with two aligned volumes, **Cap** on filament 1
 and **Symbol** on filament 2. Open the object in PrusaSlicer's sidebar to select
 them. The display colours depend on the active filament presets. Keep the two
 volumes together so the raised marks print onto the key face. The STL is fused.

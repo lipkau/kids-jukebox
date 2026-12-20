@@ -1,4 +1,4 @@
-"""Arrange the exported Sundae keys for four tools without changing the generic files."""
+"""Assign four PETG tools and one TPU tool to the INDX print package."""
 
 import argparse
 import shutil
@@ -11,7 +11,29 @@ MODEL = "3D/3dmodel.model"
 CONFIG = "Metadata/Slic3r_PE_model.config"
 CORE = "{http://schemas.microsoft.com/3dmanufacturing/core/2015/02}"
 PRODUCTION = "{http://schemas.microsoft.com/3dmanufacturing/production/2015/06}"
-TOOLS = {"previous": (1, 2), "play_pause": (3, 4), "next": (1, 2)}
+# Tool numbers are one-based in PrusaSlicer. Swatches use Prusa's measured HueForge values.
+FILAMENTS = {
+    1: ("Prusament PETG Mango Yellow", "#F2B706"),
+    2: ("Prusament PETG Ocean Blue", "#1A4C54"),
+    3: ("Prusament PETG Lipstick Red", "#BB2E32"),
+    4: ("Prusament PETG Signal White", "#E5E0E1"),
+    5: ("Prusament TPU 95A Jet Black", "#232323"),
+}
+KEY_TOOLS = {"previous": (1, 2), "play_pause": (3, 4), "next": (1, 2)}
+PART_TOOLS = {
+    **{f"{name}_plate": 1 for name in KEY_TOOLS},
+    **{f"{name}_stop": 2 for name in KEY_TOOLS},
+    "tray": 2,
+    "tray-for-3mm-reader-holes": 2,
+    "floor": 2,
+    "cassette": 3,
+    "frame": 3,
+    "cover": 4,
+    "esp_clamp": 4,
+    "jack_bridge": 4,
+    "sole": 5,
+    "surround": 5,
+}
 # X centres in mm on the 298 × 275 mm bed. Keep each cap and its mark together.
 PLATES = {
     "01_Tasten/01-Skip.3mf": {"previous": 120, "next": 178},
@@ -20,17 +42,15 @@ PLATES = {
 }
 
 
-def _position(obj, x):
+def _position(obj, x, y):
     # PrusaSlicer 2.9.2 applied a build-item transform to the cap alone.
     # Place both volumes in bed coordinates and leave the instance at identity.
     for vertex in obj.iter(CORE + "vertex"):
         vertex.set("x", str(float(vertex.get("x")) + x))
-        vertex.set("y", str(float(vertex.get("y")) + 137.5))
+        vertex.set("y", str(float(vertex.get("y")) + y))
 
 
-def _plate(source, path, centres):
-    ET.register_namespace("", CORE[1:-1])
-    ET.register_namespace("p", PRODUCTION[1:-1])
+def _plate(source, path, centres, y=137.5):
     model = ET.Element(CORE + "model", unit="millimeter")
     ET.SubElement(model, CORE + "metadata", name="Title").text = path.stem
     ET.SubElement(
@@ -55,20 +75,53 @@ def _plate(source, path, centres):
         for triangle in obj.iter(CORE + "triangle"):
             if "pid" in triangle.attrib:
                 triangle.set("pid", group_id)
-        _position(obj, x)
+        _position(obj, x, y)
         objects.append(obj)
         item = original.find(f".//{CORE}item")
         item.set("objectid", mesh_id)
         build.append(item)
         settings.set("id", mesh_id)
         settings.insert(0, ET.Element("metadata", type="object", key="name", value=name))
-        for volume, tool in zip(settings.findall("volume"), TOOLS[name], strict=True):
+        for base, volume, tool, role in zip(
+            group, settings.findall("volume"), KEY_TOOLS[name], ("Cap", "Symbol"), strict=True
+        ):
+            label = _swatch(base, tool)
+            volume.find("metadata[@key='name']").set("value", f"{role} · {label}")
             volume.find("metadata[@key='extruder']").set("value", str(tool))
         config.append(settings)
 
     resources.extend(objects)
+    _write_model(path, model, config, source / f"{next(iter(centres))}.3mf")
+
+
+def _swatch(base, tool):
+    label, colour = FILAMENTS[tool]
+    base.set("name", label)
+    base.set("displaycolor", colour + "FF")
+    return label
+
+
+def export_single_part(part, path, template):
+    tool = PART_TOOLS[part.stem]
+    with ZipFile(part) as archive:
+        model = ET.fromstring(archive.read(MODEL))
+    mesh = model.find(f".//{CORE}object")
+    label = _swatch(model.find(f".//{CORE}base"), tool)
+    config = ET.Element("config")
+    settings = ET.SubElement(config, "object", id=mesh.get("id"), instances_count="1")
+    ET.SubElement(settings, "metadata", type="object", key="name", value=part.stem)
+    ET.SubElement(settings, "metadata", type="object", key="extruder", value=str(tool))
+    count = len(mesh.find(f".//{CORE}triangles"))
+    volume = ET.SubElement(settings, "volume", firstid="0", lastid=str(count - 1))
+    ET.SubElement(volume, "metadata", type="volume", key="name", value=label)
+    _write_model(path, model, config, template)
+
+
+def _write_model(path, model, config, template):
+    # The generic key already declares PrusaSlicer's config attachment and content type.
+    ET.register_namespace("", CORE[1:-1])
+    ET.register_namespace("p", PRODUCTION[1:-1])
     path.parent.mkdir(parents=True, exist_ok=True)
-    template = source / f"{next(iter(centres))}.3mf"
     with ZipFile(template) as key, ZipFile(path, "w", compression=ZIP_DEFLATED) as plate:
         for entry in ("[Content_Types].xml", "_rels/.rels", "3D/_rels/3dmodel.model.rels"):
             plate.writestr(entry, key.read(entry))
@@ -79,6 +132,8 @@ def _plate(source, path, centres):
 def export_plates(source, dest):
     for filename, centres in PLATES.items():
         _plate(source, dest / filename, centres)
+    for name in KEY_TOOLS:
+        _plate(source, dest / "03_Alternativen/Einzeltasten" / f"{name}.3mf", {name: 0}, y=0)
 
 
 def package(source, dest, revision):
@@ -93,14 +148,9 @@ def package(source, dest, revision):
     (cad / "Zuschnitt").mkdir(exist_ok=True)
     for part in models.glob("*/*.3mf"):
         variant = part.parent.name == "variants"
-        if part.stem in TOOLS:
-            folder = dest / "03_Alternativen/Einzeltasten"
-        elif variant:
-            folder = dest / "03_Alternativen"
-        else:
-            folder = dest / "02_Teile" / part.parent.name
-        folder.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(part, folder / part.name)
+        if part.stem not in KEY_TOOLS:
+            folder = dest / "03_Alternativen" if variant else dest / "02_Teile" / part.parent.name
+            export_single_part(part, folder / part.name, models / "PETG/previous.3mf")
         step = source / ("variants" if variant else "parts") / f"{part.stem}.step"
         shutil.copyfile(step, cad / "Einzelteile" / step.name)
     shutil.copyfile(source / "Sundae.step", cad / "Sundae.step")

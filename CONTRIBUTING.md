@@ -36,7 +36,10 @@ After `sundae.build`, run this from `cad/` to reproduce the `concept-b-indx` art
 uv run python -m sundae.indx "$(git rev-parse HEAD)"
 ```
 
-The exporter places the individual 3MF meshes on three layouts in `out/indx/`.
+The exporter places the individual key meshes on three layouts in `out/indx/`.
+It also assigns a Prusament swatch and PrusaSlicer tool to each individual file,
+including the alternative tray and keys. Update `FILAMENTS`, `KEY_TOOLS` and
+`PART_TOOLS` in `cad/sundae/indx.py` when changing the material plan.
 The revision pins the assembly link in the German instructions. CI uses the PR
 head or push SHA. Keep this folder separate from `out/sundae2/` so that the
 generic downloads retain their original file structure.
@@ -44,7 +47,9 @@ generic downloads retain their original file structure.
 Check the two recommended jobs and the combined alternative in PrusaSlicer.
 Each key should expand into a cap and a symbol. Verify the [tool assignments](docs/concept-b-sundae.md#four-colour-keys-on-indx)
 and that the last three 0.2 mm layers of each key print on its cap.
-Leave the printer profile and NFC pause to the person slicing the parts.
+Check the single-material jobs against the [complete tool list](docs/concept-b-sundae.md#five-tool-setup-for-the-complete-player).
+Only the sole and surround should select tool 5. Leave the printer profile
+and NFC pause to the person slicing the parts.
 
 ### Views and 3D preview
 

@@ -44,7 +44,27 @@ of each colour. Use 1.75 mm filament. Allow extra for feeding, purging and retri
 
 Check that the printer can feed short samples. The skip caps use about 5.65 m
 of yellow, leaving about 2.5 m for loading and purging at the tested settings.
-Size the rest of the player separately.
+
+### Filament for the rest of the player
+
+Suggested Prusament colours for the single-material files are below.
+Choose one tray. Each set of plates or stops includes `previous`, `next`
+and `play_pause`. These general files leave tool selection to the slicer.
+
+| Filament                                                                                      | Parts                                             | Approximate total including keys |
+| --------------------------------------------------------------------------------------------- | ------------------------------------------------- | -------------------------------- |
+| [PETG Mango Yellow](https://www.prusa3d.com/de/produkt/prusament-petg-mango-yellow-1kg/)      | Three `*_plate` switch plates                     | 24.4 g                           |
+| [PETG Ocean Blue](https://www.prusa3d.com/de/produkt/prusament-petg-ocean-blue-1kg/)          | Either tray, `floor`, three `*_stop` travel stops | 314 g                            |
+| [PETG Lipstick Red](https://www.prusa3d.com/de/produkt/prusament-petg-lipstick-red-1kg/)      | `cassette`, `frame`                               | 70 g                             |
+| [PETG Signal White](https://www.prusa3d.com/de/produkt/prusament-petg-signal-white-1kg/)      | `cover`, `esp_clamp`, `jack_bridge`               | 147 g                            |
+| [TPU 95A Jet Black](https://www.prusa3d.com/de/produkt/prusament-tpu-95a-jet-black-500g-nfc/) | `sole`, `surround`                                | 96 g                             |
+
+Estimates cover one player and one cassette, including the three keys above.
+They use the standard tray, solid plates and stops and 20% infill elsewhere.
+Add a margin for loading, supports and retries. One yellow sample is tight
+for both caps and all three plates. Use another sample or print the hidden
+plates in white PETG. Keep TPU separate from PETG and use the correct profile
+for each material. The black TPU is for the two flexible parts only.
 
 ## Mounts and flexible parts
 

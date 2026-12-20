@@ -4,16 +4,55 @@ Sundae · Konzept B | Druckpaket für Prusa CORE One L+ INDX
 Erst einen Prototyp für Erwachsene drucken. Passungen, Haltbarkeit und
 Kindersicherheit sind am realen Aufbau noch zu prüfen.
 
+WERKZEUGE · Ein Gerät mit einer Kassette
+
+Fünf der acht Werkzeugplätze reichen. Plätze 6–8 bleiben frei.
+Alle 3MF-Dateien in diesem INDX-Paket enthalten die Zuordnung für
+PrusaSlicer. Das passende Druckerprofil und die Filamentprofile selbst
+wählen. Die Spulen nach Werkzeugnummer laden oder in der Objektliste
+neu zuordnen. Vor dem Druck die Vorschau nach Werkzeug prüfen.
+
+1 · Prusament PETG Mango Yellow · ca. 24,4 g
+    Kappen für Zurück und Weiter
+    previous_plate, play_pause_plate, next_plate
+    https://www.prusa3d.com/de/produkt/prusament-petg-mango-yellow-1kg/
+
+2 · Prusament PETG Ocean Blue · ca. 314 g
+    Symbole für Zurück und Weiter, floor und genau eine Bodenwanne
+    (tray oder tray-for-3mm-reader-holes)
+    previous_stop, play_pause_stop, next_stop
+    https://www.prusa3d.com/de/produkt/prusament-petg-ocean-blue-1kg/
+
+3 · Prusament PETG Lipstick Red · ca. 70 g
+    Kappe für Play/Pause, cassette und frame
+    https://www.prusa3d.com/de/produkt/prusament-petg-lipstick-red-1kg/
+
+4 · Prusament PETG Signal White · ca. 147 g
+    Symbol für Play/Pause, cover, esp_clamp und jack_bridge
+    https://www.prusa3d.com/de/produkt/prusament-petg-signal-white-1kg/
+
+5 · Prusament TPU 95A Jet Black · ca. 96 g
+    sole (Sohle, ca. 75 g) und surround (Kassetteneinsatz, ca. 21 g)
+    https://www.prusa3d.com/de/produkt/prusament-tpu-95a-jet-black-500g-nfc/
+
+Sohle und Einsatz sind auf den Entwurfsbildern dunkelpetrol und werden
+in diesem Paket schwarz gedruckt. Beide Teile getrennt von den PETG-Teilen
+drucken, damit sie austauschbar bleiben. Für die Tastensymbole PETG verwenden.
+Für die Klarsichtscheibe aus Polycarbonat und den Silikonschaumstreifen
+im Etikettenfach wird kein weiterer Werkzeugplatz benötigt.
+
+Richtwerte aus PrusaSlicer 2.9.2 mit Standardwanne und 0,2-mm-Schichten.
+Jedes Teil außer den Tasten als eigener Druckauftrag. Platten und Anschläge massiv,
+sonst 20 % Infill. Für Zuführweg, Spülen, Stützen, Brim und Fehldrucke
+Reserve einplanen. Eine 25-g-Probe Gelb wird mit den drei Schalterplatten
+knapp. Zweite Probe einplanen oder die verdeckten Platten in weißem
+PETG drucken. Pro weiterer Kassette rund 58 g rotes PETG einplanen.
+
 TASTEN · Empfohlen sind zwei Druckaufträge
 
 Das eigene INDX-Profil mit den passenden Düsen und Filamenten wählen.
 Die beiden Dateien im Ordner 01_Tasten jeweils einzeln importieren.
-Vier PETG-Farben laden. Vorschlag für die Werkzeugplätze in PrusaSlicer
-
-  1  Gold         #FBB633    Kappen der beiden Sprungtasten
-  2  Dunkelpetrol #153644    Symbole der beiden Sprungtasten
-  3  Rot          #EF5035    Kappe der Play/Pause-Taste
-  4  Creme        #FFEFCF    Symbol der Play/Pause-Taste
+Die vier PETG-Werkzeuge wie oben belegen.
 
   01-Skip.3mf         Zurück und Weiter zusammen, 1 → 2 bei Z = 11,6 mm
   02-Play-Pause.3mf   Play/Pause einzeln,         3 → 4 bei Z = 13,2 mm
@@ -28,10 +67,11 @@ Alternative für einen einzigen Druckauftrag
 Im Ordner 03_Alternativen liegt Sundae-INDX-4-Farben.3mf mit allen drei
 Tasten auf einer Platte. Nur eine Variante drucken. Im Test mit PrusaSlicer
 2.9.2 ergab die gemeinsame Platte 62 Werkzeugwechsel, die zwei Aufträge
-jeweils einen. Der konkrete Drucker kann abweichen. Die unveränderten
-Einzeltasten in 03_Alternativen/Einzeltasten belegen jeweils 1 und 2.
+jeweils einen. Der konkrete Drucker kann abweichen. Die Einzeltasten in
+03_Alternativen/Einzeltasten verwenden dieselben Plätze wie die Druckplatten
+(1 und 2 für Zurück und Weiter, 3 und 4 für Play/Pause).
 
-FILAMENT · Prusament PETG, 1,75 mm
+NUR DIE TASTEN · Prusament PETG, 1,75 mm
 
 Für einen Probedruck der drei Tastenkappen mit Symbolen je eine 25-g-Probe
 bestellen. Für einen zweiten Versuch zusätzlich je eine Probe Mango Yellow
@@ -55,10 +95,7 @@ Die Farben nähern sich dem Entwurf an. Lipstick Red ist dunkler, Signal
 White wirkt kühler als Creme. Für die nur 0,6 mm dicken Symbole auf Gelb
 ist schwarzes PETG eine deckendere Alternative zu Ocean Blue.
 
-Für die Bodenwanne und Kassettenauflage bietet sich Ocean Blue an, für
-Kassette und Rahmen Lipstick Red und für den Deckel Signal White. Den
-zusätzlichen Bedarf im Slicer prüfen. Sohle und Einsatz bleiben aus TPU 95A.
-Links zu den 1-kg-Spulen und Angaben zur Berechnung
+Weitere Angaben zur Berechnung und zu den Filamenten
 https://github.com/lipkau/kids-jukebox/blob/{revision}/docs/concept-b-sundae.md#prusament-shopping-list
 
 WEITERE DRUCKTEILE · 02_Teile
@@ -76,7 +113,8 @@ Startwerte für den Probedruck
   zunächst 20 % Infill testen, *_plate und *_stop massiv drucken.
   Sohle und Kassettenschacht-Einsatz separat in TPU 95A mit passendem
   Flex-Profil. Beide bleiben austauschbar. Größtes Teil 196 × 166 mm.
-  Brücken und Passungen in der Vorschau prüfen. Kein Stützmaterial in
+  Lange Brücken in der Vorschau prüfen, vor allem bei cover, cassette,
+  esp_clamp und floor. Kein Stützmaterial in
   geschlossenen Hohlräumen, Feder- und Führungsschlitzen oder im Etikettenkanal.
   Zuerst eine Schalterplatte samt Anschlag prüfen. CHERRY MX2A-11NN von
   oben einclipsen. Die quadratischen Löcher bleiben frei, ohne Kleber.
