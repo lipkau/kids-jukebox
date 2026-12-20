@@ -136,6 +136,15 @@ class Deck:
     module_depth: float = 40
     module_r: float = 4.4
     screw_y: float = 13
+    # Optional Play/Pause bench trial. Keep the four contact pads and outer flange.
+    light_pocket: float = 10.6
+    light_depth: float = 3.4
+    light_port: float = 7.2
+    light_taper: float = 1.6
+    wire_width: float = 3
+    wire_height: float = 1.6
+    diffuser_thickness: float = 1
+    diffuser_inset: float = 1.2
 
     @property
     def sole_rails(self):

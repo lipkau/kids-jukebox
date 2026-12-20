@@ -56,7 +56,13 @@ jobs:
           name: concept-b-3mf
           path: cad/out/sundae2/3mf/
           if-no-files-found: error
-      - name: Prepare the four-colour INDX print package
+      - name: Upload the optional Play/Pause LED bench kit
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: concept-b-led
+          path: cad/out/sundae2/Lichtprobe/
+          if-no-files-found: error
+      - name: Prepare the INDX print package
         env:
           REVISION: ${{ github.event.pull_request.head.sha || github.sha }}
         run: uv run python -m sundae.indx "$REVISION"

@@ -8,6 +8,10 @@ Allow 196 × 166 mm plus any skirt or brim. Print each file once in the material
 Choose **one tray**. For 5 mm reader holes use `PETG/tray.3mf`. For 3 mm holes use
 `variants/tray-for-3mm-reader-holes.3mf` in PETG instead. Check the 27.8 × 25.2 mm mounting centres on the actual PN532 board.
 
+The optional Play/Pause LED trial is a separate CI download, `concept-b-led`.
+It has its own instructions and uses overlapping colour layers. The single
+filament change below applies only to the standard keys in this package.
+
 ## Two-colour keys in PrusaSlicer
 
 Keep each key together as **one object with two parts**. Expand the object in the sidebar to see

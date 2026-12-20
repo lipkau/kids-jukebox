@@ -190,6 +190,46 @@ and stops. For 3 mm PN532 holes, substitute the tray in `03_Alternativen/`.
 The STEP and DXF files under `04_CAD/` are for reference. Set the NFC pause
 manually as described below, even when colour changes are automatic.
 
+### Play/Pause light trial
+
+The standard player has no status light. The **`concept-b-led`** download
+is an optional optical and fit test for adults. The same four files are
+in `03_Alternativen/Lichtprobe/` in `concept-b-indx` and `Lichtprobe/` in
+`concept-b`. Keep these parts off the standard build list.
+
+![Play/Pause section with a stationary LED between the four switches and a moving diffuser](images/concept-b/play-light.svg)
+
+The proposed [Adafruit 1612 NeoPixel Mini Button PCB](https://www.adafruit.com/product/1612)
+sits in the travel stop between the four MX Black switches. Only the cap
+and its co-printed diffuser move. The existing switch plate, switches and
+cover stay unchanged. See [the decision and alternatives](adr/0021-sundae-play-light.md)
+and [German supplier](https://www.berrybase.de/adafruit-neopixel-mini-button-pcb-5er-pack-rgb-pixel-mit-24-bit-farbe-und-konstantstromtreiber).
+
+1. Read `00-Liesmich.txt` for the German instructions. Print
+   `01-Lichttaste.3mf` flange down with Lipstick Red on tool 3 and
+   Signal White on tool 4. Keep both volumes together. **Both colours
+   share layers.** A single manual swap at 13.2 mm won't work here.
+   Inspect the first white bridge at Z = 11.0 mm with 0.2 mm layers.
+   PrusaSlicer flags a long bridge across the 16.8 mm opening.
+2. Hold a small light under the centre at 5 mm from the bottom of the
+   cap, then at 2 mm to mimic a full press. Check contrast with the
+   light off, brightness in daylight, glare and light leaking through
+   the red surface. If necessary try translucent PETG for the Symbol
+   volume on a spare tool. Reject a sagging bridge or separating diffuser.
+3. Print `02-LED-Passprobe.3mf` in solid Ocean Blue PETG on tool 2
+   with the large pocket against the bed. Compare `Lichtprobe.step`
+   with the actual board, solder joints and insulated wires. Adafruit
+   lists both 8 × 10 mm and 9.1 × 9.1 × 3.2 mm. The model assumes a
+   1.4 mm PCB and 1.8 mm emitter. The pocket is 10.6 mm square with
+   a 7.2 mm light opening. The target clearance below the stop is 2 mm.
+   Verify the full 3 mm travel and repeat corner presses on the bench.
+
+**Keep this trial out of the player.** A secure board mount, insulation
+and cable restraint still need design and testing. The proposed feedback
+is a soft invitation to play and two gentle amber pulses after release
+when a command fails. The ESPHome configuration has no LED output or
+playback acknowledgement yet.
+
 ### Individual keys and colour
 
 In the general `concept-b-3mf` download, the individual key 3MFs each contain one object with two aligned volumes, **Cap** on filament 1

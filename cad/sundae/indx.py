@@ -129,17 +129,23 @@ def _write_model(path, model, config, template):
             plate.writestr(entry, ET.tostring(root, encoding="utf-8", xml_declaration=True))
 
 
+def export_single_key(part, path):
+    _plate(part.parent, path, {part.stem: 0}, y=0)
+
+
 def export_plates(source, dest):
     for filename, centres in PLATES.items():
         _plate(source, dest / filename, centres)
     for name in KEY_TOOLS:
-        _plate(source, dest / "03_Alternativen/Einzeltasten" / f"{name}.3mf", {name: 0}, y=0)
+        key = source / f"{name}.3mf"
+        export_single_key(key, dest / "03_Alternativen/Einzeltasten" / key.name)
 
 
 def package(source, dest, revision):
     models = source / "3mf"
     export_plates(models / "PETG", dest)
-    notes = Path(__file__).with_name("indx-de.txt").read_text()
+    shutil.copytree(source / "Lichtprobe", dest / "03_Alternativen/Lichtprobe", dirs_exist_ok=True)
+    notes = Path(__file__).with_name("indx-de.txt").read_text(encoding="utf-8")
     (dest / "00_Druckhinweise.txt").write_text(
         notes.replace("{revision}", revision), encoding="utf-8-sig"
     )

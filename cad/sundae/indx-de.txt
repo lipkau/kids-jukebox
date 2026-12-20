@@ -4,6 +4,13 @@ Sundae · Konzept B | Druckpaket für Prusa CORE One L+ INDX
 Erst einen Prototyp für Erwachsene drucken. Passungen, Haltbarkeit und
 Kindersicherheit sind am realen Aufbau noch zu prüfen.
 
+OPTIONAL · Lichtprobe für die Play/Pause-Taste
+
+03_Alternativen/Lichtprobe/ enthält zwei zusätzliche 3MF-Dateien, die
+STEP-Baugruppe und 00-Liesmich.txt. Nur für einen separaten Versuch am
+Werktisch. Platine und Leitungen sind noch nicht gesichert. Die normale
+Taste bleibt unverändert. Die Mengen unten gelten ohne Lichtprobe.
+
 WERKZEUGE · Ein Gerät mit einer Kassette
 
 Fünf der acht Werkzeugplätze reichen. Plätze 6–8 bleiben frei.

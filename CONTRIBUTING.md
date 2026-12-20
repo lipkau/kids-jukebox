@@ -28,6 +28,16 @@ on the cap when changing the shape. The default assembly uses 5 mm reader holes.
 alternative tray is in `variants/` in the general downloads. The [print notes](cad/sundae/printing.md)
 cover material choice, tray selection and the manual NFC pause.
 
+### Play/Pause light trial
+
+`sundae.build` also writes the separate `concept-b-led` artifact to
+`out/sundae2/Lichtprobe/`. Its STEP assembly contains the switch module
+and clearance envelopes for the pixel and leads. The two 3MF files
+use INDX tools 3 and 4 for the key and 2 for the stop. In PrusaSlicer
+check that the Symbol volume starts at 11.0 mm with 0.2 mm layers
+and shares layers with the cap. Inspect the bridge below the diffuser
+and the sloping roof of the lead channel. See the [bench procedure](docs/concept-b-sundae.md#playpause-light-trial).
+
 ### INDX print package
 
 After `sundae.build`, run this from `cad/` to reproduce the `concept-b-indx` artifact.
@@ -40,6 +50,7 @@ The exporter places the individual key meshes on three layouts in `out/indx/`.
 It also assigns a Prusament swatch and PrusaSlicer tool to each individual file,
 including the alternative tray and keys. Update `FILAMENTS`, `KEY_TOOLS` and
 `PART_TOOLS` in `cad/sundae/indx.py` when changing the material plan.
+The exporter copies the complete light trial to `03_Alternativen/Lichtprobe/`.
 The revision pins the assembly link in the German instructions. CI uses the PR
 head or push SHA. Keep this folder separate from `out/sundae2/` so that the
 generic downloads retain their original file structure.

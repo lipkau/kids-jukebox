@@ -72,12 +72,12 @@ def _assign_volumes(model, mesh, split, colours):
     config.ReadFromBuffer(ET.tostring(root, encoding="utf-8", xml_declaration=True))
 
 
-def _key_mesh(d, name, colours):
+def export_key_3mf(destination, d, name, colours, layers):
     x = d.keys[name]
     placement = Pos(-x, -d.key_y, -d.key_bottom)
     with TemporaryDirectory() as tmp:
         meshes = []
-        for i, shape in enumerate(player.key_layers(d, x)):
+        for i, shape in enumerate(layers):
             stl = Path(tmp) / f"{i}.stl"
             export_print_stl(placement * shape, stl)
             meshes.append(_read_mesh(stl))
@@ -102,19 +102,21 @@ def _key_mesh(d, name, colours):
         + [lib3mf.TriangleProperties(group_id, (second,) * 3)] * len(marks)
     )
     _assign_volumes(model, cap, len(triangles), colours)
-    return model, cap
+    cap.SetName(name)
+    destination.mkdir(parents=True, exist_ok=True)
+    model.QueryWriter("3mf").WriteToFile(str(destination / f"{name}.3mf"))
 
 
 def export_3mf(stl, destination, d, colour):
     name = stl.stem
     if name in d.keys:
         contrast = "#FFEFCF" if name == "play_pause" else "#153644"
-        model, mesh = _key_mesh(d, name, (colour, contrast))
-    else:
-        model, mesh = _read_mesh(stl)
-        group = model.AddBaseMaterialGroup()
-        material = _material(group, name, colour)
-        mesh.SetObjectLevelProperty(group.GetUniqueResourceID(), material)
+        layers = player.key_layers(d, d.keys[name])
+        return export_key_3mf(destination, d, name, (colour, contrast), layers)
+    model, mesh = _read_mesh(stl)
+    group = model.AddBaseMaterialGroup()
+    material = _material(group, name, colour)
+    mesh.SetObjectLevelProperty(group.GetUniqueResourceID(), material)
     mesh.SetName(name)
     destination.mkdir(parents=True, exist_ok=True)
     model.QueryWriter("3mf").WriteToFile(str(destination / f"{name}.3mf"))

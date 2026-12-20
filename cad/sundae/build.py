@@ -16,7 +16,7 @@ from build123d import (
     export_stl,
 )
 
-from . import hardware, player, tape, transport
+from . import hardware, led, player, tape, transport
 from .dims import SIZE, SMALL_HOLES, Deck
 from .printing import export_3mf, export_print_stl
 
@@ -153,6 +153,7 @@ def build(out: Path):
     shutil.copyfile(Path(__file__).with_name("printing.md"), models / "README.md")
     (out / "display" / "colours.json").write_text(json.dumps(colours, indent=2))
     export_step(Compound(children=list(parts.values())), out / "Sundae.step")
+    led.build(out / "Lichtprobe", SIZE)
 
 
 if __name__ == "__main__":

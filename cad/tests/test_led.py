@@ -1,0 +1,107 @@
+"""Bench kit exported separately from the standard player."""
+
+from xml.etree import ElementTree as ET
+from zipfile import ZipFile
+
+import lib3mf
+import pytest
+from build123d import Box, Plane, Pos, Solid, Vector, import_step
+
+from sundae import led, transport
+from sundae.dims import SIZE
+
+
+@pytest.fixture(scope="module")
+def kit(tmp_path_factory):
+    path = tmp_path_factory.mktemp("Lichtprobe")
+    led.build(path, SIZE)
+    notes = (path / "00-Liesmich.txt").read_text(encoding="utf-8-sig")
+    for name in ("01-Lichttaste.3mf", "02-LED-Passprobe.3mf", "Lichtprobe.step"):
+        assert name in notes and (path / name).is_file()
+    return path
+
+
+@pytest.fixture(scope="module")
+def parts(kit):
+    module = import_step(kit / "Lichtprobe.step")
+    assert module.is_valid and len(module.solids()) == 12
+    return {shape.label: shape for shape in module.children}
+
+
+def overlap(a, b):
+    common = a & b
+    return sum(s.volume for s in common.solids()) if common else 0
+
+
+def test_pixel_and_wiring_clear_the_four_switches(parts):
+    d = SIZE
+    fixed = [parts["Travel stop"], parts["Switch plate"], *(parts[f"MX {i}"] for i in range(1, 5))]
+    # Check both published footprints. The 10 mm square also covers 8 x 10 either way.
+    board = Pos(0, d.key_y, d.plate_z + 2.5) * Box(10, 10, 1.4)
+    for envelope in [
+        board,
+        parts["Emitter envelope"],
+        parts["Lead exit"],
+        parts["Solder envelope"],
+    ]:
+        for solid in fixed:
+            assert overlap(solid, envelope) < 1e-5
+    assert d.module_w(0) / 2 < parts["Lead exit"].bounding_box().max.X
+
+
+def test_contact_pads_and_travel(parts):
+    d = SIZE
+    cap, stop = parts["Key"], parts["Travel stop"]
+    for x, y in transport.positions(d, 0):
+        pad = Pos(x, y, d.key_bottom + 1) * Box(4.8, 4.8, 2)
+        assert overlap(cap, pad) == pytest.approx(pad.volume)
+    down = Pos(0, 0, -d.travel) * cap
+    assert overlap(down, stop) < 1e-5
+    assert overlap(Pos(0, 0, -0.1) * down, stop) > 1
+    assert down.bounding_box().min.Z - parts["Emitter envelope"].bounding_box().max.Z >= 1.99
+
+
+def test_diffuser_capture_and_light_path(parts):
+    d = SIZE
+    cap, diffuser, stop = parts["Key"], parts["Diffuser"], parts["Travel stop"]
+    assert overlap(cap, diffuser) < 1e-5
+    for shift in (-0.2, 0.2):
+        assert overlap(cap, Pos(0, 0, shift) * diffuser) > 1
+    # Trace straight paths to the back of the common flange, not a brightness prediction.
+    start = Vector(0, d.key_y, parts["Emitter envelope"].bounding_box().max.Z)
+    for travel in (0, d.travel):
+        down = Pos(0, 0, -travel) * cap
+        z = diffuser.bounding_box().min.Z - travel
+        for x, offset in [(-9, 6), (-9, -6), (-0.6, 0), (3.5, 6), (10, -6)]:
+            ray = Vector(x, d.key_y + offset, z) - start
+            beam = Solid.make_cylinder(0.05, ray.length, plane=Plane(start, z_dir=ray))
+            assert overlap(beam, down) < 1e-5
+            assert overlap(beam, stop) < 1e-5
+
+
+@pytest.mark.parametrize(
+    ("filename", "tools"), [("01-Lichttaste.3mf", [3, 4]), ("02-LED-Passprobe.3mf", [2])]
+)
+def test_indx_light_trial(kit, filename, tools):
+    path = kit / filename
+    model = lib3mf.get_wrapper().CreateModel()
+    reader = model.QueryReader("3mf")
+    reader.SetStrictModeActive(True)
+    reader.ReadFromFile(str(path))
+    assert reader.GetWarningCount() == 0
+    items = model.GetBuildItems()
+    assert items.Count() == 1 and items.MoveNext()
+    mesh = model.GetMeshObjectByID(items.GetCurrent().GetObjectResourceID())
+    assert mesh.IsManifoldAndOriented()
+    with ZipFile(path) as archive:
+        cfg = ET.fromstring(archive.read("Metadata/Slic3r_PE_model.config"))
+        assert [int(m.get("value")) for m in cfg.findall(".//metadata[@key='extruder']")] == tools
+        xml = ET.fromstring(archive.read("3D/3dmodel.model"))
+    heights = [float(v.get("z")) for v in xml.findall(".//{*}vertex")]
+    assert min(heights) == pytest.approx(0)
+    if len(tools) == 2:
+        # The trial's Symbol starts beneath the key face, unlike the standard relief.
+        symbol = cfg.findall("object/volume")[1]
+        triangles = xml.findall(".//{*}triangle")[int(symbol.get("firstid")) :]
+        low = min(heights[int(t.get(v))] for t in triangles for v in ("v1", "v2", "v3"))
+        assert low == pytest.approx(10.8)

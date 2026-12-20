@@ -1,0 +1,71 @@
+SUNDAE   /   KONZEPT B   /   LICHTPROBE 01
+Prusa CORE One L+ INDX · 0,4 mm · 1,75 mm PETG · Optischer Versuch
+
+Nur für Erwachsene auf dem Werktisch. Keine Freigabe für
+Kinder. Die Platine und ihre Leitungen sind noch nicht gesichert.
+Bitte die Teile getrennt vom regulären Drucksatz aufbewahren.
+
+WAS SOLL LEUCHTEN?
+Nur das Play/Pause-Zeichen der mittleren Taste. Ein RGB-Pixel sitzt
+fest im Anschlag zwischen den vier CHERRY MX2A Black. Die Taste bewegt
+sich allein. Das Licht fällt durch einen hohlen Schacht auf die Unterseite
+des mitgedruckten Symbols. Alle drei Zeichen hängen an einer gemeinsamen,
+innen überstehenden Platte. Keine einzelnen Fenster einkleben.
+
+ZUERST DIE LICHTPROBE
+01-Lichttaste.3mf · Werkzeug 3 Lipstick Red, Werkzeug 4 Signal White
+Als ein Objekt mit zwei Volumenkörpern öffnen. Flansch unten, Symbol oben.
+Beide Farben kommen in denselben Schichten vor. Ein einzelner Farbwechsel
+wie bei der normalen Taste reicht nicht. Vorschau nach Werkzeug prüfen.
+Vier Perimeter, 0,20 mm ab der ersten Schicht, fünf Deck- und Bodenschichten,
+20 % Infill. In der Vorschau am Schichtende Z = 11,0 mm die erste weiße
+Brücke ansehen. Freie Spannweite etwa 17 mm. PrusaSlicer 2.9.2 meldet
+lange Brücken. Durchhang und Ablösung am Farbwechsel prüfen. Die Brücke
+muss an beiden Seiten haften. Stützen dürfen den Lichtweg nicht blockieren.
+
+Für den ersten optischen Versuch reicht eine vorhandene kleine Lichtquelle.
+Ihre Mitte 5 mm unter der Unterkante der Taste ausrichten. Den Abstand
+für die gedrückte Stellung auf 2 mm verkleinern. Nicht direkt in die
+Lichtquelle schauen. Bei Tageslicht und wenig Raumlicht prüfen.
+  • Sind Dreieck und beide Balken aus flachem Blickwinkel gut erkennbar?
+  • Bleibt das Zeichen auch bei ausgeschaltetem Licht gut lesbar?
+  • Leuchtet die rote Fläche störend mit? Gibt es einen hellen Punkt?
+  • Sind zwei sanfte, langsame Impulse nach dem Loslassen erkennbar?
+Bei zu wenig Licht nur das Volumen „Symbol“ in PrusaSlicer einem
+lichtdurchlässigen PETG auf Platz 6 zuweisen und die Taste erneut testen.
+Zuerst vorhandene Reste verwenden. Keine neue Spule auf Verdacht bestellen.
+
+DANN DIE PASSUNG
+02-LED-Passprobe.3mf · Werkzeug 2 Ocean Blue
+Anschlag mit Tasche nach unten und flacher Druckfläche auf dem Bett.
+Vier Perimeter, 0,20 mm ab der ersten Schicht, 100 % geradlinige Füllung.
+Nur für die mittlere Taste. Die ursprüngliche Schalterplatte bleibt unverändert.
+Tasche 10,6 × 10,6 mm, 3,4 mm tief bis zur Schräge. Lichtöffnung 7,2 × 7,2 mm.
+Der Kabelkanal verläuft nach rechts zwischen den zwei Schalterreihen.
+An der Unterseite ist er 3,0 mm breit und 1,6 mm hoch bis zur Schräge.
+
+Vorschlag für die Passprobe: Adafruit NeoPixel Mini Button PCB, Nr. 1612.
+Ein Modul pro Gerät. Die Produktbeschreibung nennt 8 × 10 mm und die
+technischen Daten 9,1 × 9,1 × 3,2 mm. Vor dem Einbau das gelieferte Teil
+inklusive Lötstellen und Kabeln messen. Der STEP-Entwurf zeigt die zweite
+Angabe mit angenommener Aufteilung von 1,4 mm Platine und 1,8 mm LED.
+Die vorgesehene Oberkante liegt 2 mm unter dem Anschlag. Das ist ein
+Zielwert und keine nachgewiesene Passung der gelieferten Platine.
+
+Lichtprobe.step ist ein CAD-Modell der mittleren Taste mit Schaltern,
+Platte, Anschlag und vereinfachten Platzhaltern für die Elektronik.
+Kabelausgang und Lötbereich sind vereinfacht dargestellt. Schrauben,
+Fassung für die Platine, Isolation und Zugentlastung noch nicht enthalten.
+Vor einem Einbau braucht die Platine einen passenden Halter, der nur
+den Platinenrand trägt. Keine Kraft auf LED oder Lötstellen übertragen.
+Kein G-Code, keine Maschinenprofile und keine Firmware im Paket.
+
+Bauteil und Maße
+https://www.adafruit.com/product/1612
+https://www.berrybase.de/adafruit-neopixel-mini-button-pcb-5er-pack-rgb-pixel-mit-24-bit-farbe-und-konstantstromtreiber
+
+Ausgangsmodell der Lichtprobe (ohne LED)
+https://github.com/lipkau/kids-jukebox/tree/107fba8e6c3c48d381dbce8875f215aeacc8d0c8/cad/sundae
+© 2026 Oliver Lipkau | CC BY-SA 4.0 | https://creativecommons.org/licenses/by-sa/4.0/
+Änderungen für die Lichtprobe: Lichtschacht und gemeinsame Symbolplatte
+in der Play/Pause-Taste, LED-Tasche und Kabelkanal im Anschlag.
