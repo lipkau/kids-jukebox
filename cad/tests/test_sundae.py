@@ -8,16 +8,11 @@ import lib3mf
 import pytest
 from build123d import Box, Pos, Rot, export_stl
 
-from sundae.build import COLOURS, hardware_parts, on_bed, printed
+from sundae.build import COLOURS, on_bed
 from sundae.dims import SIZE, SMALL_HOLES
 from sundae.hardware import reader
 from sundae.player import pin, tray
 from sundae.printing import export_3mf, snap_stl_zeros
-
-
-@pytest.fixture(scope="module")
-def parts():
-    return printed(SIZE) | hardware_parts(SIZE)
 
 
 def overlap(a, b):
@@ -54,7 +49,8 @@ def test_retention_and_stops(parts):
     d = SIZE
     for name in d.keys:
         cap = parts[name]
-        assert overlap(Pos(0, 0, 0.5) * cap, parts["cover"]) > 1
+        keeper = "halo_mask" if name == "play_pause" else "cover"
+        assert overlap(Pos(0, 0, 0.5) * cap, parts[keeper]) > 1
         down = Pos(0, 0, -d.travel) * cap
         for other in ("tray", "cover", name + "_stop", name + "_plate"):
             assert overlap(down, parts[other]) < 1e-5
@@ -299,7 +295,10 @@ def test_tilted_press_reaches_a_switch_before_overload():
     assert d.preload + d.travel + d.stop_step <= 3.4 + 1e-6
 
 
-@pytest.mark.parametrize("name", ["cassette", "surround", "sole", "tray", "cover"])
+@pytest.mark.parametrize(
+    "name",
+    ["cassette", "surround", "sole", "tray", "cover", "halo_left", "halo_right", "halo_mask"],
+)
 def test_printable_3mf_round_trip(tmp_path, parts, name):
     part = on_bed(name, parts[name])
     stl = tmp_path / f"{name}.stl"
@@ -326,7 +325,7 @@ def test_printable_3mf_round_trip(tmp_path, parts, name):
     assert box.MinCoordinate[2] == pytest.approx(0, abs=1e-5)
 
 
-@pytest.mark.parametrize("name", ["floor", "cassette"])
+@pytest.mark.parametrize("name", ["floor", "cassette", "halo_mask"])
 def test_inverted_print_has_exactly_shared_stl_edges(tmp_path, parts, name):
     path = tmp_path / f"{name}.stl"
     export_stl(on_bed(name, parts[name]), path, tolerance=0.025, angular_tolerance=0.16)

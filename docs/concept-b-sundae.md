@@ -34,8 +34,10 @@ The three narrow red blocks just behind the keys show clearance for the inline c
 | 3 pairs      | [JST RCY two-pole inline connectors](https://www.jst-mfg.com/product/pdf/eng/eRCY.pdf) with matching terminated leads                   | One per key. Check each mated pair fits a 24 × 7 × 5 mm envelope. Use one 2.5 mm cable tie per pair                |
 | 1            | [Same Sky PJ-005A](https://www.sameskydevices.com/product/resource/pj-005a.pdf)                                                         | 5/16-32 bush, 10.8 mm shoulder, 2 mm centre pin. Check the May 2026 drawing                                        |
 | 1            | [Mean Well GST18E05-P1J](https://www.meanwell.com/Upload/PDF/GST18E/GST18E-SPEC.PDF)                                                    | Regulated 5 V, centre positive. P1J barrel 5.5 × 2.1 mm, 11 ± 0.5 mm long                                          |
-| 18           | [M3 × 5.7 brass heat-set inserts](https://www.cnckitchen.com/blog/are-our-heat-set-insert-datasheets-wrong)                             | 4 mm bores. Calibrate on scrap first                                                                               |
-| 18           | M3 low-head screws (DIN 7984), heads up to Ø5.6 × 2.4 mm                                                                                | 8 × 25 mm shell, 6 × 16 mm switch modules, 2 × 16 mm jack, 2 × 10 mm controller                                    |
+| 22           | [M3 × 5.7 brass heat-set inserts](https://www.cnckitchen.com/blog/are-our-heat-set-insert-datasheets-wrong)                             | 4 mm bores. Calibrate on scrap first                                                                               |
+| 22           | M3 low-head screws (DIN 7984), heads up to Ø5.6 × 2.4 mm                                                                                | 8 × 25 mm shell, 6 × 16 mm switch modules, 2 × 16 mm jack, 2 × 10 mm controller, 4 × 6 mm halo                     |
+| 1            | [3 mm LED acrylic](https://www.polyvantis-shop.com/de/produkte/plexiglas/plexiglas-led/plwh14-gt-3-00.html)                             | Machine the [halo](#stationary-playpause-halo) from a 70 × 42 mm blank                                             |
+| 2            | [Adafruit 2970](https://www.adafruit.com/product/2970) two-pixel sections                                                               | Four RGB pixels total. See fit assumptions below                                                                   |
 | Per cassette | Ø25 mm NFC sticker, e.g. NTAG213, up to 0.4 mm thick                                                                                    | Non-metallic, in a closed Ø27 × 1 mm pocket                                                                        |
 | Per cassette | Clear polycarbonate, 94 × 42 × 1.5 mm, R2 corners                                                                                       | Cut to the lens DXF and deburr                                                                                     |
 | Per cassette | Printed 97 × 39 mm insert and resilient strip                                                                                           | 0.3 mm finished stock. Soft silicone foam wiper 3 × 32 × 1.2 mm including adhesive                                 |
@@ -65,7 +67,7 @@ Match the part numbers above and measure the delivered boards before printing.
   [HOKOSIL](https://www.hokosil.de/Silikonschaum-Sonderprofile) takes enquiries for custom foam strips.
 - For the fasteners, select [standard M3 inserts](https://www.3djake.de/cnc-kitchen/gewindeeinsatz-m3-standard)
   and [DIN 7984 low-head screws](https://www.rosentaler-schrauben.de/Befestigungstechnik/Schrauben/Innensechskant-Schrauben/DIN-7984-Zylinderkopf-mit-Innensechskant-niedriger-Kopf/)
-  in all three lengths.
+  in the lengths listed above. Omit four inserts and all 6 mm screws with the unlit lid.
 
 ### Prusament shopping list
 
@@ -94,11 +96,11 @@ the cream. The marks are only 0.6 mm thick, so check the contrast on the cap.
 If you have black PETG, try it in place of Ocean Blue for the skip symbols.
 [Jet Black](https://www.prusa3d.com/de/produkt/prusament-petg-jet-black-25g-sample/) is more opaque.
 
-### Five-tool setup for the complete player
+### Six-tool setup for the complete player
 
 Keep the four PETG colours loaded and use tool 5 for **Prusament TPU 95A Jet Black**.
 The sole and cassette surround shown in dark teal in the renders will print black.
-The [eight-tool INDX](https://www.prusa3d.com/product/prusa-core-one-l-indx-8-tool/) can leave slots 6–8 free. Each 3MF in
+The [eight-tool INDX](https://www.prusa3d.com/product/prusa-core-one-l-indx-8-tool/) has room for black PETG on tool 6. Leave slots 7–8 free. Each 3MF in
 `concept-b-indx` includes the suggested tool assignments and material swatches.
 Select the printer and filament profiles yourself. Check the tool numbers in
 Preview, including the tray variant. The general `concept-b-3mf` download keeps
@@ -111,15 +113,15 @@ its original single-part files and two-tool key assignments.
 | 3    | [PETG Lipstick Red](https://www.prusa3d.com/de/produkt/prusament-petg-lipstick-red-1kg/)      | Play/Pause cap, `cassette` and `frame`                                  | ~70 g    |
 | 4    | [PETG Signal White](https://www.prusa3d.com/de/produkt/prusament-petg-signal-white-1kg/)      | Play/Pause symbol, `cover`, `esp_clamp` and `jack_bridge`               | ~147 g   |
 | 5    | [TPU 95A Jet Black](https://www.prusa3d.com/de/produkt/prusament-tpu-95a-jet-black-500g-nfc/) | `sole` and `surround`, printed separately from the PETG parts           | ~96 g    |
+| 6    | [PETG Jet Black](https://www.prusa3d.com/de/produkt/prusament-petg-jet-black-25g-sample/)     | `halo_mask`, `halo_left` and `halo_right`                               | ~3 g     |
 
 Each wildcard covers `previous`, `play_pause` and `next`. The two TPU parts
 stay replaceable. Use the [Prusament TPU 95A guide](https://help.prusa3d.com/article/prusament-tpu-95a-material-guide_899653)
-for the print surface and profile. The clear lens is cut from polycarbonate,
-and the label wiper is silicone foam. Neither needs a tool slot.
+for the print surface and profile. The cassette lens, wiper and machined acrylic ring need no tool slot.
 
 The estimates include the keys, standard tray and one cassette for **one player**.
 They use separate jobs for each non-key part, 100% infill for switch plates
-and stops and 20% elsewhere. The other settings are listed above.
+and stops, solid black PETG for the three halo parts and 20% elsewhere. The other settings are listed above.
 [TPU density is 1.25 g/cm³](https://storage.googleapis.com/prusa3d-content-prod-14e8-wordpress-prusament-prod/2025/05/80316f6d-tds-prusament_tpu_95a_en-1.pdf#page=2).
 Allow extra for loading, purging, supports, brims and failed prints.
 A single 25 g yellow sample leaves little margin for the three plates.
@@ -152,16 +154,17 @@ flagged long bridges on `cover`, `cassette`, `esp_clamp` and `floor`. The grille
 grooves are blind. Keep supports out of the detent gaps, label channel and tag
 pocket. Pilot the fit on one outer key module and one cassette first.
 
-| Parts                      | Material and build face                                       | Check                                                          |
-| -------------------------- | ------------------------------------------------------------- | -------------------------------------------------------------- |
-| tray, cover                | Ocean Blue PETG bottom down, Signal White PETG face down      | Jack bore, posts, 9.44 mm rail roofs and 3.2 mm grille bridges |
-| sole                       | 95A TPU, table side down                                      | All 14 dovetails and two catches intact                        |
-| floor                      | Rigid dark PETG, tape side down                               | 12.6 mm bridge and four locating tabs underneath               |
-| surround                   | 95A TPU, flange down                                          | Four guide ramps and clear 1.8 mm slots behind the bows        |
-| cassette, frame            | Lipstick Red PETG, label side down and face down respectively | Pause in the core. Keep the two label ports clear              |
-| previous, play_pause, next | PETG, flanges down                                            | See the two-colour instructions below                          |
-| three plates, three stops  | Solid PETG, flat backs down                                   | Square cutouts 14.1 mm. Verify all switch clips engage         |
-| esp_clamp, jack_bridge     | PETG, strap flat and fork upside down                         | Bridge the 2.6 mm channels. Check solder clearance             |
+| Parts                            | Material and build face                                       | Check                                                          |
+| -------------------------------- | ------------------------------------------------------------- | -------------------------------------------------------------- |
+| tray, cover                      | Ocean Blue PETG bottom down, Signal White PETG face down      | Jack bore, posts, 9.44 mm rail roofs and 3.2 mm grille bridges |
+| sole                             | 95A TPU, table side down                                      | All 14 dovetails and two catches intact                        |
+| floor                            | Rigid dark PETG, tape side down                               | 12.6 mm bridge and four locating tabs underneath               |
+| surround                         | 95A TPU, flange down                                          | Four guide ramps and clear 1.8 mm slots behind the bows        |
+| cassette, frame                  | Lipstick Red PETG, label side down and face down respectively | Pause in the core. Keep the two label ports clear              |
+| previous, play_pause, next       | PETG, flanges down                                            | See the two-colour instructions below                          |
+| halo_mask, halo_left, halo_right | Solid black PETG, flat sides down, openings up                | Check the 0.5 mm fences and both pairs of ports                |
+| three plates, three stops        | Solid PETG, flat backs down                                   | Square cutouts 14.1 mm. Verify all switch clips engage         |
+| esp_clamp, jack_bridge           | PETG, strap flat and fork upside down                         | Bridge the 2.6 mm channels. Check solder clearance             |
 
 For repeated servicing, the plate DXFs also allow accurately cut 1.6 mm insulating
 sheet. Measure actual thickness. A variation here changes switch preload.
@@ -170,7 +173,7 @@ flange. Keep each plate paired with its stop. The centre pair is wider.
 
 ### Four-colour keys on INDX
 
-Use your own 0.4 mm INDX profile with the [five-tool setup](#five-tool-setup-for-the-complete-player). The
+Use your own 0.4 mm INDX profile with the [six-tool setup](#six-tool-setup-for-the-complete-player). The
 `concept-b-indx` archive includes German instructions in `00_Druckhinweise.txt`.
 Print the two files in `01_Tasten/` as separate jobs. Leave the parts
 of each key together. Check the tool colours in Preview before printing.
@@ -190,45 +193,75 @@ and stops. For 3 mm PN532 holes, substitute the tray in `03_Alternativen/`.
 The STEP and DXF files under `04_CAD/` are for reference. Set the NFC pause
 manually as described below, even when colour changes are automatic.
 
-### Play/Pause light trial
+### Stationary Play/Pause halo
 
-The standard player has no status light. The **`concept-b-led`** download
-is an optional optical and fit test for adults. The same four files are
-in `03_Alternativen/Lichtprobe/` in `concept-b-indx` and `Lichtprobe/` in
-`concept-b`. Keep these parts off the standard build list.
+![The fixed ring around the solid Play key, shown lit](images/concept-b/halo.png)
 
-![Play/Pause section with a stationary LED between the four switches and a moving diffuser](images/concept-b/play-light.svg)
+Use the **standard** Play/Pause key, four switches, plate and stop. A single
+stepped ring sits flush in the lid. The key moves through it with 0.55 mm
+nominal clearance per side. The fixed aperture remains visible over the
+3 mm centre stroke. The rendering illustrates the intention. The brightness
+of the corners and the far edges still needs testing.
 
-The proposed [Adafruit 1612 NeoPixel Mini Button PCB](https://www.adafruit.com/product/1612)
-sits in the travel stop between the four MX Black switches. Only the cap
-and its co-printed diffuser move. The existing switch plate, switches and
-cover stay unchanged. See [the decision and alternatives](adr/0021-sundae-play-light.md)
-and [German supplier](https://www.berrybase.de/adafruit-neopixel-mini-button-pcb-5er-pack-rgb-pixel-mit-24-bit-farbe-und-konstantstromtreiber).
+**Choose one cover before printing.** The new `cover` relies on the halo
+stack to retain Play, even with no electrical power. For a player without
+the ring use `variants/cover-unlit.3mf` (`03_Alternativen/cover-unlit.3mf`
+on INDX) and omit the three `halo_*` prints, four extra fasteners and optics.
+Never use the wider aperture empty. See [ADR 0022](adr/0022-sundae-halo.md).
 
-1. Read `00-Liesmich.txt` for the German instructions. Print
-   `01-Lichttaste.3mf` flange down with Lipstick Red on tool 3 and
-   Signal White on tool 4. Keep both volumes together. **Both colours
-   share layers.** A single manual swap at 13.2 mm won't work here.
-   Inspect the first white bridge at Z = 11.0 mm with 0.2 mm layers.
-   PrusaSlicer flags a long bridge across the 16.8 mm opening.
-2. Hold a small light under the centre at 5 mm from the bottom of the
-   cap, then at 2 mm to mimic a full press. Check contrast with the
-   light off, brightness in daylight, glare and light leaking through
-   the red surface. If necessary try translucent PETG for the Symbol
-   volume on a spare tool. Reject a sagging bridge or separating diffuser.
-3. Print `02-LED-Passprobe.3mf` in solid Ocean Blue PETG on tool 2
-   with the large pocket against the bed. Compare `Lichtprobe.step`
-   with the actual board, solder joints and insulated wires. Adafruit
-   lists both 8 × 10 mm and 9.1 × 9.1 × 3.2 mm. The model assumes a
-   1.4 mm PCB and 1.8 mm emitter. The pocket is 10.6 mm square with
-   a 7.2 mm light opening. The target clearance below the stop is 2 mm.
-   Verify the full 3 mm travel and repeat corner presses on the bench.
+![The stepped diffuser, black mask, two LED strips, removable carriers and four screws](images/concept-b/halo-stack.png)
 
-**Keep this trial out of the player.** A secure board mount, insulation
-and cable restraint still need design and testing. The proposed feedback
-is a soft invitation to play and two gentle amber pulses after release
-when a command fails. The ESPHome configuration has no LED output or
-playback acknowledgement yet.
+The **`concept-b-led`** download contains just the lid, key, mask and two
+carriers as INDX 3MFs, the cutting files, a STEP assembly and German notes.
+These are copies of parts from the main build. Print them once. The same
+kit is in `05_Halo/` on INDX and `Lichtprobe/` in `concept-b`.
+Discard the old light-through-symbol trial files.
+
+![Cut through a side port showing the shoulder, mask and LED tray](images/concept-b/play-light.svg)
+
+1. **Make the optic.** Use the [3 mm WH14 sample](https://www.polyvantis-shop.com/de/produkte/plexiglas/plexiglas-led/plwh14-gt-3-00.html)
+   for a transmission trial. The 100 × 75 mm sheet fits one 70 × 42 mm blank
+   with room to hold the stock. Measure the thickness first. Use `halo.step`
+   as the master. Both DXFs use the ring centre as origin. Cut the perimeter
+   and opening in `halo-blank.dxf`. From the visible side, machine **outside**
+   the `halo-step.dxf` line to a depth of 1.4 mm, leaving 1.6 mm shoulders
+   and both light tabs. Keep the centre rim at full thickness. Round the
+   upper inside edge R1 and deburr. A through-cut of both files destroys
+   the tabs. Dry-fit for a level surface and a free key before assembly.
+2. **Prepare the LED carriers.** Cut two two-pixel sections of
+   [Adafruit 2970](https://www.adafruit.com/product/2970) on the marked lines.
+   Remove the sleeve. The model uses 7.5 mm wide flex, 144 pixels/m and
+   nominal 13.89 mm section length. Compare actual cut ends, components,
+   insulated joints and pad access with `Lichtprobe.step`. The 0.6 mm flex,
+   3.5 × 3.5 × 1.7 mm emitters and 3.6 × 1.4 mm lead bundles are fit assumptions. The two 0.5 mm guide rails on each carrier should
+   print as continuous lines for five layers. Reject missing or split rails.
+   Solder and insulate off the plastic. Feed the wires down the end slots.
+   Reject any strip that buckles, loads a solder pad or presses on an LED.
+3. **Assemble face down.** Fit the four additional M3 inserts before the
+   acrylic. Seat the shoulder against the inside ledge, followed by the
+   flat side of the solid black mask. Its four light wells face into the case.
+   Lay each strip LEDs up in its carrier, then offer it to the mask LEDs
+   towards the ring. Point the offset screw holes towards Play. Secure
+   each carrier with two M3 × 6 mm low-head screws. The ends bear on the
+   mask. Check the narrow clearance to each moving flange (0.6 mm nominal).
+   The screw heads and bosses should seat without flexing the carriers.
+   No glue holds the ring or the strips. Service the stack from inside.
+4. **Test before closing.** Check the lead exits between the switch banks,
+   add strain relief to the insulated harness and leave slack for lid removal.
+   The STEP shows only the exits. Keep leads clear of screw heads and caps.
+   Check the opaque mask, ring and strips for movement. Inspect for cracking
+   around the tabs and confirm full return at every edge of all three keys.
+   Recheck after the wear and drop tests. Reject loose parts or rubbing.
+
+Bench-test all four pixels with a suitable external controller, first at
+low brightness. Check each corner in daylight, the red cap and white lid
+for bleed, and the light during a held press. A diffusing sheet may show
+four bright spots and dark long sides. Try a clear guide with a frosted
+exit face if the sample fails. Do this before ordering more stock. The
+proposed error signal is two gentle amber pulses. The current ESPHome
+configuration has no LED output or playback acknowledgement. Leave the
+strip disconnected from the player until its driver, power budget, wiring
+restraint and thermal behaviour have been checked.
 
 ### Individual keys and colour
 
@@ -302,9 +335,10 @@ The switch housings pass through the plate. A bar across a hole would block one.
 No Omron switch, glue or hot-swap socket is needed. The two electrical pins are
 wired directly and the whole bank unplugs for service.
 
-1. Fit the threaded inserts flush before fitting electronics. Eight go in the
-   cover, six in the key plinths, two in the controller posts and two at the jack.
-   Check the tip of each screw clears the blind end. Dry assemble first.
+1. Fit the threaded inserts flush before fitting electronics. Twelve go in the
+   halo cover (eight for the shell and four for the carriers), six in the key plinths, two in the controller posts and two at the jack.
+   Check the tip of each screw clears the blind end. Dry assemble first. Fit the
+   [stationary ring and carriers](#stationary-playpause-halo) before closing the lid.
 2. Press each switch down from the top until both clips engage under the plate
    and its flange seats flat. Reject loose or partly latched switches. Dry fit
    the stop above the flanges. Wire the two contact pins of each group
@@ -341,7 +375,7 @@ wired directly and the whole bank unplugs for service.
    of the tray supports, recess towards the keys. Check that the floor sits
    flat and cannot slide out of alignment. Allow 0.3 mm clearance per side.
    Its two small rings limit reader lift. Fit the TPU surround over it. Put each key
-   on its four stems and lower the cover over the six wall-backed alignment
+   on its four stems. Check the lid harness for slack and lower the cover over the six wall-backed alignment
    tongues. Check for free return, then fasten the shell from underneath.
    Check all eight heads sit below the surface before fitting the sole.
 
@@ -460,6 +494,8 @@ after any change to the material or spring geometry.
 
 ## Prototype acceptance
 
+- Check the halo sits level without movement, sharp edges or fractures. Verify
+  the wires stay clear and the ring stays captive with the player inverted.
 - Use a force gauge and a rounded probe at the centre, all edge midpoints
   and all corners of each key. Target one event per push, 1–3.5 N to operate,
   full return and no neighbour activation. Test rolls, simultaneous presses and

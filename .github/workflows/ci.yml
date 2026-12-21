@@ -56,7 +56,13 @@ jobs:
           name: concept-b-3mf
           path: cad/out/sundae2/3mf/
           if-no-files-found: error
-      - name: Upload the optional Play/Pause LED bench kit
+      - name: Render the assembly and collect the labels
+        run: |
+          uv run --python 3.13 --script render_sundae.py --width 700 --samples 4
+          cp -r ../docs/labels out/sundae2/
+          cp sundae/label.svg out/sundae2/labels/
+          cp out/sundae2/halo{,-stack}.png out/sundae2/Lichtprobe/
+      - name: Upload the stationary Play/Pause halo kit
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: concept-b-led
@@ -71,11 +77,6 @@ jobs:
           name: concept-b-indx
           path: cad/out/indx/
           if-no-files-found: error
-      - name: Render the assembly and collect the labels
-        run: |
-          uv run --python 3.13 --script render_sundae.py --width 700 --samples 4
-          cp -r ../docs/labels out/sundae2/
-          cp sundae/label.svg out/sundae2/labels/
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: concept-b
