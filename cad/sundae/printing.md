@@ -5,12 +5,21 @@ profiles at 100% scale. There is no embedded G-code. **Add the NFC pause manuall
 
 Start with a 0.4 mm nozzle, 0.2 mm layers including the first, four walls and five top and bottom layers.
 Allow 196 × 166 mm plus any skirt or brim. Print each file once in the material named by its folder.
-Choose **one tray**. For 5 mm reader holes use `PETG/tray.3mf`. For 3 mm holes use
+Choose **one lid and one tray**. For 5 mm reader holes use `PETG/tray.3mf`. For 3 mm holes use
 `variants/tray-for-3mm-reader-holes.3mf` in PETG instead. Check the 27.8 × 25.2 mm mounting centres on the actual PN532 board.
 
-The optional Play/Pause LED trial is a separate CI download, `concept-b-led`.
-It has its own instructions and uses overlapping colour layers. The single
-filament change below applies only to the standard keys in this package.
+## Choose one lid
+
+For the stationary halo, print `PETG/cover.3mf` face down. Print `halo_mask`,
+`halo_left` and `halo_right` in solid black PETG, flat sides down. Check the
+0.5 mm fences and four light ports in Preview. Machine the ring from 3 mm
+acrylic. Both DXFs share the origin. Cut `halo-blank.dxf` through and mill
+**outside** `halo-step.dxf` 1.4 mm deep from the top. Round the inner edge
+R1. See `halo.step` and the German notes in `concept-b-led`.
+
+**Never leave the enlarged opening empty.** The mask retains the key.
+For an unlit build use `variants/cover-unlit.3mf` instead of `PETG/cover.3mf`
+and omit all three `halo_*` parts and the acrylic. Both lids take the same keys.
 
 ## Two-colour keys in PrusaSlicer
 
@@ -61,10 +70,11 @@ and `play_pause`. These general files leave tool selection to the slicer.
 | [PETG Ocean Blue](https://www.prusa3d.com/de/produkt/prusament-petg-ocean-blue-1kg/)          | Either tray, `floor`, three `*_stop` travel stops | 314 g                            |
 | [PETG Lipstick Red](https://www.prusa3d.com/de/produkt/prusament-petg-lipstick-red-1kg/)      | `cassette`, `frame`                               | 70 g                             |
 | [PETG Signal White](https://www.prusa3d.com/de/produkt/prusament-petg-signal-white-1kg/)      | `cover`, `esp_clamp`, `jack_bridge`               | 147 g                            |
+| [PETG Jet Black](https://www.prusa3d.com/de/produkt/prusament-petg-jet-black-25g-sample/)     | `halo_mask`, `halo_left`, `halo_right`            | ~3 g                             |
 | [TPU 95A Jet Black](https://www.prusa3d.com/de/produkt/prusament-tpu-95a-jet-black-500g-nfc/) | `sole`, `surround`                                | 96 g                             |
 
 Estimates cover one player and one cassette, including the three keys above.
-They use the standard tray, solid plates and stops and 20% infill elsewhere.
+They use the standard tray, solid plates, stops and halo parts, and 20% infill elsewhere.
 Add a margin for loading, supports and retries. One yellow sample is tight
 for both caps and all three plates. Use another sample or print the hidden
 plates in white PETG. Keep TPU separate from PETG and use the correct profile

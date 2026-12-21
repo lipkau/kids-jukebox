@@ -80,7 +80,7 @@ def mouth(d, expansion=0):
     return Pos(0, d.tape_y) * profile
 
 
-def _cap(d, x, offset, z, height):
+def cap_profile(d, x, offset, z, height):
     width = d.skip_w if x else d.play_w
     return pad(x, d.key_y, z, width + 2 * offset, d.key_d + 2 * offset, d.key_r + offset, height)
 
@@ -90,7 +90,7 @@ def cover(d: Deck):
     underside = d.height - d.skin
     part -= Pos(0, 0, underside - 1) * extrude(mouth(d, d.border + d.liner_gap), d.skin + 2)
     for x in d.keys.values():
-        part -= _cap(d, x, d.key_clearance, underside - 1, d.skin + 2)
+        part -= cap_profile(d, x, d.key_clearance, underside - 1, d.skin + 2)
     holes = [e for e in level(part, d.height) if abs(e.center().X) < 82 and abs(e.center().Y) < 78]
     part = fillet(holes, 1)
     cutters = []
@@ -212,8 +212,10 @@ def sole(d: Deck):
 def key_layers(d: Deck, x: float):
     z = d.height + d.key_proud + (0 if x else d.play_extra)
     shoulder = d.height - d.skin
-    body = _cap(d, x, 0, shoulder, z - shoulder)
-    body = fillet(level(body, z), d.key_round) + _cap(d, x, d.key_lip, d.key_bottom, d.key_base)
+    body = cap_profile(d, x, 0, shoulder, z - shoulder)
+    body = fillet(level(body, z), d.key_round) + cap_profile(
+        d, x, d.key_lip, d.key_bottom, d.key_base
+    )
     triangle = Polygon((-5.6, -7.8), (6.4, 0), (-5.6, 7.8), align=None)
     triangle = fillet(triangle.vertices(), 1.25)
     bar = RectangleRounded(3.6, 14.4, 1.3)
