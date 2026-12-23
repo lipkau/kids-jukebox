@@ -26,7 +26,7 @@ PrusaSlicer reads its part names and filament numbers from triangle ranges
 in `Metadata/Slic3r_PE_model.config`. Keep the interface flush and the symbol
 on the cap when changing the shape. The default assembly uses 5 mm reader holes. The
 alternative tray is in `variants/` in the general downloads. The [print notes](cad/sundae/printing.md)
-cover material choice, tray selection and the manual NFC pause.
+cover material choice, tray selection and the two stored print pauses.
 
 ### Stationary Play/Pause halo
 
@@ -61,7 +61,7 @@ Each key should expand into a cap and a symbol. Verify the [tool assignments](do
 and that the last three 0.2 mm layers of each key print on its cap.
 Check the single-material jobs against the [complete tool list](docs/concept-b-sundae.md#six-tool-setup-for-the-complete-player).
 Only the sole and surround should select tool 5. The three halo prints use tool 6. Leave the printer profile
-and NFC pause to the person slicing the parts.
+to the person slicing the parts. `cassette` and `frame` keep the pause stored by `printing.pauses`.
 
 ### Views and 3D preview
 

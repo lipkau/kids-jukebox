@@ -1,7 +1,7 @@
 # ADR 0014 · Replaceable art and keyed cassettes for Sundae
 
 Status: accepted for Concept B, 2026-12-16. Implements
-[ADR 0012](0012-reusable-media.md).
+[ADR 0012](0012-reusable-media.md). Extended by [ADR 0023](0023-sundae-cassette-joint.md).
 
 ## Decision
 

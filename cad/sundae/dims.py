@@ -71,11 +71,25 @@ class Deck:
     sticker_thickness: float = 0.4
     sticker_skin: float = 2
     frame: float = 4
+    # Square-cut clear pane, dropped into the frame at a print pause.
     window_w: float = 94
     window_d: float = 42
     window_y: float = 5
     lens: float = 1.5
-    card: float = 0.3
+    pane_clear: float = 0.1
+    pane_margin: float = 0.3
+    # 120-150 g/m² card. The space under the pane and both side openings share one height.
+    card: float = 0.2
+    card_gap: float = 0.4
+    card_w: float = 40
+    port_w: float = 12
+    wiper_x: float = 49.5
+    # Glued joint: a frame tongue in a core groove, with glue on its walls and floor.
+    groove_inset: float = 1.9
+    groove_w: float = 2.0
+    groove_depth: float = 2.8
+    tongue_clear: float = 0.2
+    tongue_h: float = 2.4
     shoe: float = 3.2
     shoe_y: float = -25
     shoe_w: float = 68
@@ -218,6 +232,11 @@ class Deck:
     def pause(self):
         # The cassette prints with its label face down.
         return self.tape_h - self.frame - self.sticker_skin
+
+    @property
+    def pane_pause(self):
+        # The frame prints face down. Its ledge covers the pane above this height.
+        return self.frame - self.card_gap
 
 
 SIZE = Deck()

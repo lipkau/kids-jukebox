@@ -14,7 +14,7 @@ force, RF, electrical or child-use tests have been performed.
 
 This design implements the [shared brief](design-brief.md). The cassette loads flat.
 Side detents in a replaceable surround grip the cassette. The tag is sealed in the
-cassette independently of the picture. See the decisions on [media](adr/0014-sundae-cassette.md),
+cassette independently of the picture. See the decisions on [media](adr/0014-sundae-cassette.md), [the cassette joint](adr/0023-sundae-cassette-joint.md),
 [power](adr/0015-sundae-power.md), [key travel](adr/0016-sundae-keys.md), [servicing](adr/0017-sundae-service.md)
 and [two-colour printing](adr/0018-sundae-key-colours.md).
 
@@ -39,8 +39,8 @@ The three narrow red blocks just behind the keys show clearance for the inline c
 | 1            | [3 mm LED acrylic](https://www.polyvantis-shop.com/de/produkte/plexiglas/plexiglas-led/plwh14-gt-3-00.html)                             | Machine the [halo](#stationary-playpause-halo) from a 70 × 42 mm blank                                             |
 | 2            | [Adafruit 2970](https://www.adafruit.com/product/2970) two-pixel sections                                                               | Four RGB pixels total. See fit assumptions below                                                                   |
 | Per cassette | Ø25 mm NFC sticker, e.g. NTAG213, up to 0.4 mm thick                                                                                    | Non-metallic, in a closed Ø27 × 1 mm pocket                                                                        |
-| Per cassette | Clear polycarbonate, 94 × 42 × 1.5 mm, R2 corners                                                                                       | Cut to the lens DXF and deburr                                                                                     |
-| Per cassette | Printed 97 × 39 mm insert and resilient strip                                                                                           | 0.3 mm finished stock. Soft silicone foam wiper 3 × 32 × 1.2 mm including adhesive                                 |
+| Per cassette | Clear polycarbonate, 94 × 42 × 1.5 mm, square corners                                                                                   | Cut 42 mm strips to length and deburr. Three 1 m strips make 30 panes. Use 1.4–1.5 mm                              |
+| Per cassette | Printed 97 × 39 mm card and resilient strip                                                                                             | 120–150 g/m² white card. Soft silicone foam wiper 3 × 32 × 1.2 mm including adhesive                               |
 
 Allow for insulated stranded wire, heat shrink, flexible wire restraints, adhesive
 compatible with the plastics and a thin compliant bedding layer for the jack.
@@ -117,7 +117,7 @@ its original single-part files and two-tool key assignments.
 
 Each wildcard covers `previous`, `play_pause` and `next`. The two TPU parts
 stay replaceable. Use the [Prusament TPU 95A guide](https://help.prusa3d.com/article/prusament-tpu-95a-material-guide_899653)
-for the print surface and profile. The cassette lens, wiper and machined acrylic ring need no tool slot.
+for the print surface and profile. The cassette pane, wiper and machined acrylic ring need no tool slot.
 
 The estimates include the keys, standard tray and one cassette for **one player**.
 They use separate jobs for each non-key part, 100% infill for switch plates
@@ -146,7 +146,7 @@ For a Prusa CORE One L+ INDX, download **`concept-b-indx`** and follow the
 includes the general files under `3mf/`, equivalent STLs in `print/`, STEP, DXF and
 the labels. You can also [build locally](../CONTRIBUTING.md#cad). Import each
 3MF at 100% in its supplied orientation. Choose your own machine and filament
-profiles. Add the NFC pause in your slicer. Start with PETG,
+profiles. Open `cassette` and `frame` as projects to keep their [pauses](#cassette-and-artwork). Start with PETG,
 a 0.4 mm nozzle, 0.2 mm layers including the first, four walls and five top
 and bottom layers. Use a bed with room for 196 × 166 mm plus any skirt or brim.
 Inspect bridge paths and first-layer expansion before starting. PrusaSlicer
@@ -160,7 +160,7 @@ pocket. Pilot the fit on one outer key module and one cassette first.
 | sole                             | 95A TPU, table side down                                      | All 14 dovetails and two catches intact                        |
 | floor                            | Rigid dark PETG, tape side down                               | 12.6 mm bridge and four locating tabs underneath               |
 | surround                         | 95A TPU, flange down                                          | Four guide ramps and clear 1.8 mm slots behind the bows        |
-| cassette, frame                  | Lipstick Red PETG, label side down and face down respectively | Pause in the core. Keep the two label ports clear              |
+| cassette, frame                  | Lipstick Red PETG, label side down and face down respectively | Pauses at 10.0 and 3.6 mm. Keep groove and card ports clear    |
 | previous, play_pause, next       | PETG, flanges down                                            | See the two-colour instructions below                          |
 | halo_mask, halo_left, halo_right | Solid black PETG, flat sides down, openings up                | Check the 0.5 mm fences and both pairs of ports                |
 | three plates, three stops        | Solid PETG, flat backs down                                   | Square cutouts 14.1 mm. Verify all switch clips engage         |
@@ -190,8 +190,8 @@ the two recommended jobs. Choose one layout to avoid printing extra keys.
 
 Print the remaining parts in `02_Teile/`, including all three switch plates
 and stops. For 3 mm PN532 holes, substitute the tray in `03_Alternativen/`.
-The STEP and DXF files under `04_CAD/` are for reference. Set the NFC pause
-manually as described below, even when colour changes are automatic.
+The STEP and DXF files under `04_CAD/` are for reference. Open `cassette.3mf`
+and `frame.3mf` as projects so that their [pauses](#cassette-and-artwork) load.
 
 ### Stationary Play/Pause halo
 
@@ -291,25 +291,40 @@ far face of the tag 5.6 mm above the PCB. Use the matching tray and well floor.
 Use the [A4 sheet](labels/Sundae-labels.pdf) or edit the [single label](../cad/sundae/label.svg).
 Check the 50 mm scale line on the sheet before trimming.
 
-1. Print the core first. The face that will touch the paper is on the bed.
-   A long-bridge warning in PrusaSlicer can prompt you to enable supports. Leave
-   the sealed pocket empty. Check the bridge on a test core first.
-   **Pause after 10.0 mm**, before the bridge at 10.2 mm. Neither mesh format has an
-   embedded pause. Park the nozzle clear and stick the tag flat to the pocket
-   floor, fully below the rim. Resume. Inspect the 27 mm bridge and check the
-   tag after cooling. Section a sacrificial print to inspect roof fusion.
-2. Place the clear pane in the frame from behind. Bond its perimeter to the
-   ledge, leaving the viewing area clear. Bond the wiper in the narrow groove
-   beside the right opening. The CAD shows its compressed 1 mm thickness.
-   The wiper should touch the insert without creasing it. Dry fit before closing.
-3. Permanently bond the frame to the core along the mating lands. Use a thin,
-   controlled bond line. Keep adhesive out of both side slots. Allow a full cure.
-   The pane is larger than its opening. The tag is separately sealed in the core.
-4. Print the supplied rainbow label at actual size, trim to 97 × 39 mm and
-   round the corners to R2. Use water-resistant stock. Slide it through the
-   **right** slot under the pane. Push the trailing edge about 2 mm below
-   the surface with a flat plastic strip. Confirm it cannot slide out if shaken.
-5. For a change, take the cassette away from the child. Feed an 8–10 mm wide,
+`cassette.3mf` and `frame.3mf` each store one pause. Open each file with
+**File › Open project** or choose **Open as project** when you drop it onto
+PrusaSlicer. Importing, or loading the geometry only, discards the pause. Neither file carries
+a printer, print or filament profile, so your selected profiles stay active.
+Check that the pause appears on the layer slider in Preview. A pause stops the whole bed,
+so print the two parts as separate jobs.
+
+1. **Core.** Print `cassette` with the card side on the bed. A long-bridge
+   warning in PrusaSlicer can prompt you to enable supports. Leave the sealed
+   pocket empty. Check the bridge on a test core first. The print **pauses after
+   10.0 mm**, before the bridge at 10.2 mm. Park the nozzle clear and stick the
+   tag flat to the pocket floor, fully below the rim. Resume. Inspect the 27 mm
+   bridge and check the tag after cooling. Section a sacrificial print to
+   inspect roof fusion.
+2. **Frame.** Measure the pane. The pocket takes 1.4–1.5 mm. Print `frame`
+   face down. The print **pauses after 3.6 mm**. Peel both protective films,
+   wipe the pane and lay it flat in the pocket on the lip, below the rim.
+   Resume. The next two layers print a 1 mm ledge over both long edges and trap
+   the pane. No adhesive touches it. Check that the nozzle clears the pane on
+   the first layer after the pause.
+3. **Wiper.** Stick the foam strip into the narrow groove beside the right
+   opening on the back of the frame. The CAD shows it compressed to 1.1 mm.
+4. **Join.** Dry fit first. The tongue under the frame drops into the groove
+   round the core and sets its position. Clear any stringing from the groove
+   if the frame rocks or sits high. Fill the groove about two thirds with slow
+   two-part epoxy, keeping it out of both card openings. Press the frame home,
+   wipe off any excess and allow a full cure. Avoid cyanoacrylate. It is brittle
+   under impact and its vapour fogs the pane.
+5. **Card.** Print the supplied rainbow label on 120–150 g/m² white card at
+   actual size. Trim to 97 × 39 mm and round the corners to R2. Slide it through
+   the **right** opening under the pane. It travels in one 0.4 mm space from
+   the opening to the far end. Push the trailing edge about 2 mm in with a
+   flat plastic strip. Confirm it cannot slide out if shaken.
+6. For a change, take the cassette away from the child. Feed an 8–10 mm wide,
    thin, blunt plastic shim into the narrow **left** port until the print
    protrudes on the right. Replace the print and reassign the same UID to the
    new playlist in Home Assistant. The artwork carries no data.
@@ -514,7 +529,7 @@ after any change to the material or spring geometry.
   Reject any lifting, tipping or sliding even below that target. Tune the cam
   projection on the replaceable surround in 0.1 mm steps and retest.
 - Check every cassette for positive seating, comfortable removal, tag detection
-  and correct UID after repeated swaps. Reject a loose label or a lifting lens.
+  and correct UID after repeated swaps. Reject a loose label or a lifting pane.
 - Suggested screening run on sacrificial samples: 100,000 presses per key
   alternating centre and corners, 10,000 cassette changes and 100 label swaps.
   Recheck forces and captures periodically. Reject cracks, shedding, missed
@@ -526,7 +541,7 @@ after any change to the material or spring geometry.
   stays restrained after servicing and that the other two keys still work.
 - Test drops, twisting, compression, cord pulls, socket rotation, sliding and
   tipping on the intended surface. Check all seams, screw covers, wiper, printed
-  details, label, lens, tag containment and wiring after abuse. Check for pinching
+  details, label, pane, frame joint, tag containment and wiring after abuse. Check for pinching
   and [small parts after breakage](https://www.cpsc.gov/FAQ/Small-Parts-and-Choking-Hazard-Labeling-FAQs).
   Keep the [cord out of the child's reach](https://www.cpsc.gov/Safety-Education/Safety-Alerts).
   Keep untested and damaged units away from children.

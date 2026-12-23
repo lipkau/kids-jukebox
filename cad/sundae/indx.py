@@ -7,8 +7,12 @@ from uuid import uuid4
 from xml.etree import ElementTree as ET
 from zipfile import ZIP_DEFLATED, ZipFile
 
+from .printing import PAUSE_FILE as PAUSE
+
 MODEL = "3D/3dmodel.model"
 CONFIG = "Metadata/Slic3r_PE_model.config"
+RELS = "3D/_rels/3dmodel.model.rels"
+SLIC3R = "http://schemas.slic3r.org/3mf/2017/06/model"
 CORE = "{http://schemas.microsoft.com/3dmanufacturing/core/2015/02}"
 PRODUCTION = "{http://schemas.microsoft.com/3dmanufacturing/production/2015/06}"
 # Tool numbers are one-based in PrusaSlicer. Swatches use Prusa's measured HueForge values.
@@ -119,17 +123,33 @@ def export_single_part(part, path, template):
     count = len(mesh.find(f".//{CORE}triangles"))
     volume = ET.SubElement(settings, "volume", firstid="0", lastid=str(count - 1))
     ET.SubElement(volume, "metadata", type="volume", key="name", value=label)
-    _write_model(path, model, config, template)
+    with ZipFile(part) as archive:
+        pause = PAUSE[1:] in archive.namelist() and archive.read(PAUSE[1:])
+    _write_model(path, model, config, template, pause)
 
 
-def _write_model(path, model, config, template):
+def _write_model(path, model, config, template, pause=None):
     # The generic key already declares PrusaSlicer's config attachment and content type.
     ET.register_namespace("", CORE[1:-1])
     ET.register_namespace("p", PRODUCTION[1:-1])
     path.parent.mkdir(parents=True, exist_ok=True)
     with ZipFile(template) as key, ZipFile(path, "w", compression=ZIP_DEFLATED) as plate:
-        for entry in ("[Content_Types].xml", "_rels/.rels", "3D/_rels/3dmodel.model.rels"):
-            plate.writestr(entry, key.read(entry))
+        types, relations = key.read("[Content_Types].xml"), key.read(RELS)
+        if pause:
+            # Keep the stored pause from the generic file, see printing.pauses.
+            types = types.replace(
+                b'<Default Extension="model"',
+                b'<Default Extension="xml" ContentType="text/xml"/>\n\t<Default Extension="model"',
+            )
+            relations = relations.replace(
+                b"</Relationships>",
+                f'\t<Relationship Type="{SLIC3R}" Target="{PAUSE}" Id="rel2"/>\n'
+                "</Relationships>".encode(),
+            )
+            plate.writestr(PAUSE[1:], pause)
+        plate.writestr("[Content_Types].xml", types)
+        plate.writestr("_rels/.rels", key.read("_rels/.rels"))
+        plate.writestr(RELS, relations)
         for entry, root in ((MODEL, model), (CONFIG, config)):
             plate.writestr(entry, ET.tostring(root, encoding="utf-8", xml_declaration=True))
 

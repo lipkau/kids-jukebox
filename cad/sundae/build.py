@@ -10,7 +10,7 @@ from build123d import (
     Compound,
     ExportDXF,
     Pos,
-    RectangleRounded,
+    Rectangle,
     Rot,
     export_step,
     export_stl,
@@ -114,7 +114,7 @@ def drawings(out, d):
     for name, profile in {
         "skip_plate": Pos(-d.key_step, -d.key_y) * transport.plate_outline(d, d.key_step),
         "play_plate": Pos(0, -d.key_y) * transport.plate_outline(d, 0),
-        "clear_lens": RectangleRounded(d.window_w, d.window_d, 2),
+        "clear_lens": Rectangle(d.window_w, d.window_d),
     }.items():
         doc = ExportDXF()
         doc.add_shape(profile)

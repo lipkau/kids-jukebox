@@ -1,8 +1,12 @@
 """Mechanical tests for the populated, horizontal deck. No inferred child certification."""
 
+import math
+import re
 from itertools import combinations
 from math import cos, radians, sin
 from struct import iter_unpack
+from xml.etree import ElementTree as ET
+from zipfile import ZipFile
 
 import lib3mf
 import pytest
@@ -12,7 +16,8 @@ from sundae.build import COLOURS, on_bed
 from sundae.dims import SIZE, SMALL_HOLES
 from sundae.hardware import reader
 from sundae.player import pin, tray
-from sundae.printing import export_3mf, snap_stl_zeros
+from sundae.printing import PAUSE_FILE, export_3mf, snap_stl_zeros
+from sundae.tape import tongue
 
 
 def overlap(a, b):
@@ -236,9 +241,50 @@ def test_lift_and_sticker(parts):
     assert overlap(Pos(0, 0, d.sink + d.shoe + 0.2) * tape, parts["surround"]) < 1e-5
     assert overlap(Pos(0, 0, 0.1) * parts["surround"], parts["cover"]) > 1
     assert overlap(Pos(0, 0, -0.1) * parts["floor"], parts["tray"]) > 1
+
+
+def test_card_slides_under_a_trapped_pane(parts):
+    d = SIZE
+    card, pane = parts["paper_label"], parts["clear_lens"]
     for shift in (3, 15, 50, 95):
-        assert overlap(Pos(shift, 0, 0) * parts["paper_label"], parts["frame"]) < 1e-5
-    assert overlap(Pos(0, 0, 0.2) * parts["clear_lens"], parts["frame"]) > 1
+        for other in ("frame", "cassette", "clear_lens"):
+            assert overlap(Pos(shift, 0, 0) * card, parts[other]) < 1e-5, (shift, other)
+    # One card height under the pane and through the side opening.
+    lifted = Pos(0, 0, d.card_gap - d.card + 0.05) * card
+    assert overlap(lifted, pane) > 1
+    assert overlap(Pos(d.tape_w / 2 - 4, 0, 0) * lifted, parts["frame"]) > 0.1
+    # The pane cannot move once the ledge has printed over it.
+    for offset in ((0, 0, 0.2), (0, 0, -0.2), (0.5, 0, 0), (-0.5, 0, 0), (0, 0.5, 0)):
+        assert overlap(Pos(*offset) * pane, parts["frame"]) > 1, offset
+    assert d.pane_pause == pytest.approx(3.6)
+    assert d.pane_pause / 0.2 == pytest.approx(round(d.pane_pause / 0.2))
+
+
+def test_frame_tongue_locates_in_the_core_groove(parts):
+    frame, core = parts["frame"], parts["cassette"]
+    for offset in ((0.3, 0, 0), (-0.3, 0, 0), (0, 0.3, 0), (0, -0.3, 0)):
+        assert overlap(Pos(*offset) * frame, core) > 1, offset
+    # The tongue must not bottom out: glue fills the floor of the groove.
+    gap = SIZE.groove_depth - SIZE.tongue_h
+    tip = Pos(0, SIZE.tape_y, SIZE.seat - gap + 0.1) * tongue(SIZE)
+    assert overlap(tip, core) < 1e-5
+
+
+@pytest.mark.parametrize(("name", "last_open"), [("cassette", 10.0), ("frame", 3.6)])
+def test_3mf_stores_the_insert_pause(tmp_path, parts, name, last_open):
+    stl = tmp_path / f"{name}.stl"
+    export_stl(on_bed(name, parts[name]), stl, tolerance=0.025, angular_tolerance=0.16)
+    export_3mf(stl, tmp_path, SIZE, COLOURS[name])
+    with ZipFile(stl.with_suffix(".3mf")) as archive:
+        code = ET.fromstring(archive.read(PAUSE_FILE[1:])).find("code")
+        header = archive.read("3D/3dmodel.model")[:1024].decode()
+    # PrusaSlicer pauses before the first layer at or above print_z.
+    assert code.get("type") == "1"
+    for layer in (0.1, 0.15, 0.2, 0.25):
+        first = layer * math.ceil(float(code.get("print_z")) / layer - 1e-6)
+        assert last_open < first <= last_open + layer + 1e-6
+    # Only a 3MF that PrusaSlicer recognises as a project loads the pause.
+    assert re.search(r'^\s*<metadata name="Application">PrusaSlicer-.*</metadata>$', header, re.M)
 
 
 def test_clamp_clears_solder_rows(parts):
@@ -325,7 +371,7 @@ def test_printable_3mf_round_trip(tmp_path, parts, name):
     assert box.MinCoordinate[2] == pytest.approx(0, abs=1e-5)
 
 
-@pytest.mark.parametrize("name", ["floor", "cassette", "halo_mask"])
+@pytest.mark.parametrize("name", ["floor", "cassette", "frame", "halo_mask"])
 def test_inverted_print_has_exactly_shared_stl_edges(tmp_path, parts, name):
     path = tmp_path / f"{name}.stl"
     export_stl(on_bed(name, parts[name]), path, tolerance=0.025, angular_tolerance=0.16)

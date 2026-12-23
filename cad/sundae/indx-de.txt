@@ -134,16 +134,28 @@ Startwerte für den Probedruck
   Zuerst eine Schalterplatte samt Anschlag prüfen. CHERRY MX2A-11NN von
   oben einclipsen. Die quadratischen Löcher bleiben frei, ohne Kleber.
 
-KASSETTE · Druckpause selbst setzen
+KASSETTE · zwei gespeicherte Druckpausen
 
-02_Teile/PETG/cassette.3mf separat drucken. Die 27-mm-Brücke ohne Tag testen.
-Keine Stützen in der mittigen NFC-Tasche. Die Pause in PrusaSlicer vor
-der Schicht Z = 10,2 mm setzen. Dann sind 10,0 mm fertig gedruckt.
+cassette.3mf und frame.3mf über Datei › Projekt öffnen laden, oder beim
+Hineinziehen „Als Projekt öffnen“ wählen. Nur dann übernimmt PrusaSlicer
+die Pause. Die eigenen Drucker- und Filamentprofile bleiben aktiv. Beide
+Teile als getrennte Aufträge drucken. Die Pause in der Vorschau prüfen.
+
+02_Teile/PETG/cassette.3mf: Die 27-mm-Brücke ohne Tag testen. Keine Stützen
+in der mittigen NFC-Tasche. Der Druck hält nach 10,0 mm an, vor der Brücke.
 Düse wegparken. Einen NFC-Aufkleber Ø25 mm, höchstens 0,4 mm dick,
 flach in die Ø27 × 1 mm große Aussparung kleben. Erst fortsetzen,
 wenn er vollständig unter dem Rand liegt. Nach dem Abkühlen NFC testen.
 
-Die 3MF-Dateien enthalten keine Maschinenprofile, Druckpausen oder G-Codes.
+02_Teile/PETG/frame.3mf: Mit der Schauseite nach unten drucken. Der Druck
+hält nach 3,6 mm an. Eine rechtwinklig zugeschnittene Polycarbonatscheibe
+94 × 42 mm, 1,4–1,5 mm dick, ohne Schutzfolie flach in die Tasche legen und
+fortsetzen. Die Kante wird darüber gedruckt. Keine Kleber an der Scheibe.
+Die Feder des Rahmens in die Nut der Kassette kleben, mit langsam härtendem
+Zweikomponenten-Epoxid, nicht mit Sekundenkleber. Karte 97 × 39 mm aus
+120–150 g/m² von rechts einschieben.
+
+Die 3MF-Dateien enthalten keine Maschinenprofile und keine G-Codes.
 Der Vergleich oben beruht auf einer Simulation mit acht Werkzeugplätzen.
 STEP-Dateien dienen als CAD-Referenz.
 Die 3MF-Dateien enthalten die Druckausrichtung und die Farbzuordnungen.

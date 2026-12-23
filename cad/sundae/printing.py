@@ -107,6 +107,48 @@ def export_key_3mf(destination, d, name, colours, layers):
     model.QueryWriter("3mf").WriteToFile(str(destination / f"{name}.3mf"))
 
 
+PAUSE_FILE = "/Metadata/Prusa_Slicer_custom_gcode_per_print_z.xml"
+# PrusaSlicer applies a stored pause only to a 3MF that it opens as a project.
+# This marks the file as one without a printer, print or filament profile.
+APPLICATION = "PrusaSlicer-2.9.0"
+
+
+def pauses(d):
+    """Print heights for the parts that take an insert, keyed by part name.
+
+    PrusaSlicer pauses before the first layer at or above the stored height.
+    Storing it just above the last open layer stops before the cover at any layer height.
+    """
+    return {
+        "cassette": (d.pause + 0.05, "Insert the NFC sticker"),
+        "frame": (d.pane_pause + 0.05, "Insert the clear pane"),
+    }
+
+
+def pause_xml(height, message):
+    root = ET.Element("custom_gcodes_per_print_z", bed_idx="0")
+    # Type 1 is PausePrint. The printer profile supplies the actual pause command.
+    ET.SubElement(
+        root,
+        "code",
+        print_z=f"{height:.2f}",
+        type="1",
+        extruder="1",
+        color="",
+        extra=message,
+        gcode="M601",
+    )
+    ET.SubElement(root, "mode", value="SingleExtruder")
+    return ET.tostring(root, encoding="utf-8", xml_declaration=True)
+
+
+def _add_pause(model, height, message):
+    model.AddCustomContentType("xml", "text/xml")
+    model.GetMetaDataGroup().AddMetaData("", "Application", APPLICATION, "xs:string", False)
+    attachment = model.AddAttachment(PAUSE_FILE, "http://schemas.slic3r.org/3mf/2017/06/model")
+    attachment.ReadFromBuffer(pause_xml(height, message))
+
+
 def export_3mf(stl, destination, d, colour):
     name = stl.stem
     if name in d.keys:
@@ -118,5 +160,7 @@ def export_3mf(stl, destination, d, colour):
     material = _material(group, name, colour)
     mesh.SetObjectLevelProperty(group.GetUniqueResourceID(), material)
     mesh.SetName(name)
+    if name in pauses(d):
+        _add_pause(model, *pauses(d)[name])
     destination.mkdir(parents=True, exist_ok=True)
     model.QueryWriter("3mf").WriteToFile(str(destination / f"{name}.3mf"))

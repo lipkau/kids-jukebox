@@ -1,7 +1,8 @@
 # Sundae · printing Concept B
 
 For adult prototype testing. Each 3MF contains one bed-oriented object in millimetres. Use your own printer and filament
-profiles at 100% scale. There is no embedded G-code. **Add the NFC pause manually.**
+profiles at 100% scale. There is no embedded G-code or profile. `cassette` and `frame` each store a pause.
+**Open both with File › Open project.** An import discards the pause.
 
 Start with a 0.4 mm nozzle, 0.2 mm layers including the first, four walls and five top and bottom layers.
 Allow 196 × 166 mm plus any skirt or brim. Print each file once in the material named by its folder.
@@ -90,14 +91,21 @@ for each material. The black TPU is for the two flexible parts only.
   Check first-layer expansion at the tray slots. Use the tray and sole from the same revision.
   Inspect all 14 flared heads and both catches for curling, weak layers or tears.
 
-## NFC and label
+## NFC, pane and card
 
-**Print `PETG/cassette.3mf` separately. Pause after 10.0 mm, before the 10.2 mm bridge.**
+**Print `PETG/cassette.3mf` separately. It pauses after 10.0 mm, before the 10.2 mm bridge.**
 Park the nozzle clear. Stick a nominal Ø25 mm NFC tag up to 0.4 mm thick flat inside the central
 Ø27 × 1 mm pocket. Keep it below the rim. PrusaSlicer may warn about a long bridge. Check in Preview that
 there is **no support material inside the pocket**. It would block the sticker and be sealed inside the core.
 Verify your PETG can bridge 27 mm on a test print before embedding a tag. Test the tag after cooling.
-Each additional cassette needs another core and frame, a separate clear lens, wiper, tag and paper label.
+
+**Print `PETG/frame.3mf` face down. It pauses after 3.6 mm.** Lay a square-cut 94 × 42 mm pane,
+1.4–1.5 mm thick, flat in the pocket and resume. The ledge prints over its long edges. Glue the
+frame's tongue into the core's groove with slow two-part epoxy. Slide in a 97 × 39 mm card of
+120–150 g/m² from the right.
+
+The stored pause is placed before the first layer above 10.0 mm or 3.6 mm at any layer height.
+Each additional cassette needs another core and frame, a separate clear pane, wiper, tag and card.
 
 See the [assembly and bench checks](https://github.com/lipkau/kids-jukebox/pull/5)
 before use. Keep the prototype away from children.
