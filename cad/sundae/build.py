@@ -16,7 +16,7 @@ from build123d import (
     export_stl,
 )
 
-from . import hardware, led, player, tape, transport
+from . import hardware, led, player, service, tape, transport
 from .dims import SIZE, SMALL_HOLES, Deck
 from .printing import export_3mf, export_print_stl
 
@@ -38,6 +38,8 @@ COLOURS = {
     "floor": "#14434A",
     "esp_clamp": "#92A5A9",
     "jack_bridge": "#92A5A9",
+    "card_wiper": "#232323",
+    "service_key": "#12666B",
     **{f"{name}_plate": "#E1B059" for name in SIZE.keys},
     **{f"{name}_stop": "#66B9B0" for name in SIZE.keys},
 }
@@ -54,6 +56,8 @@ def printed(d: Deck):
         "frame": tape.frame(d),
         "esp_clamp": hardware.esp_clamp(d),
         "jack_bridge": hardware.jack_bridge(d),
+        "card_wiper": tape.card_wiper(d),
+        "service_key": service.service_key(d),
     }
     for name, x in d.keys.items():
         items[name] = player.key(d, x)
@@ -63,7 +67,7 @@ def printed(d: Deck):
 
 
 def _screw(x, y, head, length, up=False):
-    a = player.pin(0, 0, -length, 3, length) + player.pin(0, 0, 0, 5.6, 2.4)
+    a = player.pin(0, 0, -length, 3, length) + player.pin(0, 0, 0, 5.5, 2.4)
     if up:
         a = Rot(180, 0, 0) * a
     return Pos(x, y, head) * a
@@ -84,7 +88,7 @@ def hardware_parts(d: Deck):
         for i, (a, b) in enumerate(transport.screws(d, x)):
             items[f"bolt_{name}_{i}"] = _screw(a, b, d.key_bottom - d.travel - 3, 16)
     for i, (x, y) in enumerate(d.screw_xys):
-        items[f"bolt_shell_{i}"] = _screw(x, y, d.head_depth, 25, True)
+        items[f"bolt_shell_{i}"] = _screw(x, y, d.head_depth, d.shell_screw, True)
     for i, (x, y) in enumerate(hardware.esp_holes(d)):
         items[f"bolt_esp_{i}"] = _screw(x, y, d.esp_z + d.board + 3.2, 10)
     for i, (x, y) in enumerate(hardware.jack_holes(d)):
@@ -93,7 +97,7 @@ def hardware_parts(d: Deck):
 
 
 def on_bed(name, part):
-    if name in {"cover", "floor", "cassette", "frame", "jack_bridge"}:
+    if name in {"cover", "floor", "cassette", "frame", "jack_bridge", "card_wiper"}:
         part = Rot(180, 0, 0) * part
     box = part.bounding_box()
     return Pos(-box.center().X, -box.center().Y, -box.min.Z) * part
@@ -131,7 +135,7 @@ def build(out: Path):
         part.label = name
         part.color = Color(colours[name])
         if name in prints:
-            material = "TPU" if name in {"sole", "surround"} else "PETG"
+            material = "TPU" if name in {"sole", "surround", "card_wiper"} else "PETG"
             export_part(
                 part,
                 name,

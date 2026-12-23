@@ -1,7 +1,7 @@
 # ADR 0017 · Guide the cassette and replace wear parts from inside
 
 Status: prototype decision for Concept B, 2026-12-17. Extends
-[ADR 0014](0014-sundae-cassette.md) and [ADR 0016](0016-sundae-keys.md).
+[ADR 0014](0014-sundae-cassette.md) and [ADR 0016](0016-sundae-keys.md). Extended by [ADR 0025](0025-sundae-sourced-parts.md).
 
 ## Decision
 

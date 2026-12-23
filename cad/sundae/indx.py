@@ -37,8 +37,10 @@ PART_TOOLS = {
     "cover": 4,
     "esp_clamp": 4,
     "jack_bridge": 4,
+    "service_key": 2,
     "sole": 5,
     "surround": 5,
+    "card_wiper": 5,
 }
 # X centres in mm on the 298 × 275 mm bed. Keep each cap and its mark together.
 PLATES = {

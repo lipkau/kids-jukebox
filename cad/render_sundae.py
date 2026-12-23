@@ -148,7 +148,7 @@ for name, code in colours.items():
     parts[name] = obj
     finish(name, obj, code)
 
-tape = {"cassette", "frame", "paper_label", "clear_lens", "wiper", "sticker"}
+tape = {"cassette", "frame", "paper_label", "clear_lens", "card_wiper", "sticker"}
 
 
 def shoot(view, angle, elevation, span, target, ratio):

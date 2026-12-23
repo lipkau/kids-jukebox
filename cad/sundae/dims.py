@@ -33,7 +33,10 @@ class Deck:
     head: float = 6.8
     head_depth: float = 2.8
     pilot: float = 4.0  # M3 x 5.7 heat-set insert
-    pilot_depth: float = 10
+    # CNC Kitchen sells its low-head M3 screws in 30 mm, not 25 mm. The longer
+    # screw passes through the insert into this deeper blind end.
+    pilot_depth: float = 14
+    shell_screw: float = 30
     jack_z: float = 14
     jack_thread: float = 7.94
     jack_shoulder: float = 10.8
@@ -83,7 +86,11 @@ class Deck:
     card_gap: float = 0.4
     card_w: float = 40
     port_w: float = 12
+    # Printed TPU wiper: a slanted lip presses the card onto the core near its exit.
     wiper_x: float = 49.5
+    wiper_groove: float = 2.6
+    wiper_lip: float = 0.5
+    wiper_press: float = 0.1
     # Glued joint: a frame tongue in a core groove, with glue on its walls and floor.
     groove_inset: float = 1.9
     groove_w: float = 2.0

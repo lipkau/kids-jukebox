@@ -24,10 +24,11 @@ neu zuordnen. Vor dem Druck die Vorschau nach Werkzeug prüfen.
     previous_plate, play_pause_plate, next_plate
     https://www.prusa3d.com/de/produkt/prusament-petg-mango-yellow-1kg/
 
-2 · Prusament PETG Ocean Blue · ca. 314 g
+2 · Prusament PETG Ocean Blue · ca. 321 g
     Symbole für Zurück und Weiter, floor und genau eine Bodenwanne
     (tray oder tray-for-3mm-reader-holes)
     previous_stop, play_pause_stop, next_stop
+    service_key (Serviceschlüssel für Sohle und Karte, ca. 7 g)
     https://www.prusa3d.com/de/produkt/prusament-petg-ocean-blue-1kg/
 
 3 · Prusament PETG Lipstick Red · ca. 70 g
@@ -40,13 +41,14 @@ neu zuordnen. Vor dem Druck die Vorschau nach Werkzeug prüfen.
 
 5 · Prusament TPU 95A Jet Black · ca. 96 g
     sole (Sohle, ca. 75 g) und surround (Kassetteneinsatz, ca. 21 g)
+    card_wiper (Kartenhalter, je Kassette einer, unter 1 g)
     https://www.prusa3d.com/de/produkt/prusament-tpu-95a-jet-black-500g-nfc/
 
 Sohle und Einsatz sind auf den Entwurfsbildern dunkelpetrol und werden
 in diesem Paket schwarz gedruckt. Beide Teile getrennt von den PETG-Teilen
 drucken, damit sie austauschbar bleiben. Für die Tastensymbole PETG verwenden.
-Für die Klarsichtscheibe aus Polycarbonat und den Silikonschaumstreifen
-im Etikettenfach wird kein weiterer Werkzeugplatz benötigt.
+Für die Klarsichtscheibe aus Polycarbonat wird kein weiterer Werkzeugplatz
+benötigt.
 
 Richtwerte aus PrusaSlicer 2.9.2 mit Standardwanne und 0,2-mm-Schichten.
 Jedes Teil außer den Tasten als eigener Druckauftrag. Platten und Anschläge massiv,
@@ -130,8 +132,10 @@ KASSETTE · zwei gespeicherte Druckpausen
 
 cassette.3mf und frame.3mf über Datei › Projekt öffnen laden, oder beim
 Hineinziehen „Als Projekt öffnen“ wählen. Nur dann übernimmt PrusaSlicer
-die Pause. Die eigenen Drucker- und Filamentprofile bleiben aktiv. Beide
-Teile als getrennte Aufträge drucken. Die Pause in der Vorschau prüfen.
+die Pause. Die eigenen Drucker- und Filamentprofile bleiben aktiv. Die Pause
+in der Vorschau prüfen. Für beide Teile auf einer Platte eine Datei als
+Projekt öffnen, die andere hinzufügen und deren Pause im Schieberegler setzen.
+Der 6,4 mm hohe Rahmen ist vor der Pause der Kassette fertig.
 
 02_Teile/PETG/cassette.3mf: Die 27-mm-Brücke ohne Tag testen. Keine Stützen
 in der mittigen NFC-Tasche. Der Druck hält nach 10,0 mm an, vor der Brücke.
@@ -143,9 +147,14 @@ wenn er vollständig unter dem Rand liegt. Nach dem Abkühlen NFC testen.
 hält nach 3,6 mm an. Eine rechtwinklig zugeschnittene Polycarbonatscheibe
 94 × 42 mm, 1,4–1,5 mm dick, ohne Schutzfolie flach in die Tasche legen und
 fortsetzen. Die Kante wird darüber gedruckt. Keine Kleber an der Scheibe.
+02_Teile/TPU/card_wiper.3mf: Mit dem Fuß nach unten drucken. Vor dem Kleben
+in die schmale Nut neben der rechten Öffnung auf der Rückseite des Rahmens
+drücken. Die Lippe zeigt von der Öffnung weg. Kein Kleber.
+
 Die Feder des Rahmens in die Nut der Kassette kleben, mit langsam härtendem
-Zweikomponenten-Epoxid, nicht mit Sekundenkleber. Karte 97 × 39 mm aus
-120–150 g/m² von rechts einschieben.
+Zweikomponenten-Epoxid, nicht mit Sekundenkleber. Die Nut nur zu etwa einem
+Drittel füllen. Karte 97 × 39 mm aus 120–150 g/m² von rechts einschieben.
+Zum Wechseln die dünne Klinge des service_key links in den Schlitz schieben.
 
 Die 3MF-Dateien enthalten keine Maschinenprofile und keine G-Codes.
 Der Vergleich oben beruht auf einer Simulation mit acht Werkzeugplätzen.

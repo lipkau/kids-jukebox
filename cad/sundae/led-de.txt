@@ -47,11 +47,10 @@ Tasche 10,6 × 10,6 mm, 3,4 mm tief bis zur Schräge. Lichtöffnung 7,2 × 7,2 m
 Der Kabelkanal verläuft nach rechts zwischen den zwei Schalterreihen.
 An der Unterseite ist er 3,0 mm breit und 1,6 mm hoch bis zur Schräge.
 
-Vorschlag für die Passprobe: Adafruit NeoPixel Mini Button PCB, Nr. 1612.
-Ein Modul pro Gerät. Die Produktbeschreibung nennt 8 × 10 mm und die
-technischen Daten 9,1 × 9,1 × 3,2 mm. Vor dem Einbau das gelieferte Teil
-inklusive Lötstellen und Kabeln messen. Der STEP-Entwurf zeigt die zweite
-Angabe mit angenommener Aufteilung von 1,4 mm Platine und 1,8 mm LED.
+Vorschlag für die Passprobe: runde WS2812B-Mini-Platine Ø10 mm mit
+5050-LED, Zehnerpack. Ein Modul pro Gerät. Der Shop nennt 3 mm Gesamthöhe.
+Vor dem Einbau das gelieferte Teil inklusive Lötstellen und Kabeln messen.
+Der STEP-Entwurf nimmt 1,4 mm Platine und 1,6 mm LED an.
 Die vorgesehene Oberkante liegt 2 mm unter dem Anschlag. Das ist ein
 Zielwert und keine nachgewiesene Passung der gelieferten Platine.
 
@@ -64,8 +63,7 @@ den Platinenrand trägt. Keine Kraft auf LED oder Lötstellen übertragen.
 Kein G-Code, keine Maschinenprofile und keine Firmware im Paket.
 
 Bauteil und Maße
-https://www.adafruit.com/product/1612
-https://www.berrybase.de/adafruit-neopixel-mini-button-pcb-5er-pack-rgb-pixel-mit-24-bit-farbe-und-konstantstromtreiber
+https://www.roboter-bausatz.de/p/10x-ws2812b-mini-board-led-rgb-smd-5050
 
 Ausgangsmodell der Lichtprobe (ohne LED)
 https://github.com/lipkau/kids-jukebox/tree/107fba8e6c3c48d381dbce8875f215aeacc8d0c8/cad/sundae

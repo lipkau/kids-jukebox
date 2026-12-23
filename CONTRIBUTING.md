@@ -59,7 +59,7 @@ Check the two recommended jobs and the combined alternative in PrusaSlicer.
 Each key should expand into a cap and a symbol. Verify the [tool assignments](docs/concept-b-sundae.md#four-colour-keys-on-indx)
 and that the last three 0.2 mm layers of each key print on its cap.
 Check the single-material jobs against the [complete tool list](docs/concept-b-sundae.md#five-tool-setup-for-the-complete-player).
-Only the sole and surround should select tool 5. Leave the printer profile
+Only the sole, surround and card wiper should select tool 5. Leave the printer profile
 to the person slicing the parts. `cassette` and `frame` keep the pause stored by `printing.pauses`.
 
 ### Views and 3D preview

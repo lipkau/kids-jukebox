@@ -202,7 +202,7 @@ def sole(d: Deck):
     for x, y in d.sole_rails:
         part += Pos(x, y) * rail
     # These broad catches are integral with the flexible front edge. A pair
-    # of flat shims releases them without exposing plugs or separate feet.
+    # of wedges on the printed service key releases them without exposing plugs or separate feet.
     for side in (-1, 1):
         lock = pad(side * d.lock_x, d.lock_y, 0, 18, 5, 1, d.lock_height)
         part += chamfer(level(lock, d.lock_height), 0.4)

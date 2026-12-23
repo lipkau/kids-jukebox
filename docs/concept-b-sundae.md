@@ -15,8 +15,8 @@ force, RF, electrical or child-use tests have been performed.
 This design implements the [shared brief](design-brief.md). The cassette loads flat.
 Side detents in a replaceable surround grip the cassette. The tag is sealed in the
 cassette independently of the picture. See the decisions on [media](adr/0014-sundae-cassette.md), [the cassette joint](adr/0023-sundae-cassette-joint.md),
-[power](adr/0015-sundae-power.md), [key travel](adr/0016-sundae-keys.md), [servicing](adr/0017-sundae-service.md)
-and [two-colour printing](adr/0018-sundae-key-colours.md).
+[power](adr/0015-sundae-power.md), [key travel](adr/0016-sundae-keys.md), [servicing](adr/0017-sundae-service.md),
+[two-colour printing](adr/0018-sundae-key-colours.md) and [sourcing every part](adr/0025-sundae-sourced-parts.md).
 
 ## Hardware
 
@@ -26,46 +26,40 @@ The red PN532 board sits under the well. The ESP32 sits on the right.
 From left to right the keys show the exposed switches, the travel stop and the cap.
 The three narrow red blocks just behind the keys show clearance for the inline connectors.
 
-| Quantity     | Part                                                                                                                                    | Fit                                                                                                                |
-| ------------ | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| 1            | [Espressif ESP32-DevKitC V4](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32/esp32-devkitc/user_guide.html), WROOM-32E | [27.94 × 48.26 mm board](https://dl.espressif.com/dl/schematics/esp32_devkitc_v4_dimensions.pdf), no headers       |
-| 1            | [Elechouse PN532 V3](https://www.elechouse.com/elechouse/images/product/PN532_module_V3/PN532_shematic_drowing.pdf)                     | 42.7 × 40.4 mm, no headers, mounting centres 27.8 × 25.2 mm                                                        |
-| 12           | [CHERRY MX2A Black MX2A-11NN](https://www.cherry.de/en-us/product/mx2a-black), plate mount                                              | Four per key, [full-height MX geometry](https://media.digikey.com/PDF/Data%20Sheets/Cherry%20PDFs/MX%20Series.pdf) |
-| 3 pairs      | [JST RCY two-pole inline connectors](https://www.jst-mfg.com/product/pdf/eng/eRCY.pdf) with matching terminated leads                   | One per key. Check each mated pair fits a 24 × 7 × 5 mm envelope. Use one 2.5 mm cable tie per pair                |
-| 1            | [Same Sky PJ-005A](https://www.sameskydevices.com/product/resource/pj-005a.pdf)                                                         | 5/16-32 bush, 10.8 mm shoulder, 2 mm centre pin. Check the May 2026 drawing                                        |
-| 1            | [Mean Well GST18E05-P1J](https://www.meanwell.com/Upload/PDF/GST18E/GST18E-SPEC.PDF)                                                    | Regulated 5 V, centre positive. P1J barrel 5.5 × 2.1 mm, 11 ± 0.5 mm long                                          |
-| 18           | [M3 × 5.7 brass heat-set inserts](https://www.cnckitchen.com/blog/are-our-heat-set-insert-datasheets-wrong)                             | 4 mm bores. Calibrate on scrap first                                                                               |
-| 18           | M3 low-head screws (DIN 7984), heads up to Ø5.6 × 2.4 mm                                                                                | 8 × 25 mm shell, 6 × 16 mm switch modules, 2 × 16 mm jack, 2 × 10 mm controller                                    |
-| Per cassette | Ø25 mm NFC sticker, e.g. NTAG213, up to 0.4 mm thick                                                                                    | Non-metallic, in a closed Ø27 × 1 mm pocket                                                                        |
-| Per cassette | Clear polycarbonate, 94 × 42 × 1.5 mm, square corners                                                                                   | Cut 42 mm strips to length and deburr. Three 1 m strips make 30 panes. Use 1.4–1.5 mm                              |
-| Per cassette | Printed 97 × 39 mm card and resilient strip                                                                                             | 120–150 g/m² white card. Soft silicone foam wiper 3 × 32 × 1.2 mm including adhesive                               |
+Every part below is either printed or listed with a shop. The links were checked
+in December 2026. Check the delivered boards against their drawings before printing.
 
-Allow for insulated stranded wire, heat shrink, flexible wire restraints, adhesive
-compatible with the plastics and a thin compliant bedding layer for the jack.
-Check the supplied boards against their drawings. The model assumes 1.6 mm
-PCB stock and solder joints trimmed flush on the antenna side. The ESP32 clamp
-requires a headerless board. Remove any fitted headers before assembly.
+| Quantity          | Part                                                                                                                                       | Where                                                                                                                                                                                                                                                       | Fit                                                                                                       |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| 1                 | [Espressif ESP32-DevKitC V4](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32/esp32-devkitc/user_guide.html), WROOM-32E    | [Reichelt](https://www.reichelt.de/de/de/shop/produkt/entwicklungsboard_esp32-wroom-32e-341303)                                                                                                                                                            | [27.94 × 48.26 mm board](https://dl.espressif.com/dl/schematics/esp32_devkitc_v4_dimensions.pdf). Remove any headers |
+| 1                 | PN532 NFC module V3, the common red board ([Elechouse drawing](https://www.elechouse.com/elechouse/images/product/PN532_module_V3/PN532_shematic_drowing.pdf)) | [HESTORE](https://www.hestore.eu/de/prod_10047990.html), ships from Hungary. Otherwise any in-stock seller on [Geizhals](https://geizhals.de/rfid-nfc-modul-pn532-verschiedene-hersteller-a1520286.html)                                                    | 42.7 × 40.4 mm, mounting centres 27.8 × 25.2 mm. Measure the holes and pick the tray to match            |
+| 12                | [CHERRY MX2A Black MX2A-11NN](https://www.cherry.de/en-us/product/mx2a-black), plate mount                                                 | [Reichelt](https://www.reichelt.de/de/de/shop/produkt/cherry_mx_black_-_tastenmodul_-_schnappbefestigung-361526)                                                                                                                                           | Four per key, [full-height MX geometry](https://media.digikey.com/PDF/Data%20Sheets/Cherry%20PDFs/MX%20Series.pdf) |
+| 2 packs           | JST RCY two-pole leads, two pairs per pack ([JST drawing](https://www.jst-mfg.com/product/pdf/eng/eRCY.pdf))                               | [Androegg](https://www.androegg.de/shop/jst-300mm-anschlusskabel-2-polig-jst-300mm-bec-2-pin-male-female/)                                                                                                                                                 | One pair per key, one spare. Each mated pair must fit 24 × 7 × 5 mm                                      |
+| 1                 | [Same Sky PJ-005A](https://www.sameskydevices.com/product/resource/pj-005a.pdf) power jack                                                 | [TME](https://www.tme.eu/en/details/pj005a/dc-power-connectors/same-sky-r/pj-005a/) or [DigiKey](https://www.digikey.de/de/products/detail/same-sky-formerly-cui-devices/PJ-005A/165838)                                                                    | 5/16-32 bush, 10.8 mm shoulder, 2 mm centre pin                                                          |
+| 1                 | [Mean Well GST18E05-P1J](https://www.meanwell.com/Upload/PDF/GST18E/GST18E-SPEC.PDF), EU plug                                              | [Reichelt](https://www.reichelt.de/de/de/shop/produkt/steckernetzteil_15_w_5_v_3_a-171086)                                                                                                                                                                 | Regulated 5 V, centre positive, 5.5 × 2.1 mm barrel                                                      |
+| 1 pack of 100     | CNC Kitchen M3 × 5.7 heat-set inserts                                                                                                      | [3DJake](https://www.3djake.de/cnc-kitchen/gewindeeinsatz-m3-standard)                                                                                                                                                                                     | 18 per player, 4 mm bores. Calibrate on scrap first                                                      |
+| 3 packs of 25     | CNC Kitchen M3 low-head screws, ISO 14580, A2, Torx T10: **M3 × 30**, **M3 × 16**, **M3 × 10**                                             | [3DJake](https://www.3djake.de/cnc-kitchen/m3-zylinderschrauben-niedriger-kopf-iso-14580-edelstahl-a2-70)                                                                                                                                                  | 8 × 30 mm shell, 6 × 16 mm switch modules, 2 × 16 mm jack, 2 × 10 mm controller. Heads Ø5.5 × 2.4 mm    |
+| 2 × 10 m          | Stranded wire 0.14 mm², two colours                                                                                                        | [BerryBase](https://www.berrybase.de/kupferlitze-isoliert-1x0-14mm-10m/farbe-gelb) (pick each colour on the page)                                                                                                                                          | Switch banks, reader, controller and jack                                                                |
+| 1 set             | Heat-shrink set, 100 pieces, 1.5–13 mm                                                                                                     | [BerryBase](https://www.berrybase.de/schrumpfschlauch-set-100-teilig-schwarz)                                                                                                                                                                              | Insulate every joint                                                                                     |
+| 1 pack of 100     | Cable ties 100 × 2.5 mm                                                                                                                    | [BerryBase](https://www.berrybase.de/kabelbinder-100-x-2-5mm-transparent-100-stueck)                                                                                                                                                                       | One per switch connector, more to dress the wiring                                                       |
+| Per cassette      | Ø25 mm NTAG213 NFC sticker, up to 0.4 mm thick                                                                                             | [nfc.supply](https://nfc.supply/de/p/2)                                                                                                                                                                                                                    | Non-metallic, in a closed Ø27 × 1 mm pocket                                                              |
+| Per cassette      | Clear polycarbonate pane, 94 × 42 × 1.5 mm                                                                                                 | [acrylstore24](https://acrylstore24.de/shop/kunststoffplatten/folie-polycarbonat-platten/), 1.5 mm, cut to size                                                                                                                                            | Enter 9.4 × 4.2 cm, or 4.2 × 100 cm strips and cut ten panes from each. Use 1.4–1.5 mm                   |
+| 1 per ~25 cassettes | UHU plus endfest, two-part epoxy, 90 min, 25 g syringe                                                                                   | [toom](https://toom.de/p/2-k-epoxitkleber-endfest-90-min-25-g/8150324)                                                                                                                                                                                     | About 0.5 ml per cassette joint                                                                          |
+| 1 pack            | White 120 g/m² A4 paper, laser and inkjet, 250 sheets                                                                                      | [office-discount](https://www.office-discount.de/plano-kopierpapier-215673)                                                                                                                                                                                | Five labels per sheet. 120–150 g/m² all fit                                                             |
 
-### Ordering in Germany
+Printed, so not on the list: the TPU `card_wiper` that holds each card and the
+PETG `service_key` that frees the sole and pushes cards out. The jack bridge holds
+the jack with crush ribs, so the jack needs no shim or glue. Filament is in the
+[five-tool table](#five-tool-setup-for-the-complete-player).
 
-Match the part numbers above and measure the delivered boards before printing.
+**Tools:** a soldering iron, a Torx T10 screwdriver, side cutters, a craft knife
+and a steel rule. A standard conical tip sets the inserts. The
+[CNC Kitchen insert tips](https://www.3djake.de/cnc-kitchen/einschmelzhilfen-ts100)
+make it easier, but they fit only TS100, TS101 and Pinecil irons.
 
-- Reichelt carries the [ESP32-DevKitC-32E](https://www.reichelt.de/de/de/shop/produkt/entwicklungsboard_esp32-wroom-32e-341303),
-  [three-pin MX2A-11NN](https://www.reichelt.de/de/de/shop/produkt/cherry_mx_black_-_tastenmodul_-_schnappbefestigung-361526)
-  and [GST18E05-P1J with EU plug](https://www.reichelt.de/de/de/shop/produkt/steckernetzteil_15_w_5_v_3_a-171086).
-  The board usually comes with pin headers.
-- [TME](https://www.tme.eu/en/details/pj005a/dc-power-connectors/same-sky-r/pj-005a/) and
-  [DigiKey](https://www.digikey.de/de/products/detail/same-sky-formerly-cui-devices/PJ-005A/165838)
-  list the PJ-005A by its 2 mm centre pin. Check the mating plug and insertion depth in the drawings.
-- For the three removable switch banks, [Androegg's JST/BEC leads](https://www.androegg.de/shop/jst-300mm-anschlusskabel-2-polig-jst-300mm-bec-2-pin-male-female/)
-  come in packs of two pairs. Check the mated dimensions before fitting them.
-  Trim to length and use these plugs only for switch signals.
-- For each cassette, use a [25 mm NTAG213 sticker](https://nfc.supply/de/p/2) and
-  [1.5 mm clear polycarbonate](https://acrylstore24.de/shop/kunststoffplatten/folie-polycarbonat-platten/).
-  [HOKOSIL](https://www.hokosil.de/Silikonschaum-Sonderprofile) takes enquiries for custom foam strips.
-- For the fasteners, select [standard M3 inserts](https://www.3djake.de/cnc-kitchen/gewindeeinsatz-m3-standard)
-  and [DIN 7984 low-head screws](https://www.rosentaler-schrauben.de/Befestigungstechnik/Schrauben/Innensechskant-Schrauben/DIN-7984-Zylinderkopf-mit-Innensechskant-niedriger-Kopf/)
-  in all three lengths.
+The model assumes 1.6 mm PCB stock and solder joints trimmed flush on the antenna
+side. The ESP32 clamp requires a headerless board, and Reichelt's board comes with
+pin headers, so desolder or cut them off before assembly.
 
 ### Prusament shopping list
 
@@ -108,15 +102,15 @@ its original single-part files and two-tool key assignments.
 | Tool | Prusament · 1.75 mm                                                                           | Print once unless marked as an alternative                              | Estimate |
 | ---- | --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- | -------- |
 | 1    | [PETG Mango Yellow](https://www.prusa3d.com/de/produkt/prusament-petg-mango-yellow-1kg/)      | Previous and Next caps, all three `*_plate` switch plates               | ~24.4 g  |
-| 2    | [PETG Ocean Blue](https://www.prusa3d.com/de/produkt/prusament-petg-ocean-blue-1kg/)          | Skip symbols, **one** tray, `floor` and all three `*_stop` travel stops | ~314 g   |
+| 2    | [PETG Ocean Blue](https://www.prusa3d.com/de/produkt/prusament-petg-ocean-blue-1kg/)          | Skip symbols, **one** tray, `floor`, all three `*_stop` travel stops, `service_key` | ~321 g   |
 | 3    | [PETG Lipstick Red](https://www.prusa3d.com/de/produkt/prusament-petg-lipstick-red-1kg/)      | Play/Pause cap, `cassette` and `frame`                                  | ~70 g    |
 | 4    | [PETG Signal White](https://www.prusa3d.com/de/produkt/prusament-petg-signal-white-1kg/)      | Play/Pause symbol, `cover`, `esp_clamp` and `jack_bridge`               | ~147 g   |
-| 5    | [TPU 95A Jet Black](https://www.prusa3d.com/de/produkt/prusament-tpu-95a-jet-black-500g-nfc/) | `sole` and `surround`, printed separately from the PETG parts           | ~96 g    |
+| 5    | [TPU 95A Jet Black](https://www.prusa3d.com/de/produkt/prusament-tpu-95a-jet-black-500g-nfc/) | `sole`, `surround` and one `card_wiper` per cassette, separately from PETG | ~96 g    |
 
 Each wildcard covers `previous`, `play_pause` and `next`. The two TPU parts
 stay replaceable. Use the [Prusament TPU 95A guide](https://help.prusa3d.com/article/prusament-tpu-95a-material-guide_899653)
-for the print surface and profile. The clear pane is cut from polycarbonate,
-and the label wiper is silicone foam. Neither needs a tool slot.
+for the print surface and profile. The clear pane is cut from polycarbonate
+and needs no tool slot.
 
 The estimates include the keys, standard tray and one cassette for **one player**.
 They use separate jobs for each non-key part, 100% infill for switch plates
@@ -162,7 +156,9 @@ pocket. Pilot the fit on one outer key module and one cassette first.
 | cassette, frame            | Lipstick Red PETG, label side down and face down respectively | Pauses at 10.0 and 3.6 mm. Keep groove and card ports clear    |
 | previous, play_pause, next | PETG, flanges down                                            | See the two-colour instructions below                          |
 | three plates, three stops  | Solid PETG, flat backs down                                   | Square cutouts 14.1 mm. Verify all switch clips engage         |
-| esp_clamp, jack_bridge     | PETG, strap flat and fork upside down                         | Bridge the 2.6 mm channels. Check solder clearance             |
+| esp_clamp, jack_bridge     | PETG, strap flat and fork upside down                         | Bridge the 2.6 mm channels. Keep the crush ribs crisp          |
+| card_wiper                 | 95A TPU, base down                                            | One per cassette. The 0.5 mm lip prints as a single wall       |
+| service_key                | PETG, flat                                                    | The card blade is the first layer only. Keep it attached       |
 
 For repeated servicing, the plate DXFs also allow accurately cut 1.6 mm insulating
 sheet. Measure actual thickness. A variation here changes switch preload.
@@ -200,13 +196,15 @@ in `03_Alternativen/Lichtprobe/` in `concept-b-indx` and `Lichtprobe/` in
 
 ![Play/Pause section with a stationary LED between the four switches and a moving diffuser](images/concept-b/play-light.svg)
 
-The proposed [Adafruit 1612 NeoPixel Mini Button PCB](https://www.adafruit.com/product/1612)
-sits in the travel stop between the four MX Black switches. Only the cap
+A 10 mm round [WS2812B mini board](https://www.roboter-bausatz.de/p/10x-ws2812b-mini-board-led-rgb-smd-5050)
+(pack of ten) sits in the travel stop between the four MX Black switches.
+It uses the same NeoPixel protocol as the Adafruit 1612 the trial started with,
+which is out of stock at Adafruit and BerryBase. Only the cap
 and its co-printed diffuser move. A black liner inside the cap keeps the
 light in the symbol, because the first print lit the red surface as well.
 The existing switch plate, switches and cover stay unchanged. See
-[the trial](adr/0021-sundae-play-light.md), [the liner](adr/0024-sundae-play-liner.md)
-and [German supplier](https://www.berrybase.de/adafruit-neopixel-mini-button-pcb-5er-pack-rgb-pixel-mit-24-bit-farbe-und-konstantstromtreiber).
+[the trial](adr/0021-sundae-play-light.md) and [the liner](adr/0024-sundae-play-liner.md).
+The black liner uses a 25 g [PETG Jet Black](https://www.prusa3d.com/de/produkt/prusament-petg-jet-black-25g-sample/) sample.
 
 1. Read `00-Liesmich.txt` for the German instructions. Print
    `01-Lichttaste.3mf` flange down with Lipstick Red on tool 3,
@@ -222,9 +220,9 @@ and [German supplier](https://www.berrybase.de/adafruit-neopixel-mini-button-pcb
    volume on tool 7. Reject a sagging bridge or separating diffuser.
 3. Print `02-LED-Passprobe.3mf` in solid Ocean Blue PETG on tool 2
    with the large pocket against the bed. Compare `Lichtprobe.step`
-   with the actual board, solder joints and insulated wires. Adafruit
-   lists both 8 × 10 mm and 9.1 × 9.1 × 3.2 mm. The model assumes a
-   1.4 mm PCB and 1.8 mm emitter. The pocket is 10.6 mm square with
+   with the actual board, solder joints and insulated wires. The shop
+   lists Ø10 mm and 3 mm in total. The model assumes a 1.4 mm PCB and
+   a 1.6 mm 5050 emitter. The pocket is 10.6 mm square with
    a 7.2 mm light opening. The target clearance below the stop is 2 mm.
    Verify the full 3 mm travel and repeat corner presses on the bench.
 
@@ -266,8 +264,9 @@ Check the 50 mm scale line on the sheet before trimming.
 **File › Open project** or choose **Open as project** when you drop it onto
 PrusaSlicer. Importing, or loading the geometry only, discards the pause. Neither file carries
 a printer, print or filament profile, so your selected profiles stay active.
-Check that the pause appears on the layer slider in Preview. A pause stops the whole bed,
-so print the two parts as separate jobs.
+Check that the pause appears on the layer slider in Preview. To print a core and a frame
+together, open one as a project, add the other and set its pause on the slider. A pause
+stops the whole bed, but the 6.4 mm frame is finished before the core's pause.
 
 1. **Core.** Print `cassette` with the card side on the bed. A long-bridge
    warning in PrusaSlicer can prompt you to enable supports. Leave the sealed
@@ -282,22 +281,25 @@ so print the two parts as separate jobs.
    Resume. The next two layers print a 1 mm ledge over both long edges and trap
    the pane. No adhesive touches it. Check that the nozzle clears the pane on
    the first layer after the pause.
-3. **Wiper.** Stick the foam strip into the narrow groove beside the right
-   opening on the back of the frame. The CAD shows it compressed to 1.1 mm.
+3. **Wiper.** Press the printed TPU `card_wiper` base first into the narrow
+   groove beside the right opening on the back of the frame. Its lip leans away
+   from the opening. It needs no glue: the core traps it once joined.
 4. **Join.** Dry fit first. The tongue under the frame drops into the groove
    round the core and sets its position. Clear any stringing from the groove
-   if the frame rocks or sits high. Fill the groove about two thirds with slow
-   two-part epoxy, keeping it out of both card openings. Press the frame home,
+   if the frame rocks or sits high. Fill the groove about one third with slow
+   two-part epoxy, keeping it out of both card openings and the wiper. The tongue
+   fills most of the groove and pushes the epoxy up its walls. Press the frame home,
    wipe off any excess and allow a full cure. Avoid cyanoacrylate. It is brittle
    under impact and its vapour fogs the pane.
 5. **Card.** Print the supplied rainbow label on 120–150 g/m² white card at
    actual size. Trim to 97 × 39 mm and round the corners to R2. Slide it through
    the **right** opening under the pane. It travels in one 0.4 mm space from
-   the opening to the far end. Push the trailing edge about 2 mm in with a
-   flat plastic strip. Confirm it cannot slide out if shaken.
-6. For a change, take the cassette away from the child. Feed an 8–10 mm wide,
-   thin, blunt plastic shim into the narrow **left** port until the print
-   protrudes on the right. Replace the print and reassign the same UID to the
+   the opening to the far end and slides under the wiper's lip. Push the
+   trailing edge about 2 mm in with the blade of the `service_key`. Confirm
+   it cannot slide out if shaken.
+6. For a change, take the cassette away from the child. Feed the thin blade
+   of the `service_key` about 10 mm into the narrow **left** port until the
+   print protrudes on the right. Pull it out by that edge. Replace the print and reassign the same UID to the
    new playlist in Home Assistant. The artwork carries no data.
 
 The 68 mm wide shoe adds 3.2 mm to the 16 mm body at the head end. Two keys
@@ -338,8 +340,9 @@ wired directly and the whole bank unplugs for service.
 3. With power disconnected, fit the PJ-005A from inside, without the supplied
    external nut or washer. Slide the thread into the bore. The shoulder sits
    against the wall. Seat the bridge over its body behind the shoulder and
-   screw down both ends. Fit a thin compliant shim to take up the nominal
-   0.3 mm collar gap and bond against rotation. Keep the fork off the solder
+   screw down both ends. Press the bridge fully down first. Its crush ribs
+   take up the 0.3 mm collar gap and stop the jack turning, without a shim
+   or glue. Keep the fork off the solder
    tabs. Check the plug seats fully. The design allows 10.1 mm of insertion
    and the threaded nose projects 0.5 mm.
 4. Solder the controller leads from below and route the wires along the two
@@ -376,14 +379,15 @@ from the same build. The earlier flat sole cannot engage these pockets.
 
 1. Unplug the player. Place it upside down with the keys supported clear of
    the bench. Start with the sole 12 mm towards the keys from its final position.
-   Set all 14 dovetails into the wide ends of the pockets. Hold the two front
-   catches clear with thin, blunt plastic shims. Slide the sole 12 mm towards
-   the jack. Withdraw both shims and press the catches home.
+   Set all 14 dovetails into the wide ends of the pockets. Slide the two wedges
+   of the printed `service_key` into the front seam over the catches to hold
+   them clear. Slide the sole 12 mm towards the jack. Withdraw the key and
+   press the catches home.
 2. Check both catches, then pull the sole forward and lift at every edge. Reject
    a loose fit, a torn lug, an exposed screw or a sole that can be peeled off.
    Keep the assembly away from children while testing how easily it opens.
-3. For service, insert the shims at the front seam, 56 mm either side of centre.
-   Ease both 18 mm wide catches clear of their pockets. Slide the sole 12 mm
+3. For service, slide the wedges of the `service_key` into the front seam,
+   56 mm either side of centre, until both 18 mm wide catches clear their pockets. Slide the sole 12 mm
    towards the keys, then lift it off. Never lever against the screw heads.
 4. Remove the eight shell screws, turn the player upright and lift the cover.
    Lift out the surround as one piece, leaving the rigid floor, reader and wiring

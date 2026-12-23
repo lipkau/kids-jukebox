@@ -17,7 +17,16 @@ from sundae.dims import SIZE, SMALL_HOLES
 from sundae.hardware import reader
 from sundae.player import pin, tray
 from sundae.printing import PAUSE_FILE, export_3mf, snap_stl_zeros
+from sundae.service import service_key
 from sundae.tape import tongue
+
+# Parts meant to deform where they meet: the TPU wiper and the jack's crush ribs.
+PRESS_FITS = [
+    {"frame", "card_wiper"},
+    {"cassette", "card_wiper"},
+    {"card_wiper", "paper_label"},
+    {"jack", "jack_bridge"},
+]
 
 
 @pytest.fixture(scope="module")
@@ -44,6 +53,8 @@ def test_solids_and_assembly(parts):
                 assert overlap(p, disc) == pytest.approx(disc.volume)
     conflicts = []
     for first, second in combinations(parts, 2):
+        if {first, second} in PRESS_FITS:
+            continue
         a, b = bounds[first], bounds[second]
         if all(
             min(i, j) - max(k, least) > 1e-5
@@ -397,3 +408,44 @@ def test_alternate_tray_fits_small_reader_holes(parts):
     for offset in ((0.5, 0, 0), (0, 0.5, 0), (0, 0, -0.4)):
         assert overlap(base, Pos(*offset) * board) > 0.01
     assert overlap(parts["floor"], Pos(0, 0, 0.4) * board) > 0.1
+
+
+def test_press_fits_bite_without_binding(parts):
+    for pair in PRESS_FITS:
+        a, b = (parts[name] for name in sorted(pair))
+        assert 0 < overlap(a, b) < 5, pair
+
+
+def test_wiper_presses_the_card_and_lets_it_pass(parts):
+    d = SIZE
+    wiper, card = parts["card_wiper"], parts["paper_label"]
+    # The lip reaches below the card's top face, so it bears on the card at rest.
+    assert card.bounding_box().max.Z - d.card / 2 > wiper.bounding_box().min.Z
+    # It leans towards the closed end, so an incoming card meets its back, not its tip.
+    lip = wiper & Pos(0, 0, card.bounding_box().max.Z + 0.1) * Box(200, 200, 0.2)
+    assert d.wiper_x > lip.bounding_box().center().X
+    # Thin enough in print plane to bend instead of crushing the card.
+    assert d.wiper_lip <= 0.6
+    assert overlap(wiper, parts["clear_lens"]) < 1e-5
+
+
+def test_shell_screw_passes_the_insert_and_stops_short(parts):
+    d = SIZE
+    tip = d.head_depth + d.shell_screw
+    assert d.split + 5.7 + 1 < tip < d.split + d.pilot_depth - 0.5
+    assert d.split + d.pilot_depth < d.height - d.skin - 2
+
+
+def test_service_key_frees_both_catches_and_fits_the_card_port():
+    d = SIZE
+    key = service_key(d)
+    assert len(key.solids()) == 1 and key.is_valid
+    assert key.bounding_box().size.X <= 200
+    y, z = -d.depth / 2 - 30, -d.sole
+    # Each wedge stands taller than a catch over the length of the catch.
+    for side in (-1, 1):
+        probe = Pos(side * d.lock_x, y + 10, z + d.lock_height + 0.1) * Box(16, 8, 0.2)
+        assert overlap(probe, key) == pytest.approx(probe.volume)
+    blade = key & Pos(0, y - 20, z) * Box(20, 20, 10)
+    assert d.card_gap - 0.1 > blade.bounding_box().size.Z
+    assert d.port_w > blade.bounding_box().size.X

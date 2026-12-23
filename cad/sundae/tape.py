@@ -109,7 +109,7 @@ def frame(d: Deck):
     right = d.tape_w / 2 + 1
     a -= Pos((right - w / 2) / 2, d.window_y, z) * Box(right + w / 2, d.card_w, 2 * d.card_gap)
     a -= Pos(-(right + w / 2) / 2, d.window_y, z) * Box(right - w / 2 + 2, d.port_w, 2 * d.card_gap)
-    a -= Pos(d.wiper_x, d.window_y, z) * Box(3.2, 33, 2 * 1.3)
+    a -= Pos(d.wiper_x, d.window_y, z) * Box(3.2, 33, 2 * d.wiper_groove)
     # The thick edge also reads as the cassette's head block from above.
     a -= pad(0, -22.5, d.tape_h - 1, 69, 11, 3, 2)
     for s in (-1, 1):
@@ -125,7 +125,6 @@ def label_parts(d):
     return {
         "clear_lens": Pos(0, y, z + d.card_gap + d.lens / 2) * Box(d.window_w, d.window_d, d.lens),
         "paper_label": pad(2.5, y, z, 97, 39, 2, d.card),
-        "wiper": Pos(d.wiper_x, y, z + (1.3 + d.card) / 2) * Box(3, 32, 1.3 - d.card),
         "sticker": pin(
             0,
             d.tape_y,
@@ -134,6 +133,29 @@ def label_parts(d):
             d.sticker_thickness,
         ),
     }
+
+
+def card_wiper(d: Deck):
+    """TPU strip held in the frame's groove. Its lip leans away from the exit, so a card
+    slides in under it and drags it on the way out. Printed base down, lip up."""
+    z = d.seat + d.tape_h - d.frame
+    y = d.tape_y + d.window_y
+    base_h = 0.8
+    top = z + d.wiper_groove
+    # 0.05 mm wider than the groove on each side, so the soft base presses in and stays.
+    base = Pos(d.wiper_x, y, top - base_h / 2) * Box(3.3, 32, base_h)
+    root, tip = d.wiper_x + 0.1, d.wiper_x - 1.0
+    bottom = z - d.wiper_press
+    w = d.wiper_lip
+    profile = Polygon(
+        (root - w / 2, top - base_h),
+        (root + w / 2, top - base_h),
+        (tip + w / 2, bottom),
+        (tip - w / 2, bottom),
+        align=None,
+    )
+    lip = Pos(0, y, 0) * extrude(Plane.XZ * profile, 16, both=True)
+    return base + lip
 
 
 def floor(d: Deck):

@@ -1,7 +1,7 @@
 # ADR 0023 · Key the cassette frame and print the pane in
 
 Status: Concept B prototype, 2026-12-23. Extends [ADR 0014](0014-sundae-cassette.md)
-and [ADR 0018](0018-sundae-key-colours.md).
+and [ADR 0018](0018-sundae-key-colours.md). Extended by [ADR 0025](0025-sundae-sourced-parts.md).
 
 ## Decision
 

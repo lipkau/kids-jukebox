@@ -94,15 +94,15 @@ def assembly(d: Deck):
     def box(x, bottom, width, depth, height):
         return Pos(x, y, z + bottom + height / 2) * Box(width, depth, height)
 
-    # Adafruit 1612's nominal 3.2 mm total is known. The 1.4/1.8 mm split,
-    # solder joints and lead bundle are envelopes to check on the supplied board.
+    # A 10 mm round WS2812B mini board with a 5050 LED, 3 mm in total. The 1.4/1.6 mm
+    # split, solder joints and lead bundle are envelopes to check on the supplied board.
     return {
         "Key": cap,
         "Diffuser": diffuser,
         "Liner": liner,
         "Travel stop": stop(d),
-        "PCB envelope": box(0, 1.8, 9.1, 9.1, 1.4),
-        "Emitter envelope": box(0, 3.2, 5, 5, 1.8),
+        "PCB envelope": player.pin(0, y, z + 1.8, 10, 1.4),
+        "Emitter envelope": box(0, 3.2, 5, 5, 1.6),
         "Solder envelope": box(2.6, 0.2, 2.4, 6, 1.6),
         "Lead exit": box(18, 0.2, 29, 2.6, 1.2),
         "Switch plate": transport.plate(d, 0),

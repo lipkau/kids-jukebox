@@ -115,6 +115,15 @@ def jack_bridge(d: Deck):
     a = pad(0, back - 4, 7.6, 31, 8, 2, 14.4)
     a -= Pos(0, back - 4, d.jack_z - 5) * Box(d.jack_body + 0.4, 10, 10)
     a -= _axial(d, back - 9, d.jack_body + 0.4, 10)
+    # Crush ribs take up the 0.3 mm drop-in clearance as the fork is pressed down,
+    # so the jack needs no shim or glue. Three bear on the back of the collar and
+    # four pinch the body against turning.
+    rib = 0.8
+    for x, z, h in ((-4.9, d.jack_z - 2, 4), (4.9, d.jack_z - 2, 4), (0, d.jack_z + 4.5, 0.8)):
+        a += Pos(x, back + 0.2, z + h / 2) * Box(rib, 0.45, h)
+    for x in (-1, 1):
+        for y in (back - 2, back - 6):
+            a += Pos(x * (d.jack_body / 2 + 0.05), y, d.jack_z - 2) * Box(0.3, rib, 4)
     for x, y in jack_holes(d):
         a -= pin(x, y, 6, d.screw_clearance, 17)
         a -= pin(x, y, 19, d.head, 5)
