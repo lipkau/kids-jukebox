@@ -1,4 +1,4 @@
-"""Assign five PETG tools and one TPU tool to the INDX print package."""
+"""Assign four PETG tools and one TPU tool to the INDX print package."""
 
 import argparse
 import shutil
@@ -22,7 +22,6 @@ FILAMENTS = {
     3: ("Prusament PETG Lipstick Red", "#BB2E32"),
     4: ("Prusament PETG Signal White", "#E5E0E1"),
     5: ("Prusament TPU 95A Jet Black", "#232323"),
-    6: ("Prusament PETG Jet Black", "#292B2B"),
 }
 KEY_TOOLS = {"previous": (1, 2), "play_pause": (3, 4), "next": (1, 2)}
 PART_TOOLS = {
@@ -34,10 +33,6 @@ PART_TOOLS = {
     "cassette": 3,
     "frame": 3,
     "cover": 4,
-    "cover-unlit": 4,
-    "halo_mask": 6,
-    "halo_left": 6,
-    "halo_right": 6,
     "esp_clamp": 4,
     "jack_bridge": 4,
     "sole": 5,
@@ -169,7 +164,7 @@ def export_plates(source, dest):
 def package(source, dest, revision):
     models = source / "3mf"
     export_plates(models / "PETG", dest)
-    shutil.copytree(source / "Lichtprobe", dest / "05_Halo", dirs_exist_ok=True)
+    shutil.copytree(source / "Lichtprobe", dest / "03_Alternativen/Lichtprobe", dirs_exist_ok=True)
     notes = Path(__file__).with_name("indx-de.txt").read_text(encoding="utf-8")
     (dest / "00_Druckhinweise.txt").write_text(
         notes.replace("{revision}", revision), encoding="utf-8-sig"
@@ -185,7 +180,6 @@ def package(source, dest, revision):
         step = source / ("variants" if variant else "parts") / f"{part.stem}.step"
         shutil.copyfile(step, cad / "Einzelteile" / step.name)
     shutil.copyfile(source / "Sundae.step", cad / "Sundae.step")
-    shutil.copyfile(source / "parts/halo.step", cad / "Einzelteile/halo.step")
     for drawing in source.glob("*.dxf"):
         shutil.copyfile(drawing, cad / "Zuschnitt" / drawing.name)
 

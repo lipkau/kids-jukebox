@@ -1,11 +1,31 @@
-"""Retention, travel and optical clearance on the standard Play/Pause assembly."""
+"""Bench kit exported separately from the standard player."""
 
-from math import atan, degrees
+from xml.etree import ElementTree as ET
+from zipfile import ZipFile
 
+import lib3mf
 import pytest
-from build123d import Box, Pos, Rot
+from build123d import Box, Plane, Pos, Solid, Vector, import_step
 
+from sundae import led, transport
 from sundae.dims import SIZE
+
+
+@pytest.fixture(scope="module")
+def kit(tmp_path_factory):
+    path = tmp_path_factory.mktemp("Lichtprobe")
+    led.build(path, SIZE)
+    notes = (path / "00-Liesmich.txt").read_text(encoding="utf-8-sig")
+    for name in ("01-Lichttaste.3mf", "02-LED-Passprobe.3mf", "Lichtprobe.step"):
+        assert name in notes and (path / name).is_file()
+    return path
+
+
+@pytest.fixture(scope="module")
+def parts(kit):
+    module = import_step(kit / "Lichtprobe.step")
+    assert module.is_valid and len(module.solids()) == 12
+    return {shape.label: shape for shape in module.children}
 
 
 def overlap(a, b):
@@ -13,71 +33,75 @@ def overlap(a, b):
     return sum(s.volume for s in common.solids()) if common else 0
 
 
-def test_flush_ring_and_two_way_capture(parts):
+def test_pixel_and_wiring_clear_the_four_switches(parts):
     d = SIZE
-    lid, ring, mask = parts["cover"], parts["halo"], parts["halo_mask"]
-    assert pytest.approx(d.height) == ring.bounding_box().max.Z
-    assert pytest.approx(3) == ring.bounding_box().size.Z
-    assert pytest.approx(ring.bounding_box().min.Z) == mask.bounding_box().max.Z
-    assert ring.distance_to(parts["play_pause"]) == pytest.approx(d.key_clearance)
-    assert d.halo_face - d.key_clearance - 1 == pytest.approx(1.45)
-    # The 0.2 mm radial allowance leaves a shoulder even at the limit of fit.
-    assert d.halo_flange - d.halo_face - 2 * d.halo_fit >= 0.59
-    up = Pos(0, 0, 0.2)
-    assert overlap(up * ring, lid) > 1
-    assert overlap(up.inverse() * ring, mask) > 1
-    for side in ("left", "right"):
-        tray = parts["halo_" + side]
-        assert overlap(up.inverse() * mask, tray) > 0.3
-        assert overlap(up * tray, lid) > 1
-        strip = parts["strip_" + side]
-        assert overlap(Pos(0, 0, 0.3) * strip, mask) > 0.1
-        assert overlap(up.inverse() * strip, tray) > 0.1
-        for sign in (-1, 1):
-            assert overlap(Pos(sign * 0.3, 0, 0) * strip, tray) > 0.1
-            assert overlap(Pos(0, sign * 0.4, 0) * strip, tray) > 0.1
+    fixed = [parts["Travel stop"], parts["Switch plate"], *(parts[f"MX {i}"] for i in range(1, 5))]
+    # Check both published footprints. The 10 mm square also covers 8 x 10 either way.
+    board = Pos(0, d.key_y, d.plate_z + 2.5) * Box(10, 10, 1.4)
+    for envelope in [
+        board,
+        parts["Emitter envelope"],
+        parts["Lead exit"],
+        parts["Solder envelope"],
+    ]:
+        for solid in fixed:
+            assert overlap(solid, envelope) < 1e-5
+    assert d.module_w(0) / 2 < parts["Lead exit"].bounding_box().max.X
 
 
-def test_halo_fasteners(parts):
+def test_contact_pads_and_travel(parts):
     d = SIZE
-    for i, (x, y) in enumerate(d.halo_screws):
-        screw = parts[f"bolt_halo_{i}"]
-        tray = parts["halo_left" if x < 0 else "halo_right"]
-        assert overlap(Pos(0, 0, 0.1) * screw, tray) > 0.2
-        # The printed pilot accepts the insert and has material above its blind end.
-        bore = Pos(x, y, d.lid_z - 0.5) * Box(2, 2, 6)
-        assert overlap(parts["cover"], bore) < 1e-5
-        assert overlap(parts["cover"], Pos(0, 0, 0.5) * bore) > 0.2
-        assert pytest.approx(d.lid_z + 0.8) == screw.bounding_box().max.Z
+    cap, stop = parts["Key"], parts["Travel stop"]
+    for x, y in transport.positions(d, 0):
+        pad = Pos(x, y, d.key_bottom + 1) * Box(4.8, 4.8, 2)
+        assert overlap(cap, pad) == pytest.approx(pad.volume)
+    down = Pos(0, 0, -d.travel) * cap
+    assert overlap(down, stop) < 1e-5
+    assert overlap(Pos(0, 0, -0.1) * down, stop) > 1
+    assert down.bounding_box().min.Z - parts["Emitter envelope"].bounding_box().max.Z >= 1.99
 
 
-def test_four_ports_feed_the_stationary_tabs(parts):
-    for side in ("left", "right"):
-        for end in ("front", "rear"):
-            pixel = parts[f"pixel_{side}_{end}"].bounding_box()
-            gap = parts["halo"].bounding_box().min.Z - pixel.max.Z
-            assert gap == pytest.approx(1.3)
-            x, y, _ = pixel.center()
-            beam = Pos(x, y, pixel.max.Z + gap / 2) * Box(3.5, 3.5, gap)
-            assert overlap(beam, parts["halo_mask"]) < 1e-5
-            assert overlap(Pos(0, 0, 0.1) * beam, parts["halo"]) == pytest.approx(3.5**2 * 0.1)
-
-
-def test_moving_keys_clear_the_fixed_lights(parts):
+def test_diffuser_capture_and_light_path(parts):
     d = SIZE
-    for name in d.keys:
-        cap = parts[name]
-        for side in ("left", "right"):
-            tray = parts["halo_" + side]
-            for dz in (0, -d.travel - d.stop_step):
-                assert (Pos(0, 0, dz) * cap).distance_to(tray) >= 0.599
-    key = parts["play_pause"]
-    # Pivot on the opposite lip until the near side reaches the perimeter stop.
-    for width, axis in [(d.play_w, 0), (d.key_d, 1)]:
-        radius = width / 2 + d.key_lip
-        angle = degrees(atan((d.travel + d.stop_step) / (2 * radius)))
-        pivot = Pos(0 if axis else -radius, d.key_y - radius * axis, d.lid_z)
-        tilt = Rot(-angle if axis else 0, 0 if axis else angle, 0)
-        tilted = pivot * tilt * pivot.inverse() * key
-        for fixed in ("halo", "halo_mask", "halo_left", "halo_right"):
-            assert overlap(tilted, parts[fixed]) < 1e-5
+    cap, diffuser, stop = parts["Key"], parts["Diffuser"], parts["Travel stop"]
+    assert overlap(cap, diffuser) < 1e-5
+    for shift in (-0.2, 0.2):
+        assert overlap(cap, Pos(0, 0, shift) * diffuser) > 1
+    # Trace straight paths to the back of the common flange, not a brightness prediction.
+    start = Vector(0, d.key_y, parts["Emitter envelope"].bounding_box().max.Z)
+    for travel in (0, d.travel):
+        down = Pos(0, 0, -travel) * cap
+        z = diffuser.bounding_box().min.Z - travel
+        for x, offset in [(-9, 6), (-9, -6), (-0.6, 0), (3.5, 6), (10, -6)]:
+            ray = Vector(x, d.key_y + offset, z) - start
+            beam = Solid.make_cylinder(0.05, ray.length, plane=Plane(start, z_dir=ray))
+            assert overlap(beam, down) < 1e-5
+            assert overlap(beam, stop) < 1e-5
+
+
+@pytest.mark.parametrize(
+    ("filename", "tools"), [("01-Lichttaste.3mf", [3, 4]), ("02-LED-Passprobe.3mf", [2])]
+)
+def test_indx_light_trial(kit, filename, tools):
+    path = kit / filename
+    model = lib3mf.get_wrapper().CreateModel()
+    reader = model.QueryReader("3mf")
+    reader.SetStrictModeActive(True)
+    reader.ReadFromFile(str(path))
+    assert reader.GetWarningCount() == 0
+    items = model.GetBuildItems()
+    assert items.Count() == 1 and items.MoveNext()
+    mesh = model.GetMeshObjectByID(items.GetCurrent().GetObjectResourceID())
+    assert mesh.IsManifoldAndOriented()
+    with ZipFile(path) as archive:
+        cfg = ET.fromstring(archive.read("Metadata/Slic3r_PE_model.config"))
+        assert [int(m.get("value")) for m in cfg.findall(".//metadata[@key='extruder']")] == tools
+        xml = ET.fromstring(archive.read("3D/3dmodel.model"))
+    heights = [float(v.get("z")) for v in xml.findall(".//{*}vertex")]
+    assert min(heights) == pytest.approx(0)
+    if len(tools) == 2:
+        # The trial's Symbol starts beneath the key face, unlike the standard relief.
+        symbol = cfg.findall("object/volume")[1]
+        triangles = xml.findall(".//{*}triangle")[int(symbol.get("firstid")) :]
+        low = min(heights[int(t.get(v))] for t in triangles for v in ("v1", "v2", "v3"))
+        assert low == pytest.approx(10.8)

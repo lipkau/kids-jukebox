@@ -21,10 +21,6 @@ from .dims import SIZE, SMALL_HOLES, Deck
 from .printing import export_3mf, export_print_stl
 
 COLOURS = {
-    "halo": "#93EBDF",
-    "halo_mask": "#1D2124",
-    "halo_left": "#1D2124",
-    "halo_right": "#1D2124",
     "sole": "#183D44",
     "tray": "#12666B",
     "cover": "#FFF1D2",
@@ -47,14 +43,11 @@ COLOURS = {
 }
 
 
-def printed(d: Deck, plain_cover=None):
+def printed(d: Deck):
     items = {
         "tray": player.tray(d),
         "sole": player.sole(d),
-        "cover": led.fit_cover(plain_cover if plain_cover is not None else player.cover(d), d),
-        "halo_mask": led.mask(d),
-        "halo_left": led.carrier(d, -1),
-        "halo_right": led.carrier(d, 1),
+        "cover": player.cover(d),
         "surround": tape.surround(d),
         "floor": tape.floor(d),
         "cassette": tape.cassette(d),
@@ -78,8 +71,6 @@ def _screw(x, y, head, length, up=False):
 
 def hardware_parts(d: Deck):
     items = {
-        "halo": led.diffuser(d),
-        **led.electronics(d),
         "controller": hardware.controller(d),
         "reader": hardware.reader(d),
         "jack": hardware.jack(d),
@@ -92,8 +83,6 @@ def hardware_parts(d: Deck):
             items[f"mx_{name}_{i}"] = s
         for i, (a, b) in enumerate(transport.screws(d, x)):
             items[f"bolt_{name}_{i}"] = _screw(a, b, d.key_bottom - d.travel - 3, 16)
-    for i, (x, y) in enumerate(d.halo_screws):
-        items[f"bolt_halo_{i}"] = _screw(x, y, d.lid_z - 5.2, 6, True)
     for i, (x, y) in enumerate(d.screw_xys):
         items[f"bolt_shell_{i}"] = _screw(x, y, d.head_depth, 25, True)
     for i, (x, y) in enumerate(hardware.esp_holes(d)):
@@ -104,7 +93,7 @@ def hardware_parts(d: Deck):
 
 
 def on_bed(name, part):
-    if name in {"cover", "halo_mask", "floor", "cassette", "frame", "jack_bridge"}:
+    if name in {"cover", "floor", "cassette", "frame", "jack_bridge"}:
         part = Rot(180, 0, 0) * part
     box = part.bounding_box()
     return Pos(-box.center().X, -box.center().Y, -box.min.Z) * part
@@ -131,10 +120,8 @@ def build(out: Path):
     for folder in ("print", "parts", "display"):
         (out / folder).mkdir(exist_ok=True, parents=True)
     drawings(out, SIZE)
-    led.drawings(out, SIZE)
     models = out / "3mf"
-    plain_cover = player.cover(SIZE)
-    prints = printed(SIZE, plain_cover)
+    prints = printed(SIZE)
     parts = prints | hardware_parts(SIZE)
     colours = {}
     for name, part in parts.items():
@@ -163,22 +150,10 @@ def build(out: Path):
         alternative.with_suffix(".step"),
         models / "variants",
     )
-    plain = alternative.parent / "cover-unlit"
-    export_part(
-        plain_cover,
-        "cover",
-        plain.with_suffix(".stl"),
-        plain.with_suffix(".step"),
-        models / "variants",
-    )
-    for path in out.glob("halo-*.dxf"):
-        shutil.copyfile(path, models / path.name)
-    export_step(parts["halo"], out / "parts/halo.step")
-    shutil.copyfile(out / "parts/halo.step", models / "halo.step")
     shutil.copyfile(Path(__file__).with_name("printing.md"), models / "README.md")
     (out / "display" / "colours.json").write_text(json.dumps(colours, indent=2))
     export_step(Compound(children=list(parts.values())), out / "Sundae.step")
-    led.package(out, parts)
+    led.build(out / "Lichtprobe", SIZE)
 
 
 if __name__ == "__main__":

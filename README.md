@@ -15,11 +15,11 @@ Music Assistant play the title on a speaker in the house.
 Sundae is an engineering prototype for adults to test. Download `concept-b-3mf` from the
 CI run for the bed-oriented parts and [print notes](cad/sundae/printing.md).
 For a Prusa CORE One L+ INDX, choose `concept-b-indx` instead. It includes
-[a six-tool filament map](docs/concept-b-sundae.md#six-tool-setup-for-the-complete-player),
+[a five-tool filament map](docs/concept-b-sundae.md#five-tool-setup-for-the-complete-player),
 four-colour key layouts, all other parts and German print instructions.
-The [stationary Play/Pause halo](docs/concept-b-sundae.md#stationary-playpause-halo)
-holds the centre key in the lid. Download `concept-b-led` for this assembly alone.
-Choose the unlit cover if omitting the ring. LED control still needs a driver and firmware.
+For the optional [Play/Pause light trial](docs/concept-b-sundae.md#playpause-light-trial),
+download `concept-b-led` or open `03_Alternativen/Lichtprobe/` in the INDX package.
+The standard player has no status LED.
 The [build instructions](CONTRIBUTING.md) cover the full CAD exports.
 Use the [A4 label sheet](docs/labels/Sundae-labels.pdf) for printable artwork.
 

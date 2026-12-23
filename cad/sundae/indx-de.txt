@@ -4,20 +4,16 @@ Sundae · Konzept B | Druckpaket für Prusa CORE One L+ INDX
 Erst einen Prototyp für Erwachsene drucken. Passungen, Haltbarkeit und
 Kindersicherheit sind am realen Aufbau noch zu prüfen.
 
-ZUERST DEN DECKEL WÄHLEN
+OPTIONAL · Lichtprobe für die Play/Pause-Taste
 
-Die schwarze Maske hält den festen Lichtring und die Play/Pause-Taste.
-Für den Deckel cover unbedingt 05_Halo/00-Liesmich.txt lesen. Ring aus
-3 mm Acrylglas nach STEP und DXF bearbeiten. Die 3MF-Dateien in 05_Halo/
-sind Kopien aus dem Drucksatz. Jedes Teil nur einmal drucken.
-
-Ohne Lichtring stattdessen 03_Alternativen/cover-unlit.3mf drucken und
-halo_mask, halo_left und halo_right weglassen. cover nie leer verwenden.
-Beide Varianten verwenden die gleiche Taste und den gleichen Anschlag.
+03_Alternativen/Lichtprobe/ enthält zwei zusätzliche 3MF-Dateien, die
+STEP-Baugruppe und 00-Liesmich.txt. Nur für einen separaten Versuch am
+Werktisch. Platine und Leitungen sind noch nicht gesichert. Die normale
+Taste bleibt unverändert. Die Mengen unten gelten ohne Lichtprobe.
 
 WERKZEUGE · Ein Gerät mit einer Kassette
 
-Sechs der acht Werkzeugplätze reichen. Plätze 7 und 8 bleiben frei.
+Fünf der acht Werkzeugplätze reichen. Plätze 6–8 bleiben frei.
 Alle 3MF-Dateien in diesem INDX-Paket enthalten die Zuordnung für
 PrusaSlicer. Das passende Druckerprofil und die Filamentprofile selbst
 wählen. Die Spulen nach Werkzeugnummer laden oder in der Objektliste
@@ -46,10 +42,6 @@ neu zuordnen. Vor dem Druck die Vorschau nach Werkzeug prüfen.
     sole (Sohle, ca. 75 g) und surround (Kassetteneinsatz, ca. 21 g)
     https://www.prusa3d.com/de/produkt/prusament-tpu-95a-jet-black-500g-nfc/
 
-6 · Prusament PETG Jet Black · ca. 3 g
-    halo_mask, halo_left, halo_right · massiv, flache Seite nach unten
-    https://www.prusa3d.com/de/produkt/prusament-petg-jet-black-25g-sample/
-
 Sohle und Einsatz sind auf den Entwurfsbildern dunkelpetrol und werden
 in diesem Paket schwarz gedruckt. Beide Teile getrennt von den PETG-Teilen
 drucken, damit sie austauschbar bleiben. Für die Tastensymbole PETG verwenden.
@@ -57,7 +49,7 @@ Für die Klarsichtscheibe aus Polycarbonat und den Silikonschaumstreifen
 im Etikettenfach wird kein weiterer Werkzeugplatz benötigt.
 
 Richtwerte aus PrusaSlicer 2.9.2 mit Standardwanne und 0,2-mm-Schichten.
-Jedes Teil außer den Tasten als eigener Druckauftrag. Platten, Anschläge und schwarze PETG-Teile massiv,
+Jedes Teil außer den Tasten als eigener Druckauftrag. Platten und Anschläge massiv,
 sonst 20 % Infill. Für Zuführweg, Spülen, Stützen, Brim und Fehldrucke
 Reserve einplanen. Eine 25-g-Probe Gelb wird mit den drei Schalterplatten
 knapp. Zweite Probe einplanen oder die verdeckten Platten in weißem
@@ -125,7 +117,7 @@ aus demselben Paket verwenden.
 Startwerte für den Probedruck
   100 % Maßstab, 0,20 mm Schichthöhe ab der ersten Schicht, vier Perimeter,
   fünf geschlossene Schichten oben und unten. Für die großen PETG-Teile
-  zunächst 20 % Infill testen. *_plate, *_stop und halo_* massiv drucken.
+  zunächst 20 % Infill testen, *_plate und *_stop massiv drucken.
   Sohle und Kassettenschacht-Einsatz separat in TPU 95A mit passendem
   Flex-Profil. Beide bleiben austauschbar. Größtes Teil 196 × 166 mm.
   Lange Brücken in der Vorschau prüfen, vor allem bei cover, cassette,

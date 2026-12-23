@@ -28,16 +28,15 @@ on the cap when changing the shape. The default assembly uses 5 mm reader holes.
 alternative tray is in `variants/` in the general downloads. The [print notes](cad/sundae/printing.md)
 cover material choice, tray selection and the two stored print pauses.
 
-### Stationary Play/Pause halo
+### Play/Pause light trial
 
-`sundae.build` puts the halo in the default assembly and exports the plain lid
-as `variants/cover-unlit`. Start with empty output directories when switching
-from the older light-through-symbol trial. The `concept-b-led` kit under
-`out/sundae2/Lichtprobe/` reuses the actual cover, key, mask and carriers.
-The ring is machined. Compare `halo.step` with both centred DXFs and check
-the [assembly procedure](docs/concept-b-sundae.md#stationary-playpause-halo).
-Inspect the carrier fences at 0.2 mm layers. CI copies `halo.png` and
-`halo-stack.png` into the kit after rendering and before INDX packaging.
+`sundae.build` also writes the separate `concept-b-led` artifact to
+`out/sundae2/Lichtprobe/`. Its STEP assembly contains the switch module
+and clearance envelopes for the pixel and leads. The two 3MF files
+use INDX tools 3 and 4 for the key and 2 for the stop. In PrusaSlicer
+check that the Symbol volume starts at 11.0 mm with 0.2 mm layers
+and shares layers with the cap. Inspect the bridge below the diffuser
+and the sloping roof of the lead channel. See the [bench procedure](docs/concept-b-sundae.md#playpause-light-trial).
 
 ### INDX print package
 
@@ -51,7 +50,7 @@ The exporter places the individual key meshes on three layouts in `out/indx/`.
 It also assigns a Prusament swatch and PrusaSlicer tool to each individual file,
 including the alternative tray and keys. Update `FILAMENTS`, `KEY_TOOLS` and
 `PART_TOOLS` in `cad/sundae/indx.py` when changing the material plan.
-The exporter copies the halo kit to `05_Halo/`.
+The exporter copies the complete light trial to `03_Alternativen/Lichtprobe/`.
 The revision pins the assembly link in the German instructions. CI uses the PR
 head or push SHA. Keep this folder separate from `out/sundae2/` so that the
 generic downloads retain their original file structure.
@@ -59,8 +58,8 @@ generic downloads retain their original file structure.
 Check the two recommended jobs and the combined alternative in PrusaSlicer.
 Each key should expand into a cap and a symbol. Verify the [tool assignments](docs/concept-b-sundae.md#four-colour-keys-on-indx)
 and that the last three 0.2 mm layers of each key print on its cap.
-Check the single-material jobs against the [complete tool list](docs/concept-b-sundae.md#six-tool-setup-for-the-complete-player).
-Only the sole and surround should select tool 5. The three halo prints use tool 6. Leave the printer profile
+Check the single-material jobs against the [complete tool list](docs/concept-b-sundae.md#five-tool-setup-for-the-complete-player).
+Only the sole and surround should select tool 5. Leave the printer profile
 to the person slicing the parts. `cassette` and `frame` keep the pause stored by `printing.pauses`.
 
 ### Views and 3D preview
@@ -73,7 +72,7 @@ uv run --python 3.13 --script render_sundae.py
 
 The script uses its own Python environment for Blender and CairoSVG. On a minimal
 Debian installation it also needs `libsm6`, `libice6` and `libcairo2`. For a quicker
-preview append `--width 640 --samples 3`. Inspect the loaded deck, the halo and its exploded stack, the empty well and spring slots,
+preview append `--width 640 --samples 3`. Inspect the loaded deck, the empty well and spring slots,
 the open tray, the cassette underside, the label change, the exploded switch assembly and the two sole mating faces.
 The script also writes `Sundae.glb`.
 Keep the small illustrations in `docs/images/concept-b/` in sync when a visible part changes.

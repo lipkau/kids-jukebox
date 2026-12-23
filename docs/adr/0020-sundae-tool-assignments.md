@@ -3,8 +3,6 @@
 Status: prototype decision for Concept B, 2026-12-20. Extends
 [ADR 0019](0019-sundae-indx.md) and [ADR 0017](0017-sundae-service.md).
 
-[ADR 0022](0022-sundae-halo.md) adds a sixth tool for the halo hardware.
-
 ## Decision
 
 Use the four key colours for the rigid parts. Reserve a fifth tool for

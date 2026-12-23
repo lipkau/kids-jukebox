@@ -150,28 +150,15 @@ class Deck:
     module_depth: float = 40
     module_r: float = 4.4
     screw_y: float = 13
-    # Fixed Play/Pause ring and two lid-mounted light carriers.
-    halo_face: float = 3
-    halo_flange: float = 4
-    halo_fit: float = 0.2
-    halo_thickness: float = 3
-    halo_step: float = 1.4
-    halo_x: float = 32
-    halo_boss_x: float = 31.5
-    halo_boss_y: float = 12.2
-    pixel_pitch: float = 1000 / 144
-
-    @property
-    def lid_z(self):
-        return self.height - self.skin
-
-    @property
-    def halo_screws(self):
-        return [
-            (sx * self.halo_boss_x, self.key_y + sy * self.halo_boss_y)
-            for sx in (-1, 1)
-            for sy in (-1, 1)
-        ]
+    # Optional Play/Pause bench trial. Keep the four contact pads and outer flange.
+    light_pocket: float = 10.6
+    light_depth: float = 3.4
+    light_port: float = 7.2
+    light_taper: float = 1.6
+    wire_width: float = 3
+    wire_height: float = 1.6
+    diffuser_thickness: float = 1
+    diffuser_inset: float = 1.2
 
     @property
     def sole_rails(self):

@@ -116,13 +116,7 @@ def finish(name, obj, code):
     elif name.startswith("bolt_") or name == "jack":
         mesh.materials.append(metal)
     else:
-        if name.startswith("pixel_"):
-            code = "F0DFB7"
-        elif name.startswith("strip_"):
-            code = "303434"
-        elif name.startswith("leads_"):
-            code = "BA5935"
-        elif name.endswith("_plate"):
+        if name.endswith("_plate"):
             code = "E1B059"
         elif name.endswith("_stop"):
             code = "66B9B0"
@@ -174,38 +168,14 @@ def shoot(view, angle, elevation, span, target, ratio):
 
 
 parts["plug"].hide_render = True
-# Show the intended glow only on the diffuser. This is a material preview,
-# not a prediction of light spread through a particular sheet.
-halo = parts["halo"].data.materials[0].node_tree.nodes["Principled BSDF"]
-halo.inputs["Emission Color"].default_value = (0.018, 1, 0.67, 1)
-halo.inputs["Emission Strength"].default_value = 5.5
 shoot("loaded", 22, 51, 288, (0, -4, 20), 1.23)
-shoot("halo", 10, 26, 170, (0, -47, 47), 2.28)
-halo.inputs["Emission Strength"].default_value = 0
-
-lighting = {
-    name for name in parts if name.startswith(("halo", "pixel_", "strip_", "leads_", "bolt_halo_"))
-}
-for name, obj in parts.items():
-    obj.hide_render = name not in lighting or name.startswith("leads_")
-    if name == "halo":
-        obj.location.z = 0.17
-    elif name.startswith(("strip_", "pixel_")):
-        obj.location.z = -0.10
-    elif name.startswith("bolt_halo_"):
-        obj.location.z = -0.34
-    elif name.startswith("halo_") and name != "halo_mask":
-        obj.location.z = -0.21
-shoot("halo-stack", 20, 32, 113, (0, -51.6, 32), 1.3)
-for name, obj in parts.items():
-    obj.hide_render = name == "plug"
 
 # Look straight down with the cassette removed so both slot openings are visible.
 for name in tape | {"plug"}:
     parts[name].hide_render = True
 shoot("springs", 0, 89.99, 150, (0, 24, 46), 1.28)
 
-hidden = tape | lighting | {"cover", "surround", "floor", "previous", "play_pause", "previous_stop"}
+hidden = tape | {"cover", "surround", "floor", "previous", "play_pause", "previous_stop"}
 for name, obj in parts.items():
     obj.hide_render = name in hidden or name.startswith("bolt_previous")
 shoot("inside", 11, 63, 264, (0, 7, 17), 1.08)

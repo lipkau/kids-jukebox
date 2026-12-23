@@ -138,9 +138,8 @@ def test_indx_preserves_registered_keys(indx_plates, key_files, filename, centre
             "tray tray-for-3mm-reader-holes floor previous_stop next_stop play_pause_stop",
         ),
         (3, "PETG Lipstick Red", "cassette frame"),
-        (4, "PETG Signal White", "cover cover-unlit jack_bridge esp_clamp"),
+        (4, "PETG Signal White", "cover jack_bridge esp_clamp"),
         (5, "TPU 95A Jet Black", "sole surround"),
-        (6, "PETG Jet Black", "halo_left halo_right halo_mask"),
     ],
 )
 def test_indx_single_material_parts(key_files, tmp_path, tool, spool, parts):
