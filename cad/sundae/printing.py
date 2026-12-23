@@ -48,18 +48,15 @@ def _material(group, name, colour):
     return group.AddMaterial(f"{name} {colour}", lib3mf.Color(*rgba))
 
 
-def _assign_volumes(model, mesh, split, colours):
+ROLES = ("Cap", "Symbol", "Liner")
+
+
+def _assign_volumes(model, mesh, ranges, colours):
     # PrusaSlicer indexes volumes by inclusive triangle ranges in one object.
     # This keeps the floating glyphs aligned even when the plate is rearranged.
     root = ET.Element("config")
     obj = ET.SubElement(root, "object", id=str(mesh.GetResourceID()), instances_count="1")
-    for tool, (label, start, end) in enumerate(
-        (
-            ("Cap", 0, split),
-            ("Symbol", split, mesh.GetTriangleCount()),
-        ),
-        start=1,
-    ):
+    for tool, (label, (start, end)) in enumerate(zip(ROLES, ranges, strict=False), start=1):
         volume = ET.SubElement(obj, "volume", firstid=str(start), lastid=str(end - 1))
         ET.SubElement(
             volume, "metadata", type="volume", key="name", value=f"{label} {colours[tool - 1]}"
@@ -81,27 +78,32 @@ def export_key_3mf(destination, d, name, colours, layers):
             stl = Path(tmp) / f"{i}.stl"
             export_print_stl(placement * shape, stl)
             meshes.append(_read_mesh(stl))
-    (model, cap), (_, symbol) = meshes
+    model, cap = meshes[0]
     # Preserve separate closed surfaces at the shared Z plane. Welding them
     # would lose the material boundary. The STEP and STL remain one solid.
-    base = cap.GetVertices()
-    triangles = cap.GetTriangleIndices()
-    marks = symbol.GetTriangleIndices()
-    for triangle in marks:
-        triangle.Indices[:] = [v + len(base) for v in triangle.Indices]
-    cap.SetGeometry(base + symbol.GetVertices(), triangles + marks)
+    vertices, triangles, ranges = [], [], []
+    for _, mesh in meshes:
+        indices = mesh.GetTriangleIndices()
+        for triangle in indices:
+            triangle.Indices[:] = [v + len(vertices) for v in triangle.Indices]
+        ranges.append((len(triangles), len(triangles) + len(indices)))
+        vertices += mesh.GetVertices()
+        triangles += indices
+    cap.SetGeometry(vertices, triangles)
     if not cap.IsManifoldAndOriented():
         raise ValueError(f"{name} has invalid colour volumes")
     group = model.AddBaseMaterialGroup()
     group_id = group.GetUniqueResourceID()
-    first = _material(group, "Cap", colours[0])
-    second = _material(group, "Symbol", colours[1])
-    cap.SetObjectLevelProperty(group_id, first)
+    materials = [_material(group, role, c) for role, c in zip(ROLES, colours, strict=False)]
+    cap.SetObjectLevelProperty(group_id, materials[0])
     cap.SetAllTriangleProperties(
-        [lib3mf.TriangleProperties(group_id, (first,) * 3)] * len(triangles)
-        + [lib3mf.TriangleProperties(group_id, (second,) * 3)] * len(marks)
+        [
+            lib3mf.TriangleProperties(group_id, (material,) * 3)
+            for material, (start, end) in zip(materials, ranges, strict=True)
+            for _ in range(end - start)
+        ]
     )
-    _assign_volumes(model, cap, len(triangles), colours)
+    _assign_volumes(model, cap, ranges, colours)
     cap.SetName(name)
     destination.mkdir(parents=True, exist_ok=True)
     model.QueryWriter("3mf").WriteToFile(str(destination / f"{name}.3mf"))

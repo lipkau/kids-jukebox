@@ -158,7 +158,10 @@ class Deck:
     wire_width: float = 3
     wire_height: float = 1.6
     diffuser_thickness: float = 1
-    diffuser_inset: float = 1.2
+    # 1.2 mm of red over a 0.6 mm black layer. Black also lines the well and the flange edge.
+    diffuser_inset: float = 1.8
+    liner_top: float = 0.6
+    liner_wall: float = 0.8
 
     @property
     def sole_rails(self):

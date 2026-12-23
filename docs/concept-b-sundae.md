@@ -98,7 +98,8 @@ If you have black PETG, try it in place of Ocean Blue for the skip symbols.
 
 Keep the four PETG colours loaded and use tool 5 for **Prusament TPU 95A Jet Black**.
 The sole and cassette surround shown in dark teal in the renders will print black.
-The [eight-tool INDX](https://www.prusa3d.com/product/prusa-core-one-l-indx-8-tool/) can leave slots 6–8 free. Each 3MF in
+The [eight-tool INDX](https://www.prusa3d.com/product/prusa-core-one-l-indx-8-tool/) can leave slots 6–8 free. Only the optional
+[light trial](#playpause-light-trial) uses tool 6, for PETG Jet Black. Each 3MF in
 `concept-b-indx` includes the suggested tool assignments and material swatches.
 Select the printer and filament profiles yourself. Check the tool numbers in
 Preview, including the tray variant. The general `concept-b-3mf` download keeps
@@ -201,21 +202,24 @@ in `03_Alternativen/Lichtprobe/` in `concept-b-indx` and `Lichtprobe/` in
 
 The proposed [Adafruit 1612 NeoPixel Mini Button PCB](https://www.adafruit.com/product/1612)
 sits in the travel stop between the four MX Black switches. Only the cap
-and its co-printed diffuser move. The existing switch plate, switches and
-cover stay unchanged. See [the decision and alternatives](adr/0021-sundae-play-light.md)
+and its co-printed diffuser move. A black liner inside the cap keeps the
+light in the symbol, because the first print lit the red surface as well.
+The existing switch plate, switches and cover stay unchanged. See
+[the trial](adr/0021-sundae-play-light.md), [the liner](adr/0024-sundae-play-liner.md)
 and [German supplier](https://www.berrybase.de/adafruit-neopixel-mini-button-pcb-5er-pack-rgb-pixel-mit-24-bit-farbe-und-konstantstromtreiber).
 
 1. Read `00-Liesmich.txt` for the German instructions. Print
-   `01-Lichttaste.3mf` flange down with Lipstick Red on tool 3 and
-   Signal White on tool 4. Keep both volumes together. **Both colours
-   share layers.** A single manual swap at 13.2 mm won't work here.
-   Inspect the first white bridge at Z = 11.0 mm with 0.2 mm layers.
+   `01-Lichttaste.3mf` flange down with Lipstick Red on tool 3,
+   Signal White on tool 4 and PETG Jet Black on tool 6. Keep the three
+   volumes together and use a wipe tower. **All three colours share
+   layers.** A single manual swap at 13.2 mm won't work here.
+   Inspect the first white bridge at Z = 10.4 mm with 0.2 mm layers.
    PrusaSlicer flags a long bridge across the 16.8 mm opening.
 2. Hold a small light under the centre at 5 mm from the bottom of the
    cap, then at 2 mm to mimic a full press. Check contrast with the
    light off, brightness in daylight, glare and light leaking through
    the red surface. If necessary try translucent PETG for the Symbol
-   volume on a spare tool. Reject a sagging bridge or separating diffuser.
+   volume on tool 7. Reject a sagging bridge or separating diffuser.
 3. Print `02-LED-Passprobe.3mf` in solid Ocean Blue PETG on tool 2
    with the large pocket against the bed. Compare `Lichtprobe.step`
    with the actual board, solder joints and insulated wires. Adafruit

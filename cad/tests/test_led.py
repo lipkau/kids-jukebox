@@ -24,7 +24,7 @@ def kit(tmp_path_factory):
 @pytest.fixture(scope="module")
 def parts(kit):
     module = import_step(kit / "Lichtprobe.step")
-    assert module.is_valid and len(module.solids()) == 12
+    assert module.is_valid and len(module.solids()) == 13
     return {shape.label: shape for shape in module.children}
 
 
@@ -64,9 +64,12 @@ def test_contact_pads_and_travel(parts):
 def test_diffuser_capture_and_light_path(parts):
     d = SIZE
     cap, diffuser, stop = parts["Key"], parts["Diffuser"], parts["Travel stop"]
+    liner = parts["Liner"]
     assert overlap(cap, diffuser) < 1e-5
+    # The cap and its bonded liner capture the flange from both sides.
     for shift in (-0.2, 0.2):
-        assert overlap(cap, Pos(0, 0, shift) * diffuser) > 1
+        moved = Pos(0, 0, shift) * diffuser
+        assert overlap(cap, moved) + overlap(liner, moved) > 1
     # Trace straight paths to the back of the common flange, not a brightness prediction.
     start = Vector(0, d.key_y, parts["Emitter envelope"].bounding_box().max.Z)
     for travel in (0, d.travel):
@@ -76,11 +79,27 @@ def test_diffuser_capture_and_light_path(parts):
             ray = Vector(x, d.key_y + offset, z) - start
             beam = Solid.make_cylinder(0.05, ray.length, plane=Plane(start, z_dir=ray))
             assert overlap(beam, down) < 1e-5
+            assert overlap(beam, Pos(0, 0, -travel) * liner) < 1e-5
             assert overlap(beam, stop) < 1e-5
 
 
+def test_black_liner_keeps_light_out_of_the_red_cap(parts):
+    d = SIZE
+    cap, diffuser = parts["Key"], parts["Diffuser"]
+    face = d.height + d.key_proud + d.play_extra
+    skin = face - d.diffuser_inset + d.liner_top
+    # Red meets the light only where the marks pass through its top skin.
+    for offset in [(0.3, 0, 0), (-0.3, 0, 0), (0, 0.3, 0), (0, -0.3, 0), (0, 0, 0.3)]:
+        contact = cap & (Pos(*offset) * diffuser)
+        if contact and contact.solids():
+            assert skin - 1e-3 <= contact.bounding_box().min.Z, offset
+    # Everywhere else a full liner wall stands between the red and the light well.
+    flange = face - d.diffuser_inset - d.diffuser_thickness
+    assert overlap(led._well(d, flange, d.liner_wall - 0.05), cap) < 1e-5
+
+
 @pytest.mark.parametrize(
-    ("filename", "tools"), [("01-Lichttaste.3mf", [3, 4]), ("02-LED-Passprobe.3mf", [2])]
+    ("filename", "tools"), [("01-Lichttaste.3mf", [3, 4, 6]), ("02-LED-Passprobe.3mf", [2])]
 )
 def test_indx_light_trial(kit, filename, tools):
     path = kit / filename
@@ -99,9 +118,10 @@ def test_indx_light_trial(kit, filename, tools):
         xml = ET.fromstring(archive.read("3D/3dmodel.model"))
     heights = [float(v.get("z")) for v in xml.findall(".//{*}vertex")]
     assert min(heights) == pytest.approx(0)
-    if len(tools) == 2:
+    if len(tools) == 3:
         # The trial's Symbol starts beneath the key face, unlike the standard relief.
         symbol = cfg.findall("object/volume")[1]
-        triangles = xml.findall(".//{*}triangle")[int(symbol.get("firstid")) :]
+        first, last = int(symbol.get("firstid")), int(symbol.get("lastid"))
+        triangles = xml.findall(".//{*}triangle")[first : last + 1]
         low = min(heights[int(t.get(v))] for t in triangles for v in ("v1", "v2", "v3"))
-        assert low == pytest.approx(10.8)
+        assert low == pytest.approx(10.2)

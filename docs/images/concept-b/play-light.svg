@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 366" role="img" aria-labelledby="title description">
   <title id="title">Sundae Play/Pause light trial</title>
-  <desc id="description">The LED board sits at the centre of the travel stop, between the four switches. The red key moves three millimetres. A light well opens onto a single flange behind all three marks.</desc>
+  <desc id="description">The LED board sits at the centre of the travel stop, between the four switches. The red key moves three millimetres. A light well opens onto a single flange behind all three marks. A black liner wraps the well and the flange, so only the marks carry light.</desc>
   <rect width="760" height="366" fill="#eef3f1"/>
   <defs>
     <g id="switch">
@@ -35,19 +35,22 @@
     </g>
     <!-- Section at Y = -51.6 mm. Vertical coordinates measured down from the cap base. -->
     <g transform="translate(555 193) scale(6.3)">
-      <path fill="#c93728" d="M-27 0V-2.4H-24V-9.6Q-24 -13 -20.6 -13H20.6Q24 -13 24 -9.6V-2.4H27V0H7.6L12.8 -10.8H15V-11.8H-15V-10.8H-12.8L-7.6 0Z"/>
-      <path d="M-15 -10.8V-11.8H-11V-13.6H.1V-11.8H1.7V-13.6H5.3V-11.8H8.2V-13.6H11.8V-11.8H15V-10.8Z" fill="#fff5bf" stroke="#875637" stroke-width=".14"/>
+      <path fill="#c93728" d="M-27 0V-2.4H-24V-9.6Q-24 -13 -20.6 -13H20.6Q24 -13 24 -9.6V-2.4H27V0H8.4L13.19 -9.4H15.8V-11.8H-15.8V-9.4H-13.19L-8.4 0Z"/>
+      <path fill="#292b2b" d="M-8.4 0L-13.19 -9.4H-15.8V-11.8H15.8V-9.4H13.19L8.4 0H7.6L12.8 -10.2H15V-11.2H-15V-10.2H-12.8L-7.6 0Z"/>
+      <path d="M-15 -10.2V-11.2H-11V-13.6H.1V-11.2H1.7V-13.6H5.3V-11.2H8.2V-13.6H11.8V-11.2H15V-10.2Z" fill="#fff5bf" stroke="#875637" stroke-width=".14"/>
       <path d="M-28 3.2H-24.5V3H-3.6V5L-5.3 6.6V10H-28Z M3.6 3H24.5V3.2H28V7.2H5.3V6.6L3.6 5Z" fill="#196068"/>
       <rect x="-28" y="10" width="56" height="1.6" fill="#db9f18"/>
       <path d="M1 8.9H30.1" stroke="#ad6334" stroke-width=".55"/>
       <rect x="-4.55" y="6.8" width="9.1" height="1.4" fill="#214539"/>
       <rect x="-2.5" y="5" width="5" height="1.8" fill="#ffb430"/>
-      <path d="M-2.5 5L-3.5 3L-12.8 -10.8H12.8L3.5 3L2.5 5Z" fill="#ffcb64" opacity=".55"/>
+      <path d="M-2.5 5L-3.5 3L-12.8 -10.2H12.8L3.5 3L2.5 5Z" fill="#ffcb64" opacity=".55"/>
     </g>
     <g font-size="15" font-weight="bold">
       <text x="555" y="74" text-anchor="middle">One printed diffuser</text>
       <path d="M555 81V120" stroke="#193742" stroke-width="1.5"/>
       <text x="438" y="156" fill="white">Cap</text>
+      <text x="660" y="100">Black liner</text>
+      <path d="M672 106L654 119" stroke="#193742" stroke-width="1.4"/>
       <text x="415" y="239" fill="white">Fixed stop</text>
       <text x="653" y="207" font-size="13">3 mm</text>
       <path d="M645 193V212M641 193H649M641 212H649" stroke="#193742" stroke-width="1.6"/>

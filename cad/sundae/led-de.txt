@@ -11,14 +11,17 @@ fest im Anschlag zwischen den vier CHERRY MX2A Black. Die Taste bewegt
 sich allein. Das Licht fällt durch einen hohlen Schacht auf die Unterseite
 des mitgedruckten Symbols. Alle drei Zeichen hängen an einer gemeinsamen,
 innen überstehenden Platte. Keine einzelnen Fenster einkleben.
+Eine schwarze Auskleidung umschließt Schacht und Platte. Nur die Stege
+der Zeichen führen hindurch. So leuchtet die rote Fläche nicht mit.
 
 ZUERST DIE LICHTPROBE
-01-Lichttaste.3mf · Werkzeug 3 Lipstick Red, Werkzeug 4 Signal White
-Als ein Objekt mit zwei Volumenkörpern öffnen. Flansch unten, Symbol oben.
-Beide Farben kommen in denselben Schichten vor. Ein einzelner Farbwechsel
+01-Lichttaste.3mf · Werkzeug 3 Lipstick Red, Werkzeug 4 Signal White,
+Werkzeug 6 PETG Jet Black
+Als ein Objekt mit drei Volumenkörpern öffnen. Flansch unten, Symbol oben.
+Alle drei Farben kommen in denselben Schichten vor. Reinigungsturm nutzen. Ein einzelner Farbwechsel
 wie bei der normalen Taste reicht nicht. Vorschau nach Werkzeug prüfen.
 Vier Perimeter, 0,20 mm ab der ersten Schicht, fünf Deck- und Bodenschichten,
-20 % Infill. In der Vorschau am Schichtende Z = 11,0 mm die erste weiße
+20 % Infill. In der Vorschau am Schichtende Z = 10,4 mm die erste weiße
 Brücke ansehen. Freie Spannweite etwa 17 mm. PrusaSlicer 2.9.2 meldet
 lange Brücken. Durchhang und Ablösung am Farbwechsel prüfen. Die Brücke
 muss an beiden Seiten haften. Stützen dürfen den Lichtweg nicht blockieren.
@@ -32,7 +35,7 @@ Lichtquelle schauen. Bei Tageslicht und wenig Raumlicht prüfen.
   • Leuchtet die rote Fläche störend mit? Gibt es einen hellen Punkt?
   • Sind zwei sanfte, langsame Impulse nach dem Loslassen erkennbar?
 Bei zu wenig Licht nur das Volumen „Symbol“ in PrusaSlicer einem
-lichtdurchlässigen PETG auf Platz 6 zuweisen und die Taste erneut testen.
+lichtdurchlässigen PETG auf Platz 7 zuweisen und die Taste erneut testen.
 Zuerst vorhandene Reste verwenden. Keine neue Spule auf Verdacht bestellen.
 
 DANN DIE PASSUNG
@@ -68,4 +71,5 @@ Ausgangsmodell der Lichtprobe (ohne LED)
 https://github.com/lipkau/kids-jukebox/tree/107fba8e6c3c48d381dbce8875f215aeacc8d0c8/cad/sundae
 © 2026 Oliver Lipkau | CC BY-SA 4.0 | https://creativecommons.org/licenses/by-sa/4.0/
 Änderungen für die Lichtprobe: Lichtschacht und gemeinsame Symbolplatte
-in der Play/Pause-Taste, LED-Tasche und Kabelkanal im Anschlag.
+in der Play/Pause-Taste, schwarze Auskleidung, LED-Tasche und Kabelkanal
+im Anschlag.

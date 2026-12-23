@@ -22,21 +22,34 @@ from .dims import Deck
 
 
 def key_layers(d: Deck):
+    """Red cap, light-carrying symbol and the black liner that keeps light out of the red."""
     body, glyph = player.key_layers(d, 0)
     face = d.height + d.key_proud + d.play_extra
     depth = d.diffuser_inset + d.diffuser_thickness
     z = face - depth
 
     # Take the unrounded section just above the face. All three marks share
-    # a single flange trapped between the red roof and the narrower light well.
+    # a single flange trapped between the roof and the narrower light well.
     flange = player.pad(0, d.key_y, z, 30, 21, 3, d.diffuser_thickness)
     profile = section(glyph, section_by=Plane.XY.offset(face + 0.1))
     neck = Pos(0, 0, -d.diffuser_inset - 0.1) * extrude(profile, amount=d.diffuser_inset)
     diffuser = flange.fuse(neck, glyph)
-    inlet = Pos(0, d.key_y, d.key_bottom - 0.2) * RectangleRounded(15, 11, 2)
-    outlet = Pos(0, d.key_y, z) * RectangleRounded(25.6, 16.8, 2)
-    well = loft([inlet, outlet], ruled=True)
-    return body.cut(well, flange, neck), diffuser
+    well = _well(d, z, 0)
+    # Wrap the well, the flange edge and its upper face so the pigmented
+    # cap never sees the LED. Only the necks pass through the black layer.
+    w = d.liner_wall
+    height = w + d.diffuser_thickness + d.liner_top
+    wrap = player.pad(0, d.key_y, z - w, 30 + 2 * w, 21 + 2 * w, 3 + w, height)
+    liner = (body & (_well(d, z, w) + wrap)).cut(well, flange, neck)
+    return body.cut(well, flange, neck, liner), diffuser, liner
+
+
+def _well(d, z, grow):
+    inlet = Pos(0, d.key_y, d.key_bottom - 0.2) * RectangleRounded(
+        15 + 2 * grow, 11 + 2 * grow, 2 + grow
+    )
+    outlet = Pos(0, d.key_y, z) * RectangleRounded(25.6 + 2 * grow, 16.8 + 2 * grow, 2 + grow)
+    return loft([inlet, outlet], ruled=True)
 
 
 def stop(d: Deck):
@@ -75,7 +88,7 @@ def stop(d: Deck):
 
 
 def assembly(d: Deck):
-    cap, diffuser = key_layers(d)
+    cap, diffuser, liner = key_layers(d)
     y, z = d.key_y, d.plate_z
 
     def box(x, bottom, width, depth, height):
@@ -86,6 +99,7 @@ def assembly(d: Deck):
     return {
         "Key": cap,
         "Diffuser": diffuser,
+        "Liner": liner,
         "Travel stop": stop(d),
         "PCB envelope": box(0, 1.8, 9.1, 9.1, 1.4),
         "Emitter envelope": box(0, 3.2, 5, 5, 1.8),
@@ -102,6 +116,7 @@ def build(out: Path, d: Deck):
     colours = {
         "Key": indx.FILAMENTS[3][1],
         "Diffuser": indx.FILAMENTS[4][1],
+        "Liner": indx.FILAMENTS[6][1],
         "Travel stop": indx.FILAMENTS[2][1],
         "PCB envelope": "#113849",
         "Emitter envelope": "#FFB53E",
@@ -123,11 +138,11 @@ def build(out: Path, d: Deck):
             src,
             d,
             "play_pause",
-            (colours["Key"], colours["Diffuser"]),
-            (parts["Key"], parts["Diffuser"]),
+            (colours["Key"], colours["Diffuser"], colours["Liner"]),
+            (parts["Key"], parts["Diffuser"], parts["Liner"]),
         )
         key = src / "play_pause.3mf"
-        indx.export_single_key(key, out / "01-Lichttaste.3mf")
+        indx.export_single_key(key, out / "01-Lichttaste.3mf", tools=(3, 4, 6))
         path = src / "play_pause_stop.stl"
         mask = Pos(0, -d.key_y, -d.plate_z) * parts["Travel stop"]
         printing.export_print_stl(mask, path)

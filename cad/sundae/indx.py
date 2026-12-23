@@ -1,4 +1,4 @@
-"""Assign four PETG tools and one TPU tool to the INDX print package."""
+"""Assign five PETG tools and one TPU tool to the INDX print package."""
 
 import argparse
 import shutil
@@ -8,6 +8,7 @@ from xml.etree import ElementTree as ET
 from zipfile import ZIP_DEFLATED, ZipFile
 
 from .printing import PAUSE_FILE as PAUSE
+from .printing import ROLES
 
 MODEL = "3D/3dmodel.model"
 CONFIG = "Metadata/Slic3r_PE_model.config"
@@ -22,6 +23,7 @@ FILAMENTS = {
     3: ("Prusament PETG Lipstick Red", "#BB2E32"),
     4: ("Prusament PETG Signal White", "#E5E0E1"),
     5: ("Prusament TPU 95A Jet Black", "#232323"),
+    6: ("Prusament PETG Jet Black", "#292B2B"),
 }
 KEY_TOOLS = {"previous": (1, 2), "play_pause": (3, 4), "next": (1, 2)}
 PART_TOOLS = {
@@ -54,7 +56,7 @@ def _position(obj, x, y):
         vertex.set("y", str(float(vertex.get("y")) + y))
 
 
-def _plate(source, path, centres, y=137.5):
+def _plate(source, path, centres, y=137.5, tools=None):
     model = ET.Element(CORE + "model", unit="millimeter")
     ET.SubElement(model, CORE + "metadata", name="Title").text = path.stem
     ET.SubElement(
@@ -86,8 +88,9 @@ def _plate(source, path, centres, y=137.5):
         build.append(item)
         settings.set("id", mesh_id)
         settings.insert(0, ET.Element("metadata", type="object", key="name", value=name))
+        assigned = tools or KEY_TOOLS[name]
         for base, volume, tool, role in zip(
-            group, settings.findall("volume"), KEY_TOOLS[name], ("Cap", "Symbol"), strict=True
+            group, settings.findall("volume"), assigned, ROLES[: len(assigned)], strict=True
         ):
             label = _swatch(base, tool)
             volume.find("metadata[@key='name']").set("value", f"{role} · {label}")
@@ -149,8 +152,8 @@ def _write_model(path, model, config, template, pause=None):
             plate.writestr(entry, ET.tostring(root, encoding="utf-8", xml_declaration=True))
 
 
-def export_single_key(part, path):
-    _plate(part.parent, path, {part.stem: 0}, y=0)
+def export_single_key(part, path, tools=None):
+    _plate(part.parent, path, {part.stem: 0}, y=0, tools=tools)
 
 
 def export_plates(source, dest):

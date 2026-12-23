@@ -33,9 +33,9 @@ cover material choice, tray selection and the two stored print pauses.
 `sundae.build` also writes the separate `concept-b-led` artifact to
 `out/sundae2/Lichtprobe/`. Its STEP assembly contains the switch module
 and clearance envelopes for the pixel and leads. The two 3MF files
-use INDX tools 3 and 4 for the key and 2 for the stop. In PrusaSlicer
-check that the Symbol volume starts at 11.0 mm with 0.2 mm layers
-and shares layers with the cap. Inspect the bridge below the diffuser
+use INDX tools 3, 4 and 6 for the key and 2 for the stop. In PrusaSlicer
+check that the Symbol volume starts at 10.4 mm with 0.2 mm layers
+and that the black Liner separates it from the red cap. Inspect the bridge below the diffuser
 and the sloping roof of the lead channel. See the [bench procedure](docs/concept-b-sundae.md#playpause-light-trial).
 
 ### INDX print package
