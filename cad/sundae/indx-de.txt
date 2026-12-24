@@ -9,7 +9,7 @@ OPTIONAL · Lichtprobe für die Play/Pause-Taste
 03_Alternativen/Lichtprobe/ enthält zwei zusätzliche 3MF-Dateien, die
 STEP-Baugruppe und 00-Liesmich.txt. Nur für einen separaten Versuch am
 Werktisch. Platine und Leitungen sind noch nicht gesichert. Die normale
-Taste bleibt unverändert. Die Mengen unten gelten ohne Lichtprobe.
+Taste bleibt unverändert. Die Belegung unten gilt ohne Lichtprobe.
 
 WERKZEUGE · Ein Gerät mit einer Kassette
 
@@ -19,29 +19,29 @@ PrusaSlicer. Das passende Druckerprofil und die Filamentprofile selbst
 wählen. Die Spulen nach Werkzeugnummer laden oder in der Objektliste
 neu zuordnen. Vor dem Druck die Vorschau nach Werkzeug prüfen.
 
-1 · Prusament PETG Mango Yellow · ca. 24,4 g
+1 · Prusament PETG Mango Yellow
     Kappen für Zurück und Weiter
     previous_plate, play_pause_plate, next_plate
     https://www.prusa3d.com/de/produkt/prusament-petg-mango-yellow-1kg/
 
-2 · Prusament PETG Ocean Blue · ca. 319 g
+2 · Prusament PETG Ocean Blue
     Symbole für Zurück und Weiter, floor und genau eine Bodenwanne
     (tray oder tray-for-3mm-reader-holes)
     previous_stop, play_pause_stop, next_stop
-    card_pusher (Kartenschieber, ca. 3,5 g)
+    card_pusher (Kartenschieber)
     https://www.prusa3d.com/de/produkt/prusament-petg-ocean-blue-1kg/
 
-3 · Prusament PETG Lipstick Red · ca. 70 g
+3 · Prusament PETG Lipstick Red
     Kappe für Play/Pause, cassette und frame
     https://www.prusa3d.com/de/produkt/prusament-petg-lipstick-red-1kg/
 
-4 · Prusament PETG Signal White · ca. 147 g
+4 · Prusament PETG Signal White
     Symbol für Play/Pause, cover, esp_clamp und jack_bridge
     https://www.prusa3d.com/de/produkt/prusament-petg-signal-white-1kg/
 
-5 · Prusament TPU 95A Jet Black · ca. 21 g
-    surround (Kassetteneinsatz, ca. 21 g)
-    card_wiper (Kartenhalter, je Kassette einer, unter 1 g)
+5 · Prusament TPU 95A Jet Black
+    surround (Kassetteneinsatz)
+    card_wiper (Kartenhalter, je Kassette einer)
     https://www.prusa3d.com/de/produkt/prusament-tpu-95a-jet-black-500g-nfc/
 
 Der Einsatz ist auf den Entwurfsbildern dunkelpetrol und wird
@@ -50,12 +50,12 @@ drucken, damit sie austauschbar bleiben. Für die Tastensymbole PETG verwenden.
 Für die Klarsichtscheibe aus Polycarbonat wird kein weiterer Werkzeugplatz
 benötigt.
 
-Richtwerte aus PrusaSlicer 2.9.2 mit Standardwanne und 0,2-mm-Schichten.
-Jedes Teil außer den Tasten als eigener Druckauftrag. Platten und Anschläge massiv,
-sonst 20 % Infill. Für Zuführweg, Spülen, Stützen, Brim und Fehldrucke
-Reserve einplanen. Eine 25-g-Probe Gelb wird mit den drei Schalterplatten
-knapp. Zweite Probe einplanen oder die verdeckten Platten in weißem
-PETG drucken. Pro weiterer Kassette rund 58 g rotes PETG einplanen.
+Die Filamentmengen je Werkzeug stehen nur in der Anleitung:
+https://github.com/lipkau/kids-jukebox/blob/{revision}/docs/concept-b-sundae.md#five-tool-setup-for-the-complete-player
+
+Die Farben nähern sich dem Entwurf an. Lipstick Red ist dunkler, Signal
+White wirkt kühler als Creme. Für die nur 0,6 mm dicken Symbole auf Gelb
+ist schwarzes PETG eine deckendere Alternative zu Ocean Blue.
 
 TASTEN · Empfohlen sind zwei Druckaufträge
 
@@ -79,33 +79,6 @@ Tasten auf einer Platte. Nur eine Variante drucken. Im Test mit PrusaSlicer
 jeweils einen. Der konkrete Drucker kann abweichen. Die Einzeltasten in
 03_Alternativen/Einzeltasten verwenden dieselben Plätze wie die Druckplatten
 (1 und 2 für Zurück und Weiter, 3 und 4 für Play/Pause).
-
-NUR DIE TASTEN · Prusament PETG, 1,75 mm
-
-Für einen Probedruck der drei Tastenkappen mit Symbolen je eine 25-g-Probe
-bestellen. Für einen zweiten Versuch zusätzlich je eine Probe Mango Yellow
-und Lipstick Red einplanen. Die Mengen gelten nur für die Tasten.
-
-1  Mango Yellow   17,25 g   Beide Sprungtasten
-   https://www.prusa3d.com/de/produkt/prusament-petg-mango-yellow-25g-sample/
-2  Ocean Blue      0,20 g   Symbole der Sprungtasten
-   https://www.prusa3d.com/de/produkt/prusament-petg-ocean-blue-25g-sample/
-3  Lipstick Red   12,26 g   Play/Pause-Taste
-   https://www.prusa3d.com/product/prusament-petg-lipstick-red-25g-sample/
-4  Signal White    0,14 g   Play/Pause-Symbol
-   https://www.prusa3d.com/de/produkt/prusament-petg-signal-white-25g-sample/
-
-Die Mengen sind Schätzwerte für die zwei empfohlenen Druckaufträge bei
-20 % Infill. Vor der Bestellung prüfen, ob der Drucker kurze Proben
-einziehen kann. Die gelben Kappen benötigen etwa 5,65 m. Von einer Probe
-bleiben rund 2,5 m für den Zuführweg, das Spülen und die Reserve.
-
-Die Farben nähern sich dem Entwurf an. Lipstick Red ist dunkler, Signal
-White wirkt kühler als Creme. Für die nur 0,6 mm dicken Symbole auf Gelb
-ist schwarzes PETG eine deckendere Alternative zu Ocean Blue.
-
-Weitere Angaben zur Berechnung und zu den Filamenten
-https://github.com/lipkau/kids-jukebox/blob/{revision}/docs/concept-b-sundae.md#prusament-shopping-list
 
 WEITERE DRUCKTEILE · 02_Teile
 

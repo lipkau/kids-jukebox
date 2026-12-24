@@ -35,41 +35,13 @@ The raised symbol prints directly onto the cap. The three plates and stops are s
 At other layer heights locate the first symbol paths in Preview. The swatches in PrusaSlicer can reflect
 your filament presets even when the file contains the design colours.
 
-### Prusament PETG samples
+### Filament
 
-For one trial of the three keys, the test slices fit within one 25 g sample
-of each colour. Use 1.75 mm filament. Allow extra for feeding, purging and retries.
-
-- Previous and Next — [Mango Yellow](https://www.prusa3d.com/de/produkt/prusament-petg-mango-yellow-25g-sample/)
-  for both caps and [Ocean Blue](https://www.prusa3d.com/de/produkt/prusament-petg-ocean-blue-25g-sample/)
-  or existing black PETG for the marks.
-- Play/Pause — [Lipstick Red](https://www.prusa3d.com/product/prusament-petg-lipstick-red-25g-sample/)
-  for the cap and [Signal White](https://www.prusa3d.com/de/produkt/prusament-petg-signal-white-25g-sample/)
-  for the mark.
-
-Check that the printer can feed short samples. The skip caps use about 5.65 m
-of yellow, leaving about 2.5 m for loading and purging at the tested settings.
-
-### Filament for the rest of the player
-
-Suggested Prusament colours for the single-material files are below.
-Choose one tray. Each set of plates or stops includes `previous`, `next`
-and `play_pause`. These general files leave tool selection to the slicer.
-
-| Filament                                                                                      | Parts                                                            | Approximate total including keys |
-| --------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | -------------------------------- |
-| [PETG Mango Yellow](https://www.prusa3d.com/de/produkt/prusament-petg-mango-yellow-1kg/)      | Three `*_plate` switch plates                                    | 24.4 g                           |
-| [PETG Ocean Blue](https://www.prusa3d.com/de/produkt/prusament-petg-ocean-blue-1kg/)          | Either tray, `floor`, three `*_stop` travel stops, `card_pusher` | 319 g                            |
-| [PETG Lipstick Red](https://www.prusa3d.com/de/produkt/prusament-petg-lipstick-red-1kg/)      | `cassette`, `frame`                                              | 70 g                             |
-| [PETG Signal White](https://www.prusa3d.com/de/produkt/prusament-petg-signal-white-1kg/)      | `cover`, `esp_clamp`, `jack_bridge`                              | 147 g                            |
-| [TPU 95A Jet Black](https://www.prusa3d.com/de/produkt/prusament-tpu-95a-jet-black-500g-nfc/) | `surround`, `card_wiper`                                         | 21 g                             |
-
-Estimates cover one player and one cassette, including the three keys above.
-They use the standard tray, solid plates and stops and 20% infill elsewhere.
-Add a margin for loading, supports and retries. One yellow sample is tight
-for both caps and all three plates. Use another sample or print the hidden
-plates in white PETG. Keep TPU separate from PETG and use the correct profile
-for each material. The black TPU is for the flexible parts only.
+Choose one tray. Each set of plates or stops includes `previous`, `next` and `play_pause`.
+These general files leave tool selection to the slicer. Print `surround` and `card_wiper`
+in TPU, separately from PETG and with the correct profile, and everything else in PETG.
+The suggested Prusament colour and amount for every part are in the guide's
+[five-tool table](https://github.com/lipkau/kids-jukebox/blob/main/docs/concept-b-sundae.md#five-tool-setup-for-the-complete-player).
 
 ## Mounts and flexible parts
 

@@ -52,8 +52,8 @@ in December 2026. Check the delivered boards against their drawings before print
 | 1 per ~25 cassettes | UHU plus endfest, two-part epoxy, 90 min, 25 g syringe                                                                                                         | [toom](https://toom.de/p/2-k-epoxitkleber-endfest-90-min-25-g/8150324)                                                                                                                                   | About 0.5 ml per cassette joint                                                                                      |
 | 1 pack              | White 120 g/m² A4 paper, laser and inkjet, 250 sheets                                                                                                          | [office-discount](https://www.office-discount.de/plano-kopierpapier-215673)                                                                                                                              | Five labels per sheet. 120–150 g/m² all fit                                                                          |
 
-For 30 cassettes, order two epoxy syringes, 30 tags, 30 panes and two 1 kg
-spools of Lipstick Red PETG. Each core and frame takes about 58 g.
+For 30 cassettes, order two epoxy syringes, 30 tags and 30 panes. The red
+filament they need is under the [five-tool table](#five-tool-setup-for-the-complete-player).
 
 Printed, so not on the list: the TPU `card_wiper` that holds each card and the
 PETG `card_pusher` that pushes cards out. At 61 mm it is too long to be a small
@@ -69,33 +69,6 @@ make it easier, but they fit only TS100, TS101 and Pinecil irons.
 The model assumes 1.6 mm PCB stock and solder joints trimmed flush on the antenna
 side. The ESP32 clamp requires a headerless board, and Reichelt's board comes with
 pin headers, so desolder or cut them off before assembly.
-
-### Prusament shopping list
-
-For a trial of the **three keys only**, start with one 25 g sample of each
-Prusament PETG colour (1.75 mm). For a second attempt, add another sample
-each of Mango Yellow and Lipstick Red. The INDX slots below apply to the
-four-colour layouts. Individual keys in the general download use slots 1 and 2.
-
-| INDX slot | Colour       | Key part          | Estimated use | Order from Prusa                                                                                                                                                 |
-| --------- | ------------ | ----------------- | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1         | Mango Yellow | Both skip caps    | 17.25 g       | [25 g](https://www.prusa3d.com/de/produkt/prusament-petg-mango-yellow-25g-sample/) · [1 kg](https://www.prusa3d.com/de/produkt/prusament-petg-mango-yellow-1kg/) |
-| 2         | Ocean Blue   | Both skip symbols | 0.20 g        | [25 g](https://www.prusa3d.com/de/produkt/prusament-petg-ocean-blue-25g-sample/) · [1 kg](https://www.prusa3d.com/de/produkt/prusament-petg-ocean-blue-1kg/)     |
-| 3         | Lipstick Red | Play/Pause cap    | 12.26 g       | [25 g](https://www.prusa3d.com/product/prusament-petg-lipstick-red-25g-sample/) · [1 kg](https://www.prusa3d.com/de/produkt/prusament-petg-lipstick-red-1kg/)    |
-| 4         | Signal White | Play/Pause symbol | 0.14 g        | [25 g](https://www.prusa3d.com/de/produkt/prusament-petg-signal-white-25g-sample/) · [1 kg](https://www.prusa3d.com/de/produkt/prusament-petg-signal-white-1kg/) |
-
-These estimates use the two recommended jobs sliced in PrusaSlicer 2.9.2
-with 0.4 mm nozzles, 0.2 mm layers, four perimeters, five top and bottom
-layers, 20% infill and [PETG density of 1.27 g/cm³](https://prusament.com/wp-content/uploads/2022/10/PETG_Prusament_TDS_2021_10_EN.pdf#page=2).
-Check that short samples can feed through your printer. The two skip caps
-use about 5.65 m of yellow, leaving roughly 2.5 m of a 25 g sample for the
-feed path, priming and purging. Check the actual slice before ordering.
-
-The selections approximate the design using [Prusa’s measured colours](https://help.prusa3d.com/article/hueforge-filament-transparency-values-and-hexcodes_762314).
-Lipstick Red is darker than the design red and Signal White is cooler than
-the cream. The marks are only 0.6 mm thick, so check the contrast on the cap.
-If you have black PETG, try it in place of Ocean Blue for the skip symbols.
-[Jet Black](https://www.prusa3d.com/de/produkt/prusament-petg-jet-black-25g-sample/) is more opaque.
 
 ### Five-tool setup for the complete player
 
@@ -123,12 +96,21 @@ and needs no tool slot.
 
 The estimates include the keys, standard tray and one cassette for **one player**.
 They use separate jobs for each non-key part, 100% infill for switch plates
-and stops and 20% elsewhere. The other settings are listed above.
+and stops and 20% elsewhere. They were sliced in PrusaSlicer 2.9.2 with
+0.4 mm nozzles, 0.2 mm layers, four perimeters, five top and bottom layers and
+[PETG density of 1.27 g/cm³](https://prusament.com/wp-content/uploads/2022/10/PETG_Prusament_TDS_2021_10_EN.pdf#page=2).
 [TPU density is 1.25 g/cm³](https://storage.googleapis.com/prusa3d-content-prod-14e8-wordpress-prusament-prod/2025/05/80316f6d-tds-prusament_tpu_95a_en-1.pdf#page=2).
 Allow extra for loading, purging, supports, brims and failed prints.
 A single 25 g yellow sample leaves little margin for the three plates.
 Use a second sample or print the hidden plates in another PETG colour.
-Each additional cassette core and frame takes about 58 g of red PETG.
+Each additional cassette core and frame takes about 58 g of red PETG, so
+30 cassettes need two 1 kg spools.
+
+The selections approximate the design using [Prusa’s measured colours](https://help.prusa3d.com/article/hueforge-filament-transparency-values-and-hexcodes_762314).
+Lipstick Red is darker than the design red and Signal White is cooler than
+the cream. The marks are only 0.6 mm thick, so check the contrast on the cap.
+If you have black PETG, try it in place of Ocean Blue for the skip symbols.
+[Jet Black](https://www.prusa3d.com/de/produkt/prusament-petg-jet-black-25g-sample/) is more opaque.
 
 ### Choose one tray
 
@@ -436,54 +418,12 @@ volume limits and unknown tags is outside this prototype. See the
 
 The skip keys are 36 × 34 mm and Play is 48 × 34 mm. Each gap between
 the exposed key faces is 16 mm. The captive flanges extend under the cover.
-Four [MX Black switches](https://www.cherry.de/en-us/product/mx2a-black) share a cap.
-Each nominally closes at 2 mm and 0.60 N. The flat cap rests on their stems
-with 0.2 mm preload. It can rock slightly. One contact closes the circuit.
-The controller waits for 15 ms closed and 80 ms continuously open to avoid
-retriggering as a finger rolls across the key.
-
-| Press                         | Estimated finger force at first contact | Estimated finger movement |
-| ----------------------------- | --------------------------------------- | ------------------------- |
-| Dead centre                   | 2.4 N                                   | 1.8 mm                    |
-| 4 mm inside a straight edge   | 1.3–1.4 N                               | 1.9–2.0 mm                |
-| 4 mm inside a diagonal corner | About 1.2 N                             | 1.8–1.9 mm                |
-
-These are design estimates. The edge model pivots a rigid key on the opposite
-flange and balances moments. It assumes each spring rises linearly from 0.30 N
-to 0.60 N at 2 mm. It omits cap weight, friction, flex, tolerances and contact
-bounce. The centre stop acts at 3 mm and the outer rim at 3.2 mm. Under the
-nominal tilt model the nearest stem can reach at least 2.64 mm before a stop
-in any direction. The small extra margin is sensitive to print accuracy.
-A switch life rating does not establish a life for this assembly.
-
-### Guides and spring slots
-
-![Four tapered guides highlighted in gold with sections of the cassette entering and seating](images/concept-b/guides.png)
-
-The gold highlights locate the guides in the drawings. The entire surround prints
-as a single part in one material.
-
-![Empty well from above with two narrow slots just inside the left and right rims](images/concept-b/springs.jpg)
-
-Look along the two short sides of the dark surround, just forward of centre.
-Each vertical slit in this view is 26 mm long and 1.8 mm wide. The slit goes
-through all 8.8 mm of TPU and ends against the rigid 2 mm floor. There is no
-straight opening to the electronics. The joint between the parts is unsealed.
-
-![Right spring in section with the cassette seated and the air gap highlighted in yellow](images/concept-b/spring-section.svg)
-
-The yellow area in this section is empty space. The 2 mm strip between it and
-the cassette is the spring. It is attached
-at both ends. The cassette pushes its rounded cam out into the slot, then the
-spring returns as the cam enters the side recess. The cam projects 1.25 mm
-across a 0.8 mm gap. That leaves 0.45 mm of nominal movement per side on a
-centred pass. The ramps are about 28° from vertical and the cassette lips have
-a 0.6 mm radius. With a level cassette starting 0.8 mm to one side, the
-guides should bring it to within 0.4 mm of centre before peak cam contact.
-That limits the calculated stroke on the loaded side to 0.85 mm, down from
-1.25 mm without the guides. This estimate assumes free sliding. Friction,
-twist, flex and print tolerances can change the result. Inspect the cassette
-and guides for scuffs or binding on both insertion and removal.
+Four [MX Black switches](https://www.cherry.de/en-us/product/mx2a-black) share a cap,
+and one contact closes the circuit. The controller waits for 15 ms closed and
+80 ms continuously open to avoid retriggering as a finger rolls across the key.
+The estimated finger forces are in [ADR 0016](adr/0016-sundae-keys.md#estimates).
+The surround's guides and spring slots are described in
+[ADR 0017](adr/0017-sundae-service.md#guides-and-spring-slots).
 
 Check for trapped fibres, crumbs, liquid and edges that can be picked up or
 torn. Inspect the moving gaps during insertion and removal. Reject any trapping,
