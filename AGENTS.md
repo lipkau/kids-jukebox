@@ -8,6 +8,8 @@ it and the concept you are working on before you change a design.
 
 Run `npm run lint` before committing; CI runs the same command.
 
+For a change under `home-assistant/`, also run its [tests](home-assistant/README.md#change-the-blueprint).
+
 ## Rules
 
 - Child safety wins over looks and print time: no part she can reach fits a small-parts cylinder

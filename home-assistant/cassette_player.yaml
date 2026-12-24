@@ -1,0 +1,264 @@
+blueprint:
+  name: Cassette player
+  description: >-
+    Plays the title of the cassette in the kids-jukebox player on a Music Assistant speaker.
+    Loading a cassette selects its title, Play/Pause starts, pauses and resumes it, Previous and
+    Next change the track, and taking the cassette out pauses it.
+  domain: automation
+  author: Oliver Lipkau
+  source_url: https://github.com/lipkau/kids-jukebox/blob/main/home-assistant/cassette_player.yaml
+  homeassistant:
+    # The first release whose music_assistant.get_queue returns queue items.
+    min_version: 2026.12.0
+  input:
+    cassette_sensor:
+      name: Cassette sensor
+      description: Holds the tag ID of the loaded cassette and is empty without one.
+      selector:
+        entity:
+          filter:
+            domain: sensor
+    previous_key:
+      name: Previous key
+      selector:
+        entity:
+          filter:
+            domain: binary_sensor
+    play_key:
+      name: Play/Pause key
+      selector:
+        entity:
+          filter:
+            domain: binary_sensor
+    next_key:
+      name: Next key
+      selector:
+        entity:
+          filter:
+            domain: binary_sensor
+    speaker:
+      name: Speaker
+      description: The speaker's Music Assistant entity.
+      selector:
+        entity:
+          filter:
+            integration: music_assistant
+            domain: media_player
+    memory:
+      name: Memory
+      description: >-
+        A text helper that only this automation uses. It remembers which title is on the speaker,
+        so that Play can resume it the next morning.
+      selector:
+        entity:
+          filter:
+            domain: input_text
+    max_volume:
+      name: Volume limit
+      description: The speaker is turned down to this level while a cassette plays.
+      default: 40
+      selector:
+        number:
+          min: 1
+          max: 100
+          unit_of_measurement: "%"
+    cassettes:
+      name: Cassettes
+      description: One entry per cassette. Load a new cassette to be told its tag ID.
+      default: []
+      selector:
+        object:
+          multiple: true
+          label_field: name
+          description_field: media_id
+          fields:
+            name:
+              label: Name
+              required: true
+              selector:
+                text:
+            uid:
+              label: Tag ID
+              required: true
+              selector:
+                text:
+            media_type:
+              label: Type
+              required: true
+              selector:
+                select:
+                  options:
+                    - playlist
+                    - album
+                    - audiobook
+                    - podcast
+                    - track
+                    - radio
+            media_id:
+              label: Music Assistant name or URI
+              required: true
+              selector:
+                text:
+    unknown_cassette_action:
+      name: Unknown cassette
+      description: >-
+        Runs when a cassette without an entry is loaded. The variable `uid` holds its tag ID.
+      default:
+        - action: persistent_notification.create
+          data:
+            notification_id: kids_jukebox_unknown_cassette
+            title: Unknown cassette
+            message: "Add tag ID {{ uid }} to the cassette player automation to use this cassette."
+      selector:
+        action:
+
+# Queued, so that a cassette taken out while its title is still starting pauses it afterwards.
+mode: queued
+max: 50
+
+trigger_variables:
+  speaker: !input speaker
+  max_volume: !input max_volume
+
+triggers:
+  - trigger: state
+    id: cassette
+    entity_id: !input cassette_sensor
+    # Only changes of the state, not of its attributes.
+    to: null
+  - trigger: state
+    id: previous
+    entity_id: !input previous_key
+    from: "off"
+    to: "on"
+  - trigger: state
+    id: play
+    entity_id: !input play_key
+    from: "off"
+    to: "on"
+  - trigger: state
+    id: next
+    entity_id: !input next_key
+    from: "off"
+    to: "on"
+  - trigger: template
+    id: volume
+    value_template: "{{ state_attr(speaker, 'volume_level') | float(0) > max_volume / 100 }}"
+
+variables:
+  cassette_sensor: !input cassette_sensor
+  memory: !input memory
+  cassettes: !input cassettes
+
+actions:
+  # Read here and not in the automation's own variables and conditions, because Home Assistant
+  # evaluates those before a run waits in the queue.
+  - variables:
+      uid: "{{ states(cassette_sensor) if has_value(cassette_sensor) else '' }}"
+      # Compared without separators and case, so that a retyped tag ID still matches. Home
+      # Assistant turns an ID of only digits into a number, hence `| string`.
+      selected: "{{ uid | upper | regex_replace('[^0-9A-F]', '') }}"
+      title: >-
+        {% set found = namespace(title={}) %}
+        {% for cassette in cassettes if selected and not found.title
+           and cassette.uid | upper | regex_replace('[^0-9A-F]', '') == selected | string %}
+          {% set found.title = cassette %}
+        {% endfor %}
+        {{ found.title }}
+      # Names the title and not the cassette, so that a remapped cassette starts its new title.
+      wanted: "{{ (title.media_type ~ ':' ~ title.media_id) | md5 if title else '' }}"
+      # "<wanted>|<ID of the first queue item>", written when a title starts.
+      loaded: "{{ states(memory).split('|') }}"
+  # While the player is offline, nobody knows whether the cassette is still in.
+  - condition: "{{ not is_state(cassette_sensor, 'unavailable') }}"
+  # Drop the extra presses of a child who doesn't want to wait for the music to start.
+  - condition: >-
+      {{ trigger.id not in ['previous', 'play', 'next'] or not is_state(speaker, 'playing')
+         or trigger.to_state.last_changed >= states[speaker].last_changed }}
+  - action: music_assistant.get_queue
+    # Fails while the speaker plays something that has no queue, such as its line-in.
+    continue_on_error: true
+    target:
+      entity_id: "{{ speaker }}"
+    data:
+      limit: 1
+    response_variable: queue
+  - variables:
+      # Music Assistant gives every item it loads a new ID. The same first item means that nobody
+      # has played anything else on this speaker since the title started.
+      on_speaker: >-
+        {% set items = ((queue | default({}, true)).get(speaker) or {}).get('queue_items') or [] %}
+        {{ items | length > 0 and loaded | length == 2 and items[0].queue_item_id == loaded[1] }}
+      current: "{{ on_speaker and wanted == loaded[0] }}"
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: cassette
+        sequence:
+          - if: "{{ on_speaker and not current and is_state(speaker, 'playing') }}"
+            then:
+              - action: media_player.media_pause
+                target:
+                  entity_id: "{{ speaker }}"
+          - if: "{{ selected != '' and not title }}"
+            then: !input unknown_cassette_action
+      - conditions:
+          - condition: trigger
+            id: volume
+          - "{{ on_speaker and is_state(speaker, 'playing') }}"
+        sequence:
+          - &limit_volume
+            action: media_player.volume_set
+            continue_on_error: true
+            target:
+              entity_id: "{{ speaker }}"
+            data:
+              volume_level: "{{ max_volume / 100 }}"
+      - conditions:
+          - condition: trigger
+            id: play
+          - "{{ current and is_state(speaker, 'playing') }}"
+        sequence:
+          - action: media_player.media_pause
+            target:
+              entity_id: "{{ speaker }}"
+      - conditions:
+          - condition: trigger
+            id: [previous, play, next]
+          - "{{ title and (current or trigger.id == 'play') }}"
+        sequence:
+          # A speaker that is off doesn't report its volume.
+          - if: "{{ state_attr(speaker, 'volume_level') | float(1) > max_volume / 100 }}"
+            then:
+              - *limit_volume
+          - choose:
+              - conditions: "{{ current }}"
+                sequence:
+                  - action: >-
+                      media_player.{{ {'previous': 'media_previous_track', 'play': 'media_play',
+                      'next': 'media_next_track'}[trigger.id] }}
+                    target:
+                      entity_id: "{{ speaker }}"
+            default:
+              - action: music_assistant.play_media
+                target:
+                  entity_id: "{{ speaker }}"
+                data:
+                  media_type: "{{ title.media_type }}"
+                  media_id: "{{ title.media_id }}"
+                  enqueue: replace
+                  # A playlist starts at its first track, whatever the speaker played before.
+                  shuffle: false
+              - action: music_assistant.get_queue
+                target:
+                  entity_id: "{{ speaker }}"
+                data:
+                  limit: 1
+                response_variable: queue
+              - action: input_text.set_value
+                target:
+                  entity_id: "{{ memory }}"
+                data:
+                  value: "{{ wanted }}|{{ queue[speaker].queue_items[0].queue_item_id }}"
+          - wait_template: "{{ is_state(speaker, 'playing') }}"
+            timeout: 10
