@@ -211,13 +211,14 @@ for name, obj in parts.items():
         obj.location.z = 0.48
 shoot("switches", 22, 23, 128, (0, -51.6, 48), 0.83)
 
-# The underside: two strips in their recesses, two lifted off the screws they cover.
-lifted = {"grip_mat_1", "grip_mat_3"}
+# The underside: two strips in their recesses, two moved aside from the screws they cover.
+aside = {"grip_mat_1": (-0.3, 0), "grip_mat_3": (0, 0.3)}
 for name, obj in parts.items():
     obj.hide_render = name != "tray" and not name.startswith(("bolt_shell", "grip_mat_"))
     obj.rotation_euler.y = pi
-    obj.location = (0, 0, 0.35 + (0.14 if name in lifted else 0))
-shoot("service", 0, 66, 300, (0, 0, 36), 1.3)
+    dx, dy = aside.get(name, (0, 0))
+    obj.location = (dx, dy, 0.35 + (0.04 if name in aside else 0))
+shoot("service", 0, 66, 340, (-10, 10, 36), 1.3)
 
 # Only the assembly belongs in the viewer. glTF uses metres.
 bpy.ops.object.select_all(action="DESELECT")
