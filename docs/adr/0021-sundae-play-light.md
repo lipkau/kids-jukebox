@@ -1,7 +1,7 @@
 # ADR 0021 · Test a stationary light beneath Play/Pause
 
-Status: superseded by [ADR 0022](0022-sundae-halo.md). Extended [ADR 0016](0016-sundae-keys.md)
-and [ADR 0018](0018-sundae-key-colours.md).
+Status: bench trial for Concept B. Extends [ADR 0016](0016-sundae-keys.md)
+and [ADR 0018](0018-sundae-key-colours.md). Extended by [ADR 0024](0024-sundae-play-liner.md).
 
 ## Decision
 

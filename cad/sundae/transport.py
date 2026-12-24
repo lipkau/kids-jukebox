@@ -3,7 +3,7 @@
 from build123d import Box, Pos, Rectangle, extrude
 
 from .dims import Deck
-from .player import pad, pin
+from .shapes import pad, pin
 
 
 def positions(d, x):

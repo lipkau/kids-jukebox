@@ -4,64 +4,58 @@ Sundae · Konzept B | Druckpaket für Prusa CORE One L+ INDX
 Erst einen Prototyp für Erwachsene drucken. Passungen, Haltbarkeit und
 Kindersicherheit sind am realen Aufbau noch zu prüfen.
 
-ZUERST DEN DECKEL WÄHLEN
+OPTIONAL · Lichtprobe für die Play/Pause-Taste
 
-Die schwarze Maske hält den festen Lichtring und die Play/Pause-Taste.
-Für den Deckel cover unbedingt 05_Halo/00-Liesmich.txt lesen. Ring aus
-3 mm Acrylglas nach STEP und DXF bearbeiten. Die 3MF-Dateien in 05_Halo/
-sind Kopien aus dem Drucksatz. Jedes Teil nur einmal drucken.
-
-Ohne Lichtring stattdessen 03_Alternativen/cover-unlit.3mf drucken und
-halo_mask, halo_left und halo_right weglassen. cover nie leer verwenden.
-Beide Varianten verwenden die gleiche Taste und den gleichen Anschlag.
+03_Alternativen/Lichtprobe/ enthält zwei zusätzliche 3MF-Dateien, die
+STEP-Baugruppe und 00-Liesmich.txt. Nur für einen separaten Versuch am
+Werktisch. Platine und Leitungen sind noch nicht gesichert. Die normale
+Taste bleibt unverändert. Die Belegung unten gilt ohne Lichtprobe.
 
 WERKZEUGE · Ein Gerät mit einer Kassette
 
-Sechs der acht Werkzeugplätze reichen. Plätze 7 und 8 bleiben frei.
+Fünf der acht Werkzeugplätze reichen. Plätze 6–8 bleiben frei.
 Alle 3MF-Dateien in diesem INDX-Paket enthalten die Zuordnung für
 PrusaSlicer. Das passende Druckerprofil und die Filamentprofile selbst
 wählen. Die Spulen nach Werkzeugnummer laden oder in der Objektliste
 neu zuordnen. Vor dem Druck die Vorschau nach Werkzeug prüfen.
 
-1 · Prusament PETG Mango Yellow · ca. 24,4 g
+1 · Prusament PETG Mango Yellow
     Kappen für Zurück und Weiter
     previous_plate, play_pause_plate, next_plate
     https://www.prusa3d.com/de/produkt/prusament-petg-mango-yellow-1kg/
 
-2 · Prusament PETG Ocean Blue · ca. 314 g
+2 · Prusament PETG Ocean Blue
     Symbole für Zurück und Weiter, floor und genau eine Bodenwanne
     (tray oder tray-for-3mm-reader-holes)
     previous_stop, play_pause_stop, next_stop
+    card_pusher (Kartenschieber)
     https://www.prusa3d.com/de/produkt/prusament-petg-ocean-blue-1kg/
 
-3 · Prusament PETG Lipstick Red · ca. 70 g
+3 · Prusament PETG Lipstick Red
     Kappe für Play/Pause, cassette und frame
     https://www.prusa3d.com/de/produkt/prusament-petg-lipstick-red-1kg/
 
-4 · Prusament PETG Signal White · ca. 147 g
+4 · Prusament PETG Signal White
     Symbol für Play/Pause, cover, esp_clamp und jack_bridge
     https://www.prusa3d.com/de/produkt/prusament-petg-signal-white-1kg/
 
-5 · Prusament TPU 95A Jet Black · ca. 96 g
-    sole (Sohle, ca. 75 g) und surround (Kassetteneinsatz, ca. 21 g)
+5 · Prusament TPU 95A Jet Black
+    surround (Kassetteneinsatz)
+    card_wiper (Kartenhalter, je Kassette einer)
     https://www.prusa3d.com/de/produkt/prusament-tpu-95a-jet-black-500g-nfc/
 
-6 · Prusament PETG Jet Black · ca. 3 g
-    halo_mask, halo_left, halo_right · massiv, flache Seite nach unten
-    https://www.prusa3d.com/de/produkt/prusament-petg-jet-black-25g-sample/
-
-Sohle und Einsatz sind auf den Entwurfsbildern dunkelpetrol und werden
-in diesem Paket schwarz gedruckt. Beide Teile getrennt von den PETG-Teilen
+Der Einsatz ist auf den Entwurfsbildern dunkelpetrol und wird
+in diesem Paket schwarz gedruckt. TPU-Teile getrennt von den PETG-Teilen
 drucken, damit sie austauschbar bleiben. Für die Tastensymbole PETG verwenden.
-Für die Klarsichtscheibe aus Polycarbonat und den Silikonschaumstreifen
-im Etikettenfach wird kein weiterer Werkzeugplatz benötigt.
+Für die Klarsichtscheibe aus Polycarbonat wird kein weiterer Werkzeugplatz
+benötigt.
 
-Richtwerte aus PrusaSlicer 2.9.2 mit Standardwanne und 0,2-mm-Schichten.
-Jedes Teil außer den Tasten als eigener Druckauftrag. Platten, Anschläge und schwarze PETG-Teile massiv,
-sonst 20 % Infill. Für Zuführweg, Spülen, Stützen, Brim und Fehldrucke
-Reserve einplanen. Eine 25-g-Probe Gelb wird mit den drei Schalterplatten
-knapp. Zweite Probe einplanen oder die verdeckten Platten in weißem
-PETG drucken. Pro weiterer Kassette rund 58 g rotes PETG einplanen.
+Die Filamentmengen je Werkzeug stehen nur in der Anleitung:
+https://github.com/lipkau/kids-jukebox/blob/{revision}/docs/concept-b-sundae.md#five-tool-setup-for-the-complete-player
+
+Die Farben nähern sich dem Entwurf an. Lipstick Red ist dunkler, Signal
+White wirkt kühler als Creme. Für die nur 0,6 mm dicken Symbole auf Gelb
+ist schwarzes PETG eine deckendere Alternative zu Ocean Blue.
 
 TASTEN · Empfohlen sind zwei Druckaufträge
 
@@ -86,64 +80,59 @@ jeweils einen. Der konkrete Drucker kann abweichen. Die Einzeltasten in
 03_Alternativen/Einzeltasten verwenden dieselben Plätze wie die Druckplatten
 (1 und 2 für Zurück und Weiter, 3 und 4 für Play/Pause).
 
-NUR DIE TASTEN · Prusament PETG, 1,75 mm
-
-Für einen Probedruck der drei Tastenkappen mit Symbolen je eine 25-g-Probe
-bestellen. Für einen zweiten Versuch zusätzlich je eine Probe Mango Yellow
-und Lipstick Red einplanen. Die Mengen gelten nur für die Tasten.
-
-1  Mango Yellow   17,25 g   Beide Sprungtasten
-   https://www.prusa3d.com/de/produkt/prusament-petg-mango-yellow-25g-sample/
-2  Ocean Blue      0,20 g   Symbole der Sprungtasten
-   https://www.prusa3d.com/de/produkt/prusament-petg-ocean-blue-25g-sample/
-3  Lipstick Red   12,26 g   Play/Pause-Taste
-   https://www.prusa3d.com/product/prusament-petg-lipstick-red-25g-sample/
-4  Signal White    0,14 g   Play/Pause-Symbol
-   https://www.prusa3d.com/de/produkt/prusament-petg-signal-white-25g-sample/
-
-Die Mengen sind Schätzwerte für die zwei empfohlenen Druckaufträge bei
-20 % Infill. Vor der Bestellung prüfen, ob der Drucker kurze Proben
-einziehen kann. Die gelben Kappen benötigen etwa 5,65 m. Von einer Probe
-bleiben rund 2,5 m für den Zuführweg, das Spülen und die Reserve.
-
-Die Farben nähern sich dem Entwurf an. Lipstick Red ist dunkler, Signal
-White wirkt kühler als Creme. Für die nur 0,6 mm dicken Symbole auf Gelb
-ist schwarzes PETG eine deckendere Alternative zu Ocean Blue.
-
-Weitere Angaben zur Berechnung und zu den Filamenten
-https://github.com/lipkau/kids-jukebox/blob/{revision}/docs/concept-b-sundae.md#prusament-shopping-list
-
 WEITERE DRUCKTEILE · 02_Teile
 
 Genau eine Bodenwanne passend zur PN532-Platine auswählen. Lochabstände
 prüfen (27,8 × 25,2 mm). Bei Ø5-mm-Bohrungen 02_Teile/PETG/tray.3mf
 verwenden, bei Ø3 mm stattdessen 03_Alternativen/tray-for-3mm-reader-holes.3mf
 in PETG. Alle übrigen Dateien in 02_Teile einmal drucken, einschließlich
-aller drei *_plate und *_stop. Bodenwanne, Sohle und Kassettenauflage
-aus demselben Paket verwenden.
+aller drei *_plate und *_stop. Bodenwanne und Kassettenauflage
+aus demselben Paket verwenden. Unter der Bodenwanne liegen vier 1,2 mm
+tiefe Mulden für selbstklebende Gummistreifen. Sie müssen flach drucken
+und rundum geschlossen sein. Ihre 16 mm breiten Decken sind Brücken.
+Durchhängende oder lose Fäden verwerfen.
 
 Startwerte für den Probedruck
   100 % Maßstab, 0,20 mm Schichthöhe ab der ersten Schicht, vier Perimeter,
   fünf geschlossene Schichten oben und unten. Für die großen PETG-Teile
-  zunächst 20 % Infill testen. *_plate, *_stop und halo_* massiv drucken.
-  Sohle und Kassettenschacht-Einsatz separat in TPU 95A mit passendem
-  Flex-Profil. Beide bleiben austauschbar. Größtes Teil 196 × 166 mm.
+  zunächst 20 % Infill testen, *_plate und *_stop massiv drucken.
+  Kassettenschacht-Einsatz separat in TPU 95A mit passendem
+  Flex-Profil. Er bleibt austauschbar. Größtes Teil 196 × 166 mm.
   Lange Brücken in der Vorschau prüfen, vor allem bei cover, cassette,
   esp_clamp und floor. Kein Stützmaterial in
   geschlossenen Hohlräumen, Feder- und Führungsschlitzen oder im Etikettenkanal.
   Zuerst eine Schalterplatte samt Anschlag prüfen. CHERRY MX2A-11NN von
   oben einclipsen. Die quadratischen Löcher bleiben frei, ohne Kleber.
 
-KASSETTE · Druckpause selbst setzen
+KASSETTE · zwei gespeicherte Druckpausen
 
-02_Teile/PETG/cassette.3mf separat drucken. Die 27-mm-Brücke ohne Tag testen.
-Keine Stützen in der mittigen NFC-Tasche. Die Pause in PrusaSlicer vor
-der Schicht Z = 10,2 mm setzen. Dann sind 10,0 mm fertig gedruckt.
+cassette.3mf und frame.3mf über Datei › Projekt öffnen laden, oder beim
+Hineinziehen „Als Projekt öffnen“ wählen. Nur dann übernimmt PrusaSlicer
+die Pause. Die eigenen Drucker- und Filamentprofile bleiben aktiv. Die Pause
+in der Vorschau prüfen. Für beide Teile auf einer Platte eine Datei als
+Projekt öffnen, die andere hinzufügen und deren Pause im Schieberegler setzen.
+Der 6,4 mm hohe Rahmen ist vor der Pause der Kassette fertig.
+
+02_Teile/PETG/cassette.3mf: Die 27-mm-Brücke ohne Tag testen. Keine Stützen
+in der mittigen NFC-Tasche. Der Druck hält nach 10,0 mm an, vor der Brücke.
 Düse wegparken. Einen NFC-Aufkleber Ø25 mm, höchstens 0,4 mm dick,
 flach in die Ø27 × 1 mm große Aussparung kleben. Erst fortsetzen,
 wenn er vollständig unter dem Rand liegt. Nach dem Abkühlen NFC testen.
 
-Die 3MF-Dateien enthalten keine Maschinenprofile, Druckpausen oder G-Codes.
+02_Teile/PETG/frame.3mf: Mit der Schauseite nach unten drucken. Der Druck
+hält nach 3,6 mm an. Eine rechtwinklig zugeschnittene Polycarbonatscheibe
+94 × 42 mm, 1,4–1,5 mm dick, ohne Schutzfolie flach in die Tasche legen und
+fortsetzen. Die Kante wird darüber gedruckt. Keine Kleber an der Scheibe.
+02_Teile/TPU/card_wiper.3mf: Mit dem Fuß nach unten drucken. Vor dem Kleben
+in die schmale Nut neben der rechten Öffnung auf der Rückseite des Rahmens
+drücken. Die Lippe zeigt von der Öffnung weg. Kein Kleber.
+
+Die Feder des Rahmens in die Nut der Kassette kleben, mit langsam härtendem
+Zweikomponenten-Epoxid, nicht mit Sekundenkleber. Die Nut nur zu etwa einem
+Drittel füllen. Karte 97 × 39 mm aus 120–150 g/m² von rechts einschieben.
+Zum Wechseln die dünne Klinge des card_pusher links in den Schlitz schieben.
+
+Die 3MF-Dateien enthalten keine Maschinenprofile und keine G-Codes.
 Der Vergleich oben beruht auf einer Simulation mit acht Werkzeugplätzen.
 STEP-Dateien dienen als CAD-Referenz.
 Die 3MF-Dateien enthalten die Druckausrichtung und die Farbzuordnungen.

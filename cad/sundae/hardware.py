@@ -3,7 +3,7 @@
 from build123d import Box, Pos, Rot, chamfer
 
 from .dims import Deck
-from .player import level, pad, pin
+from .shapes import level, pad, pin
 
 
 def esp_holes(d):
@@ -102,9 +102,9 @@ def jack_support(d: Deck, part):
     part += pad(0, (seat + d.depth / 2) / 2, d.floor, 18, d.depth / 2 - seat, 1, d.split - d.floor)
     part -= _axial(d, seat - 1, d.jack_thread + 0.4, d.jack_length + 2)
     for x, y in jack_holes(d):
-        part += pin(x, y, d.floor, 9, 7.6 - d.floor)
-        part += pad(x, y + 3, d.floor, 7, 13, 1, 7.6 - d.floor)
-        part -= pin(x, y, 1, d.pilot, 8)
+        part += pin(x, y, d.floor, 9, d.jack_seat - d.floor)
+        part += pad(x, y + 3, d.floor, 7, 13, 1, d.jack_seat - d.floor)
+        part -= pin(x, y, d.mat_recess + 1, d.pilot, d.jack_seat)
     return part
 
 
@@ -112,9 +112,18 @@ def jack_bridge(d: Deck):
     # This fork drops over the body after the barrel has entered the rear wall.
     # Its two cheeks take plug insertion loads against the back of the collar.
     back = jack_face(d) - d.jack_collar - 0.3
-    a = pad(0, back - 4, 7.6, 31, 8, 2, 14.4)
+    a = pad(0, back - 4, d.jack_seat, 31, 8, 2, 22 - d.jack_seat)
     a -= Pos(0, back - 4, d.jack_z - 5) * Box(d.jack_body + 0.4, 10, 10)
     a -= _axial(d, back - 9, d.jack_body + 0.4, 10)
+    # Crush ribs take up the 0.3 mm drop-in clearance as the fork is pressed down,
+    # so the jack needs no shim or glue. Three bear on the back of the collar and
+    # four pinch the body against turning.
+    rib = 0.8
+    for x, z, h in ((-4.9, d.jack_z - 2, 4), (4.9, d.jack_z - 2, 4), (0, d.jack_z + 4.5, 0.8)):
+        a += Pos(x, back + 0.2, z + h / 2) * Box(rib, 0.45, h)
+    for x in (-1, 1):
+        for y in (back - 2, back - 6):
+            a += Pos(x * (d.jack_body / 2 + 0.05), y, d.jack_z - 2) * Box(0.3, rib, 4)
     for x, y in jack_holes(d):
         a -= pin(x, y, 6, d.screw_clearance, 17)
         a -= pin(x, y, 19, d.head, 5)
@@ -141,3 +150,9 @@ def plug(d: Deck):
     barrel -= _axial(d, end - 1, 2.1, d.plug_length + 2)
     grip = _axial(d, end + d.plug_length, 12, 23)
     return barrel + grip + _axial(d, end + d.plug_length + 23, 6, 12)
+
+
+def grip_mats(d: Deck):
+    """Hand-cut strips of self-adhesive rubber mat, square cornered, standing proud."""
+    for x, y, w, h in d.mat_strips:
+        yield Pos(x, y, d.table + d.mat / 2) * Box(w - 2 * d.mat_gap, h - 2 * d.mat_gap, d.mat)

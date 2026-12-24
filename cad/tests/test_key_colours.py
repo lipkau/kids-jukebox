@@ -8,10 +8,11 @@ import numpy as np
 import pytest
 from build123d import Box
 
-from sundae.build import COLOURS, SIZE, export_part
+from sundae.build import SIZE, export_part
 from sundae.indx import FILAMENTS, export_plates, export_single_part
+from sundae.parts import COLOURS
 from sundae.player import key
-from sundae.printing import export_3mf, export_print_stl
+from sundae.printing import PAUSE_FILE, export_3mf, export_print_stl
 
 
 @pytest.fixture(scope="module")
@@ -135,12 +136,12 @@ def test_indx_preserves_registered_keys(indx_plates, key_files, filename, centre
         (
             2,
             "PETG Ocean Blue",
-            "tray tray-for-3mm-reader-holes floor previous_stop next_stop play_pause_stop",
+            "tray tray-for-3mm-reader-holes floor previous_stop next_stop play_pause_stop"
+            " card_pusher",
         ),
         (3, "PETG Lipstick Red", "cassette frame"),
-        (4, "PETG Signal White", "cover cover-unlit jack_bridge esp_clamp"),
-        (5, "TPU 95A Jet Black", "sole surround"),
-        (6, "PETG Jet Black", "halo_left halo_right halo_mask"),
+        (4, "PETG Signal White", "cover jack_bridge esp_clamp"),
+        (5, "TPU 95A Jet Black", "surround card_wiper"),
     ],
 )
 def test_indx_single_material_parts(key_files, tmp_path, tool, spool, parts):
@@ -174,6 +175,7 @@ def test_indx_single_material_parts(key_files, tmp_path, tool, spool, parts):
             assert volume.get("firstid") == "0"
             assert int(volume.get("lastid")) + 1 == len(mesh.findall(".//{*}triangle"))
             assert volume.find("metadata[@key='name']").get("value") == base.get("name")
+            assert (PAUSE_FILE[1:] in out.namelist()) == (name in ("cassette", "frame"))
 
 
 def vertices(root):

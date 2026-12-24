@@ -1,37 +1,66 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 448" role="img" aria-labelledby="title desc">
-  <title id="title">Sundae · stationary halo at the right LED port</title>
-  <desc id="desc">The ring sits level with the white lid. A black mask holds it against the shoulder and surrounds each fixed LED. The red key moves independently.</desc>
-  <rect width="920" height="448" rx="18" fill="#ecf1f3"/>
-  <g transform="translate(-315 186) scale(24)" stroke="#233d47" stroke-width=".065" stroke-linejoin="round">
-    <path d="M14.4 -6.6H20.6A3.4 3.4 0 0 1 24 -3.2V4H27V6.4H14.4" fill="#d33529"/>
-    <path d="M27.2 0H38.5V4H36.6V1.4H27.2Z" fill="#fffdf3"/>
-    <path d="M25.55 0H27V1.4H35V3H24.55V1A1 1 0 0 1 25.55 0Z" fill="#70e6d3"/>
-    <path d="M24.55 3H29.7V5.8H28.5V4H24.55Z M34.3 3H36.4V4H35.5V5.8H34.3Z" fill="#273340"/>
-    <path d="M27.6 9.2V5.6H28.1V6.6H35.9V5.6H36.4V9.2Z" fill="#374857"/>
-    <rect x="28.25" y="6" width="7.5" height=".6" fill="#548876"/>
-    <rect x="30.25" y="4.3" width="3.5" height="1.7" fill="#ffbf52"/>
-    <path d="M30.25 4.3L29.7 3H34.3L33.75 4.3Z" fill="#ffdc8d" stroke="none"/>
-    <path d="M16 7v2.2l-.35-.5m.35.5.35-.5" fill="none" stroke="#ad3925" stroke-width=".13"/>
-  </g>
-  <g font-family="system-ui,sans-serif" fill="#1e3c47" font-size="18">
-    <text x="54" y="95" font-size="23" font-weight="600" fill="white">Play / Pause</text>
-    <text x="94" y="390">3 mm stroke</text>
-    <g fill="none" stroke="#496573" stroke-width="1.6">
-      <path d="M316 183L374 80H624M580 200L607 155H624M531 271L607 250H624M483 309H624M510 367L607 381H624"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 366" role="img" aria-labelledby="title description">
+  <title id="title">Sundae Play/Pause light trial</title>
+  <desc id="description">The LED board sits at the centre of the travel stop, between the four switches. The red key moves three millimetres. A light well opens onto a single flange behind all three marks. A black liner wraps the well and the flange, so only the marks carry light.</desc>
+  <rect width="760" height="366" fill="#eef3f1"/>
+  <defs>
+    <g id="switch">
+      <rect x="-7.7" y="-7.7" width="15.4" height="15.4" rx="1.2" fill="#092d36"/>
+      <rect x="-6.5" y="-6.5" width="13" height="13" rx="1" fill="#353c45"/>
+      <circle r="4" fill="#171c22"/>
+      <path d="M-2 0H2M0 -2V2" stroke="#a8b7b9" stroke-width="1.25"/>
     </g>
-    <g font-weight="600">
-      <text x="638" y="76">3 mm acrylic ring</text>
-      <text x="638" y="151">Fixed lid</text>
-      <text x="638" y="245">Black PETG mask</text>
-      <text x="638" y="305">RGB LED</text>
-      <text x="638" y="377">Screwed carrier</text>
+    <g id="screw">
+      <circle r="3.4" fill="#103941"/><circle r="2.7" fill="#a5b2b3"/>
+      <path d="M-1.42 0L-.71 -1.23H.71L1.42 0 .71 1.23H-.71Z" fill="#536168"/>
     </g>
-    <g font-size="16" fill="#465a68">
-      <text x="638" y="100">1.45 mm flat luminous rim</text>
-      <text x="638" y="175">Flush with the ring</text>
-      <text x="638" y="269">Retains ring and key</text>
-      <text x="638" y="329">1.3 mm to the tab</text>
-      <text x="638" y="401">Fasteners outside this cut</text>
+  </defs>
+  <g font-family="DejaVu Sans, sans-serif" fill="#193742">
+    <g font-size="18" font-weight="bold">
+      <text x="24" y="34">Under the key</text>
+      <text x="378" y="34">Through the centre</text>
+    </g>
+    <!-- Top view, dimensions in mm. The dashed lines show the leads beneath the stop. -->
+    <g transform="translate(173 175) scale(5.3)">
+      <rect x="-28" y="-20" width="56" height="40" rx="4.4" fill="#154e55"/>
+      <rect x="-24.5" y="-17.5" width="49" height="35" rx="10" fill="#23717a"/>
+      <use href="#switch" x="-16" y="-10.5"/><use href="#switch" x="-16" y="10.5"/>
+      <use href="#switch" x="16" y="-10.5"/><use href="#switch" x="16" y="10.5"/>
+      <use href="#screw" y="-13"/><use href="#screw" y="13"/>
+      <path d="M0 0H32" stroke="#0d4047" stroke-width="3"/>
+      <path d="M4 -.85H32M4 0H32M4 .85H32" stroke-width=".46" stroke="#fed492" stroke-dasharray="1 .6"/>
+      <rect x="-5.3" y="-5.3" width="10.6" height="10.6" rx=".5" stroke="#a6dddc" fill="#002c36" stroke-dasharray=".8 .65" stroke-width=".22"/>
+      <rect x="-3.6" y="-3.6" width="7.2" height="7.2" rx=".5" fill="#172c34"/>
+      <rect x="-2.5" y="-2.5" width="5" height="5" fill="#fff3cd" rx=".38"/>
+      <circle r="1.93" fill="#ffb430"/>
+    </g>
+    <!-- Section at Y = -51.6 mm. Vertical coordinates measured down from the cap base. -->
+    <g transform="translate(555 193) scale(6.3)">
+      <path fill="#c93728" d="M-27 0V-2.4H-24V-9.6Q-24 -13 -20.6 -13H20.6Q24 -13 24 -9.6V-2.4H27V0H8.4L13.19 -9.4H15.8V-11.8H-15.8V-9.4H-13.19L-8.4 0Z"/>
+      <path fill="#292b2b" d="M-8.4 0L-13.19 -9.4H-15.8V-11.8H15.8V-9.4H13.19L8.4 0H7.6L12.8 -10.2H15V-11.2H-15V-10.2H-12.8L-7.6 0Z"/>
+      <path d="M-15 -10.2V-11.2H-11V-13.6H.1V-11.2H1.7V-13.6H5.3V-11.2H8.2V-13.6H11.8V-11.2H15V-10.2Z" fill="#fff5bf" stroke="#875637" stroke-width=".14"/>
+      <path d="M-28 3.2H-24.5V3H-3.6V5L-5.3 6.6V10H-28Z M3.6 3H24.5V3.2H28V7.2H5.3V6.6L3.6 5Z" fill="#196068"/>
+      <rect x="-28" y="10" width="56" height="1.6" fill="#db9f18"/>
+      <path d="M1 8.9H30.1" stroke="#ad6334" stroke-width=".55"/>
+      <rect x="-4.55" y="6.8" width="9.1" height="1.4" fill="#214539"/>
+      <rect x="-2.5" y="5" width="5" height="1.8" fill="#ffb430"/>
+      <path d="M-2.5 5L-3.5 3L-12.8 -10.2H12.8L3.5 3L2.5 5Z" fill="#ffcb64" opacity=".55"/>
+    </g>
+    <g font-size="15" font-weight="bold">
+      <text x="555" y="74" text-anchor="middle">One printed diffuser</text>
+      <path d="M555 81V120" stroke="#193742" stroke-width="1.5"/>
+      <text x="438" y="156" fill="white">Cap</text>
+      <text x="660" y="100">Black liner</text>
+      <path d="M672 106L654 119" stroke="#193742" stroke-width="1.4"/>
+      <text x="415" y="239" fill="white">Fixed stop</text>
+      <text x="653" y="207" font-size="13">3 mm</text>
+      <path d="M645 193V212M641 193H649M641 212H649" stroke="#193742" stroke-width="1.6"/>
+      <path d="M555 229H597L612 269V294" fill="none" stroke="#193742" stroke-width="1.4"/>
+      <text x="612" y="310" text-anchor="middle">Stationary LED</text>
+    </g>
+    <g font-size="14">
+      <text x="24" y="313">Four MX switches surround the LED.</text>
+      <text x="24" y="336">The leads exit to the right.</text>
+      <text x="378" y="336">Light path shown for illustration only.</text>
     </g>
   </g>
 </svg>

@@ -78,7 +78,8 @@ scene.collection.objects.link(cam)
 scene.camera = cam
 cam.data.lens = 82
 cam.data.clip_start = 0.01
-bpy.ops.mesh.primitive_plane_add(size=200, location=(0, 0, -0.0201))
+# The rubber strips stand 0.8 mm below the tray.
+bpy.ops.mesh.primitive_plane_add(size=200, location=(0, 0, -0.0081))
 bpy.context.object.data.materials.append(material("Backdrop", "DBE6E9", 0.84))
 
 ink = material("Ink", "153644")
@@ -116,13 +117,7 @@ def finish(name, obj, code):
     elif name.startswith("bolt_") or name == "jack":
         mesh.materials.append(metal)
     else:
-        if name.startswith("pixel_"):
-            code = "F0DFB7"
-        elif name.startswith("strip_"):
-            code = "303434"
-        elif name.startswith("leads_"):
-            code = "BA5935"
-        elif name.endswith("_plate"):
+        if name.endswith("_plate"):
             code = "E1B059"
         elif name.endswith("_stop"):
             code = "66B9B0"
@@ -154,7 +149,7 @@ for name, code in colours.items():
     parts[name] = obj
     finish(name, obj, code)
 
-tape = {"cassette", "frame", "paper_label", "clear_lens", "wiper", "sticker"}
+tape = {"cassette", "frame", "paper_label", "clear_lens", "card_wiper", "sticker"}
 
 
 def shoot(view, angle, elevation, span, target, ratio):
@@ -174,38 +169,14 @@ def shoot(view, angle, elevation, span, target, ratio):
 
 
 parts["plug"].hide_render = True
-# Show the intended glow only on the diffuser. This is a material preview,
-# not a prediction of light spread through a particular sheet.
-halo = parts["halo"].data.materials[0].node_tree.nodes["Principled BSDF"]
-halo.inputs["Emission Color"].default_value = (0.018, 1, 0.67, 1)
-halo.inputs["Emission Strength"].default_value = 5.5
 shoot("loaded", 22, 51, 288, (0, -4, 20), 1.23)
-shoot("halo", 10, 26, 170, (0, -47, 47), 2.28)
-halo.inputs["Emission Strength"].default_value = 0
-
-lighting = {
-    name for name in parts if name.startswith(("halo", "pixel_", "strip_", "leads_", "bolt_halo_"))
-}
-for name, obj in parts.items():
-    obj.hide_render = name not in lighting or name.startswith("leads_")
-    if name == "halo":
-        obj.location.z = 0.17
-    elif name.startswith(("strip_", "pixel_")):
-        obj.location.z = -0.10
-    elif name.startswith("bolt_halo_"):
-        obj.location.z = -0.34
-    elif name.startswith("halo_") and name != "halo_mask":
-        obj.location.z = -0.21
-shoot("halo-stack", 20, 32, 113, (0, -51.6, 32), 1.3)
-for name, obj in parts.items():
-    obj.hide_render = name == "plug"
 
 # Look straight down with the cassette removed so both slot openings are visible.
 for name in tape | {"plug"}:
     parts[name].hide_render = True
 shoot("springs", 0, 89.99, 150, (0, 24, 46), 1.28)
 
-hidden = tape | lighting | {"cover", "surround", "floor", "previous", "play_pause", "previous_stop"}
+hidden = tape | {"cover", "surround", "floor", "previous", "play_pause", "previous_stop"}
 for name, obj in parts.items():
     obj.hide_render = name in hidden or name.startswith("bolt_previous")
 shoot("inside", 11, 63, 264, (0, 7, 17), 1.08)
@@ -240,15 +211,14 @@ for name, obj in parts.items():
         obj.location.z = 0.48
 shoot("switches", 22, 23, 128, (0, -51.6, 48), 0.83)
 
-# Show the two mating faces together, front ends towards the viewer.
+# The underside: two strips in their recesses, two moved aside from the screws they cover.
+aside = {"grip_mat_1": (-0.3, 0), "grip_mat_3": (0, 0.3)}
 for name, obj in parts.items():
-    obj.hide_render = name not in {"tray", "sole"} and not name.startswith("bolt_shell")
-    if name == "sole":
-        obj.location = (1.04, 0, 0)
-    else:
-        obj.rotation_euler.y = pi
-        obj.location = (-1.0, 0, 0.35)
-shoot("service", 0, 66, 438, (0, 0, 12), 2.12)
+    obj.hide_render = name != "tray" and not name.startswith(("bolt_shell", "grip_mat_"))
+    obj.rotation_euler.y = pi
+    dx, dy = aside.get(name, (0, 0))
+    obj.location = (dx, dy, 0.35 + (0.04 if name in aside else 0))
+shoot("service", 0, 66, 340, (-10, 10, 36), 1.3)
 
 # Only the assembly belongs in the viewer. glTF uses metres.
 bpy.ops.object.select_all(action="DESELECT")

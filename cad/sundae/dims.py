@@ -13,15 +13,11 @@ class Deck:
     skin: float = 4
     wall: float = 3.2
     floor: float = 4.8
-    sole: float = 2
-    sole_inset: float = 5
-    sole_slide: float = 12
-    rail_length: float = 10
-    rail_height: float = 2.8
-    rail_clearance: float = 0.4
-    lock_height: float = 1.8
-    lock_y: float = -72
-    lock_x: float = 56
+    # Strips of 2 mm self-adhesive rubber mat, cut by hand, sit in recesses over
+    # the shell screws. The recess lip hides each strip's edge from a fingernail.
+    mat: float = 2
+    mat_recess: float = 1.2
+    mat_gap: float = 0.5
     rim: float = 2.4
     seam_clearance: float = 0.3
     # Long screws from the underside. The tray supports the joint at each boss.
@@ -31,10 +27,20 @@ class Deck:
     boss: float = 11
     screw_clearance: float = 3.5
     head: float = 6.8
-    head_depth: float = 2.8
+    # Narrower than the switch screw wells, so the front and back strips keep
+    # 0.8 mm of adhesive outside each counterbore. Still clears the 5.5 mm head.
+    shell_head: float = 6.4
+    # Deep enough for the 2.4 mm head to stay clear of the mat recess.
+    head_depth: float = 3.8
     pilot: float = 4.0  # M3 x 5.7 heat-set insert
-    pilot_depth: float = 10
+    # CNC Kitchen sells its low-head M3 screws in 30 mm, not 25 mm. The longer
+    # screw passes through the insert into this deeper blind end.
+    pilot_depth: float = 15
+    shell_screw: float = 30
     jack_z: float = 14
+    # The jack bridge sits on bosses this high. Each insert then ends above a
+    # 1 mm roof over the back grip-strip recess instead of opening into it.
+    jack_seat: float = 8.8
     jack_thread: float = 7.94
     jack_shoulder: float = 10.8
     jack_length: float = 5.7
@@ -71,11 +77,29 @@ class Deck:
     sticker_thickness: float = 0.4
     sticker_skin: float = 2
     frame: float = 4
+    # Square-cut clear pane, dropped into the frame at a print pause.
     window_w: float = 94
     window_d: float = 42
     window_y: float = 5
     lens: float = 1.5
-    card: float = 0.3
+    pane_clear: float = 0.1
+    pane_margin: float = 0.3
+    # 120-150 g/m² card. The space under the pane and both side openings share one height.
+    card: float = 0.2
+    card_gap: float = 0.4
+    card_w: float = 40
+    port_w: float = 12
+    # Printed TPU wiper: a slanted lip presses the card onto the core near its exit.
+    wiper_x: float = 49.5
+    wiper_groove: float = 2.6
+    wiper_lip: float = 0.5
+    wiper_press: float = 0.1
+    # Glued joint: a frame tongue in a core groove, with glue on its walls and floor.
+    groove_inset: float = 1.9
+    groove_w: float = 2.0
+    groove_depth: float = 2.8
+    tongue_clear: float = 0.2
+    tongue_h: float = 2.4
     shoe: float = 3.2
     shoe_y: float = -25
     shoe_w: float = 68
@@ -136,34 +160,29 @@ class Deck:
     module_depth: float = 40
     module_r: float = 4.4
     screw_y: float = 13
-    # Fixed Play/Pause ring and two lid-mounted light carriers.
-    halo_face: float = 3
-    halo_flange: float = 4
-    halo_fit: float = 0.2
-    halo_thickness: float = 3
-    halo_step: float = 1.4
-    halo_x: float = 32
-    halo_boss_x: float = 31.5
-    halo_boss_y: float = 12.2
-    pixel_pitch: float = 1000 / 144
+    # Optional Play/Pause bench trial. Keep the four contact pads and outer flange.
+    light_pocket: float = 10.6
+    light_depth: float = 3.4
+    light_port: float = 7.2
+    light_taper: float = 1.6
+    wire_width: float = 3
+    wire_height: float = 1.6
+    diffuser_thickness: float = 1
+    # 1.2 mm of red over a 0.6 mm black layer. Black also lines the well and the flange edge.
+    diffuser_inset: float = 1.8
+    liner_top: float = 0.6
+    liner_wall: float = 0.8
 
     @property
-    def lid_z(self):
-        return self.height - self.skin
+    def table(self):
+        return self.mat_recess - self.mat
 
     @property
-    def halo_screws(self):
-        return [
-            (sx * self.halo_boss_x, self.key_y + sy * self.halo_boss_y)
-            for sx in (-1, 1)
-            for sy in (-1, 1)
-        ]
-
-    @property
-    def sole_rails(self):
-        # Keep the loading windows clear of the screw wells and jack inserts.
-        sides = [(x, y) for x in (-78, 78) for y in (-57, -23, 14, 55)]
-        ends = [(x, y) for x in (-41, 0, 41) for y in (-60, 69)]
+    def mat_strips(self):
+        # Recess centre and size. Each covers one pair of shell screws. The ends
+        # stop short of the corner rounds.
+        sides = [(x, 0, 16, 120) for x in (-85, 85)]
+        ends = [(0, y, 84, 16) for y in (-70.5, 70.5)]
         return sides + ends
 
     def switch_x(self, x):
@@ -218,6 +237,11 @@ class Deck:
     def pause(self):
         # The cassette prints with its label face down.
         return self.tape_h - self.frame - self.sticker_skin
+
+    @property
+    def pane_pause(self):
+        # The frame prints face down. Its ledge covers the pane above this height.
+        return self.frame - self.card_gap
 
 
 SIZE = Deck()

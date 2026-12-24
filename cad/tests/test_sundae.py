@@ -1,18 +1,38 @@
 """Mechanical tests for the populated, horizontal deck. No inferred child certification."""
 
+import math
+import re
 from itertools import combinations
 from math import cos, radians, sin
 from struct import iter_unpack
+from xml.etree import ElementTree as ET
+from zipfile import ZipFile
 
 import lib3mf
 import pytest
 from build123d import Box, Pos, Rot, export_stl
 
-from sundae.build import COLOURS, on_bed
+from sundae.build import hardware_parts, on_bed, printed
 from sundae.dims import SIZE, SMALL_HOLES
 from sundae.hardware import reader
-from sundae.player import pin, tray
-from sundae.printing import export_3mf, snap_stl_zeros
+from sundae.parts import COLOURS, PRINTS
+from sundae.player import mat_recesses, tray
+from sundae.printing import PAUSE_FILE, export_3mf, snap_stl_zeros
+from sundae.shapes import pin
+from sundae.tape import tongue
+
+# Parts meant to deform where they meet: the TPU wiper and the jack's crush ribs.
+PRESS_FITS = [
+    {"frame", "card_wiper"},
+    {"cassette", "card_wiper"},
+    {"card_wiper", "paper_label"},
+    {"jack", "jack_bridge"},
+]
+
+
+@pytest.fixture(scope="module")
+def parts():
+    return printed(SIZE) | hardware_parts(SIZE)
 
 
 def overlap(a, b):
@@ -21,11 +41,13 @@ def overlap(a, b):
 
 
 def test_solids_and_assembly(parts):
+    # Every printed part has one row for its colour, tools and orientation.
+    assert set(printed(SIZE)) == set(PRINTS)
     bounds = {}
     for name, p in parts.items():
         assert len(p.solids()) == 1 and p.is_valid, name
         bounds[name] = p.bounding_box()
-        if name in {"cover", "tray", "surround", "frame", "cassette", "floor", "sole", *SIZE.keys}:
+        if name in {"cover", "tray", "surround", "frame", "cassette", "floor", *SIZE.keys}:
             bed = on_bed(name, p).bounding_box()
             assert abs(bed.min.Z) < 1e-5
             assert max(bed.size.X, bed.size.Y) <= 200
@@ -34,6 +56,8 @@ def test_solids_and_assembly(parts):
                 assert overlap(p, disc) == pytest.approx(disc.volume)
     conflicts = []
     for first, second in combinations(parts, 2):
+        if {first, second} in PRESS_FITS:
+            continue
         a, b = bounds[first], bounds[second]
         if all(
             min(i, j) - max(k, least) > 1e-5
@@ -49,8 +73,7 @@ def test_retention_and_stops(parts):
     d = SIZE
     for name in d.keys:
         cap = parts[name]
-        keeper = "halo_mask" if name == "play_pause" else "cover"
-        assert overlap(Pos(0, 0, 0.5) * cap, parts[keeper]) > 1
+        assert overlap(Pos(0, 0, 0.5) * cap, parts["cover"]) > 1
         down = Pos(0, 0, -d.travel) * cap
         for other in ("tray", "cover", name + "_stop", name + "_plate"):
             assert overlap(down, parts[other]) < 1e-5
@@ -160,25 +183,30 @@ def test_reader_pedestals_are_braced(parts):
             assert overlap(probe, parts["tray"]) == pytest.approx(probe.volume)
 
 
-def test_sole_requires_release_and_slide(parts):
+def test_mat_strips_hide_the_screws_behind_a_closed_lip(parts):
     d = SIZE
-    sole, tray = parts["sole"], parts["tray"]
-    # The locked sole cannot slide forward or drop vertically. Each front catch
-    # must obstruct the slide even if the other catch is released.
-    blocked = (Pos(0, -1, 0) * sole) & tray
-    assert sorted(s.center().X for s in blocked.solids()) == pytest.approx([-d.lock_x, d.lock_x])
-    assert overlap(Pos(0, 0, -1) * sole, tray) > 1
-    assert d.floor - d.rail_height - d.rail_clearance >= 1.6 - 1e-6
-    assert 1.6 / (d.rail_height - 0.8) <= 0.81
-
-    # Ignore the flexed front edge. Check the actual rail path and the wide
-    # openings where all dovetails must pull straight out together.
-    rails = sole & (Pos(0, 5, d.rail_height / 2) * Box(200, 146, d.rail_height))
-    assert len(rails.solids()) == len(d.sole_rails)
-    for shift in (0, d.sole_slide / 2, d.sole_slide):
-        assert overlap(Pos(0, -shift, 0) * rails, tray) < 1e-5
-    for drop in (0.6, 1.2, 1.8):
-        assert overlap(Pos(0, -d.sole_slide, -drop) * rails, tray) < 1e-5
+    tray = parts["tray"]
+    mats = [parts[f"grip_mat_{i}"] for i in range(len(d.mat_strips))]
+    for x, y in d.screw_xys:
+        # Each counterbore lies under a strip with at least 0.8 mm of adhesive around it.
+        well = pin(x, y, d.mat_recess - 0.1, d.shell_head + 1.6, 0.1)
+        assert sum(overlap(well, m) for m in mats) == pytest.approx(well.volume)
+    for (x, y, w, h), mat, recess in zip(d.mat_strips, mats, mat_recesses(d), strict=True):
+        # A wall of at least 0.6 mm closes every recess, so no strip edge reaches the outside.
+        ring = Pos(x, y, 0.4) * (Box(w + 1.2, h + 1.2, 0.6) - Box(w, h, 0.6))
+        assert overlap(ring, tray) == pytest.approx(ring.volume, rel=1e-3)
+        # The square-cornered strip fits inside the rounded recess outline.
+        assert overlap(mat, recess) == pytest.approx(mat.volume)
+        # Only the shell counterbores open into the recess ceiling. Any other hole
+        # there lets the strip sag into it or a heat-set insert push through.
+        roof = Pos(x, y, d.mat_recess + 0.2) * Box(w, h, 0.4)
+        holes = sum(overlap(roof, pin(*xy, 0, d.shell_head, 5)) for xy in d.screw_xys)
+        assert overlap(roof, tray) == pytest.approx(roof.volume - holes, rel=1e-4)
+        # Each strip stands proud of the tray so it, not the PETG, meets the table.
+        assert 0.5 <= tray.bounding_box().min.Z - mat.bounding_box().min.Z <= 1
+    # The screw heads stay clear of the recess floor, so every strip lies flat.
+    for i in range(len(d.screw_xys)):
+        assert d.mat_recess + 0.1 <= parts[f"bolt_shell_{i}"].bounding_box().min.Z
 
 
 def test_switch_harness_can_be_removed(parts):
@@ -236,9 +264,50 @@ def test_lift_and_sticker(parts):
     assert overlap(Pos(0, 0, d.sink + d.shoe + 0.2) * tape, parts["surround"]) < 1e-5
     assert overlap(Pos(0, 0, 0.1) * parts["surround"], parts["cover"]) > 1
     assert overlap(Pos(0, 0, -0.1) * parts["floor"], parts["tray"]) > 1
+
+
+def test_card_slides_under_a_trapped_pane(parts):
+    d = SIZE
+    card, pane = parts["paper_label"], parts["clear_lens"]
     for shift in (3, 15, 50, 95):
-        assert overlap(Pos(shift, 0, 0) * parts["paper_label"], parts["frame"]) < 1e-5
-    assert overlap(Pos(0, 0, 0.2) * parts["clear_lens"], parts["frame"]) > 1
+        for other in ("frame", "cassette", "clear_lens"):
+            assert overlap(Pos(shift, 0, 0) * card, parts[other]) < 1e-5, (shift, other)
+    # One card height under the pane and through the side opening.
+    lifted = Pos(0, 0, d.card_gap - d.card + 0.05) * card
+    assert overlap(lifted, pane) > 1
+    assert overlap(Pos(d.tape_w / 2 - 4, 0, 0) * lifted, parts["frame"]) > 0.1
+    # The pane cannot move once the ledge has printed over it.
+    for offset in ((0, 0, 0.2), (0, 0, -0.2), (0.5, 0, 0), (-0.5, 0, 0), (0, 0.5, 0)):
+        assert overlap(Pos(*offset) * pane, parts["frame"]) > 1, offset
+    assert d.pane_pause == pytest.approx(3.6)
+    assert d.pane_pause / 0.2 == pytest.approx(round(d.pane_pause / 0.2))
+
+
+def test_frame_tongue_locates_in_the_core_groove(parts):
+    frame, core = parts["frame"], parts["cassette"]
+    for offset in ((0.3, 0, 0), (-0.3, 0, 0), (0, 0.3, 0), (0, -0.3, 0)):
+        assert overlap(Pos(*offset) * frame, core) > 1, offset
+    # The tongue must not bottom out: glue fills the floor of the groove.
+    gap = SIZE.groove_depth - SIZE.tongue_h
+    tip = Pos(0, SIZE.tape_y, SIZE.seat - gap + 0.1) * tongue(SIZE)
+    assert overlap(tip, core) < 1e-5
+
+
+@pytest.mark.parametrize(("name", "last_open"), [("cassette", 10.0), ("frame", 3.6)])
+def test_3mf_stores_the_insert_pause(tmp_path, parts, name, last_open):
+    stl = tmp_path / f"{name}.stl"
+    export_stl(on_bed(name, parts[name]), stl, tolerance=0.025, angular_tolerance=0.16)
+    export_3mf(stl, tmp_path, SIZE, COLOURS[name])
+    with ZipFile(stl.with_suffix(".3mf")) as archive:
+        code = ET.fromstring(archive.read(PAUSE_FILE[1:])).find("code")
+        header = archive.read("3D/3dmodel.model")[:1024].decode()
+    # PrusaSlicer pauses before the first layer at or above print_z.
+    assert code.get("type") == "1"
+    for layer in (0.1, 0.15, 0.2, 0.25):
+        first = layer * math.ceil(float(code.get("print_z")) / layer - 1e-6)
+        assert last_open < first <= last_open + layer + 1e-6
+    # Only a 3MF that PrusaSlicer recognises as a project loads the pause.
+    assert re.search(r'^\s*<metadata name="Application">PrusaSlicer-.*</metadata>$', header, re.M)
 
 
 def test_clamp_clears_solder_rows(parts):
@@ -266,9 +335,6 @@ def test_boards_and_jack_are_trapped(parts):
     assert d.plug_length - 0.5 > d.insertion
     assert overlap(Pos(0, 0.3, 0) * parts["jack"], parts["tray"]) > 1
     assert overlap(Pos(0, -0.6, 0) * parts["jack"], parts["jack_bridge"]) > 1
-    for x, y in d.screw_xys:
-        head = pin(x, y, -0.25, d.head, 0.25)
-        assert overlap(head, parts["sole"]) == pytest.approx(head.volume)
 
 
 def test_tilted_press_reaches_a_switch_before_overload():
@@ -295,10 +361,7 @@ def test_tilted_press_reaches_a_switch_before_overload():
     assert d.preload + d.travel + d.stop_step <= 3.4 + 1e-6
 
 
-@pytest.mark.parametrize(
-    "name",
-    ["cassette", "surround", "sole", "tray", "cover", "halo_left", "halo_right", "halo_mask"],
-)
+@pytest.mark.parametrize("name", ["cassette", "surround", "tray", "cover"])
 def test_printable_3mf_round_trip(tmp_path, parts, name):
     part = on_bed(name, parts[name])
     stl = tmp_path / f"{name}.stl"
@@ -325,7 +388,7 @@ def test_printable_3mf_round_trip(tmp_path, parts, name):
     assert box.MinCoordinate[2] == pytest.approx(0, abs=1e-5)
 
 
-@pytest.mark.parametrize("name", ["floor", "cassette", "halo_mask"])
+@pytest.mark.parametrize("name", ["floor", "cassette", "frame"])
 def test_inverted_print_has_exactly_shared_stl_edges(tmp_path, parts, name):
     path = tmp_path / f"{name}.stl"
     export_stl(on_bed(name, parts[name]), path, tolerance=0.025, angular_tolerance=0.16)
@@ -350,3 +413,47 @@ def test_alternate_tray_fits_small_reader_holes(parts):
     for offset in ((0.5, 0, 0), (0, 0.5, 0), (0, 0, -0.4)):
         assert overlap(base, Pos(*offset) * board) > 0.01
     assert overlap(parts["floor"], Pos(0, 0, 0.4) * board) > 0.1
+
+
+def test_press_fits_bite_without_binding(parts):
+    for pair in PRESS_FITS:
+        a, b = (parts[name] for name in sorted(pair))
+        assert 0 < overlap(a, b) < 5, pair
+
+
+def test_wiper_presses_the_card_and_lets_it_pass(parts):
+    d = SIZE
+    wiper, card = parts["card_wiper"], parts["paper_label"]
+    # The lip reaches below the card's top face, so it bears on the card at rest.
+    assert card.bounding_box().max.Z - d.card / 2 > wiper.bounding_box().min.Z
+    # It leans towards the closed end, so an incoming card meets its back, not its tip.
+    lip = wiper & Pos(0, 0, card.bounding_box().max.Z + 0.1) * Box(200, 200, 0.2)
+    assert d.wiper_x > lip.bounding_box().center().X
+    # Thin enough in print plane to bend instead of crushing the card.
+    assert d.wiper_lip <= 0.6
+    assert overlap(wiper, parts["clear_lens"]) < 1e-5
+
+
+def test_shell_screw_passes_the_insert_and_stops_short(parts):
+    d = SIZE
+    for i, (x, y) in enumerate(d.screw_xys):
+        tip = parts[f"bolt_shell_{i}"].bounding_box().max.Z
+        # Through the 5.7 mm insert at the split, then short of the blind end.
+        assert d.split + 5.7 + 1 < tip
+        assert overlap(pin(x, y, tip, d.pilot - 0.5, 0.5), parts["cover"]) < 1e-5
+        # At least 2 mm of cover stays closed above each blind end.
+        cap = pin(x, y, d.split + d.pilot_depth + 0.1, d.pilot, 2)
+        assert overlap(cap, parts["cover"]) == pytest.approx(cap.volume)
+
+
+def test_card_pusher_blade_fits_the_card_port(parts):
+    d = SIZE
+    key = parts["card_pusher"]
+    y, z = -d.depth / 2 - 30, d.table
+    blade = key & Pos(0, y - 20, z) * Box(20, 20, 10)
+    assert d.card_gap - 0.1 > blade.bounding_box().size.Z
+    assert d.port_w > blade.bounding_box().size.X
+    # It lies loose beside the player, so it must not fit the 31.7 × 57 mm
+    # small-parts cylinder in any orientation.
+    a, b, c = sorted(key.bounding_box().size)
+    assert c > 57 or math.hypot(a, b) > 31.7
