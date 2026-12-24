@@ -1,7 +1,7 @@
 # ADR 0024 · Line the lit Play key in black
 
-Status: bench trial for Concept B, 2026-12-23. Supersedes [ADR 0022](0022-sundae-halo.md),
-extends [ADR 0021](0021-sundae-play-light.md) and [ADR 0020](0020-sundae-tool-assignments.md).
+Status: bench trial for Concept B, 2026-12-23. Extends
+[ADR 0021](0021-sundae-play-light.md) and [ADR 0020](0020-sundae-tool-assignments.md).
 
 ## Decision
 
@@ -18,9 +18,10 @@ white bridge sits at Z = 10.4 mm with 0.2 mm layers.
 
 ## Alternatives
 
-- The halo in the lid ([ADR 0022](0022-sundae-halo.md)) needs a machined
-  light guide, a mask, screwed carriers and a harness that travels with
-  the lid. The bench print already showed the symbol is bright enough.
+- A halo held in the lid round the key: a 3 mm light guide against a
+  shoulder, a black mask, two screwed carriers and two-pixel strips. It needs
+  a machined optical step and a harness that travels with the lid. The bench
+  print already showed the symbol is bright enough.
 - Paint or tape inside the well would wear off with every press and can't
   be reproduced from the print files.
 - A black cap would not leak light, but it breaks the key colours of

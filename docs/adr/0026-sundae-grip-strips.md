@@ -1,8 +1,7 @@
 # ADR 0026 · Grip strips over the shell screws instead of a sole
 
-Status: Concept B prototype, 2026-12-24. Supersedes the sole in
-[ADR 0017](0017-sundae-service.md) and the service key's wedges in
-[ADR 0025](0025-sundae-sourced-parts.md).
+Status: Concept B prototype, 2026-12-24. Extends [ADR 0017](0017-sundae-service.md)
+and [ADR 0025](0025-sundae-sourced-parts.md).
 
 ## Decision
 
@@ -15,16 +14,12 @@ to a fingernail. The strips are cut by hand from one sheet, square cornered and
 To open the player, peel the strips off and fit new ones afterwards. One
 200 × 300 mm sheet makes about eight sets.
 
-The shell screws' counterbores are 1 mm deeper, so the heads stay below the
-recess floor and every strip lies flat. The cover's insert holes are 1 mm deeper
-to match. The shell counterbore is Ø6.4 mm rather than Ø6.8 mm, leaving at least
-0.8 mm of adhesive outside it under the front and back strips. The jack bridge's
-bosses rise to 8.8 mm, so its two inserts end above a 1 mm roof over the back
-recess instead of opening into it. Only the shell counterbores open into a recess.
-
-The printed `card_pusher` keeps only the blade that pushes a card out. Its grip
-makes it 61 mm long, too long for the 57 mm small-parts cylinder, since it lies
-loose beside the player.
+The shell counterbores are 3.8 mm deep, so the screw heads sit clear of the
+recess and every strip lies flat. They are Ø6.4 mm, narrower than the
+Ø6.8 mm switch screw wells, which leaves at least 0.8 mm of adhesive round each
+one under the front and back strips. The jack bridge stands on 8.8 mm bosses,
+so its two inserts end above a 1 mm roof over the back recess. Only the shell
+counterbores open into a recess.
 
 ## Alternatives
 

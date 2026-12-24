@@ -1,8 +1,7 @@
 # ADR 0025 · Print or source every part
 
 Status: Concept B prototype, 2026-12-24. Extends [ADR 0017](0017-sundae-service.md)
-and [ADR 0023](0023-sundae-cassette-joint.md). The service key's wedges are
-superseded by [ADR 0026](0026-sundae-grip-strips.md), which keeps only its blade.
+and [ADR 0023](0023-sundae-cassette-joint.md).
 
 ## Decision
 
@@ -13,9 +12,10 @@ was described loosely, design it out:
 - **Card wiper.** A printed TPU strip with a 0.5 mm slanted lip replaces the
   silicone foam strip, which no shop sold to size. It sits in the frame's
   groove, needs no adhesive and uses the TPU already loaded for the surround.
-- **Service key.** One printed PETG tool replaces the loose plastic shims. Its
-  two wedges free both sole catches at once. Its single-layer blade pushes a
-  card out through the cassette's port.
+- **Card pusher.** A printed PETG tool replaces a loose plastic shim. Its
+  single-layer blade pushes a card out through the cassette's port. Its grip
+  makes it 61 mm long, too long for the 57 mm small-parts cylinder, since it
+  lies loose beside the player.
 - **Jack crush ribs.** Ribs on the jack bridge take up the collar gap and stop
   the jack turning, in place of a hand-fitted shim and glue.
 - **Screws.** CNC Kitchen's ISO 14580 low-head screws come from the same shop

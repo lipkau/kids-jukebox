@@ -4,7 +4,6 @@ Status: prototype decision for Concept B, 2026-12-20. Extends
 [ADR 0019](0019-sundae-indx.md) and [ADR 0017](0017-sundae-service.md).
 
 [ADR 0024](0024-sundae-play-liner.md) adds a sixth tool for the light trial's liner.
-[ADR 0026](0026-sundae-grip-strips.md) drops the TPU sole.
 
 ## Decision
 
