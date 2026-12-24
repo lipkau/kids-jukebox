@@ -78,7 +78,8 @@ scene.collection.objects.link(cam)
 scene.camera = cam
 cam.data.lens = 82
 cam.data.clip_start = 0.01
-bpy.ops.mesh.primitive_plane_add(size=200, location=(0, 0, -0.0201))
+# The rubber strips stand 0.8 mm below the tray.
+bpy.ops.mesh.primitive_plane_add(size=200, location=(0, 0, -0.0081))
 bpy.context.object.data.materials.append(material("Backdrop", "DBE6E9", 0.84))
 
 ink = material("Ink", "153644")
@@ -210,15 +211,13 @@ for name, obj in parts.items():
         obj.location.z = 0.48
 shoot("switches", 22, 23, 128, (0, -51.6, 48), 0.83)
 
-# Show the two mating faces together, front ends towards the viewer.
+# The underside: two strips in their recesses, two lifted off the screws they cover.
+lifted = {"grip_mat_1", "grip_mat_3"}
 for name, obj in parts.items():
-    obj.hide_render = name not in {"tray", "sole"} and not name.startswith("bolt_shell")
-    if name == "sole":
-        obj.location = (1.04, 0, 0)
-    else:
-        obj.rotation_euler.y = pi
-        obj.location = (-1.0, 0, 0.35)
-shoot("service", 0, 66, 438, (0, 0, 12), 2.12)
+    obj.hide_render = name != "tray" and not name.startswith(("bolt_shell", "grip_mat_"))
+    obj.rotation_euler.y = pi
+    obj.location = (0, 0, 0.35 + (0.14 if name in lifted else 0))
+shoot("service", 0, 66, 300, (0, 0, 36), 1.3)
 
 # Only the assembly belongs in the viewer. glTF uses metres.
 bpy.ops.object.select_all(action="DESELECT")

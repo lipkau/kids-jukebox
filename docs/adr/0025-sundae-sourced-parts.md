@@ -1,7 +1,8 @@
 # ADR 0025 · Print or source every part
 
 Status: Concept B prototype, 2026-12-24. Extends [ADR 0017](0017-sundae-service.md)
-and [ADR 0023](0023-sundae-cassette-joint.md).
+and [ADR 0023](0023-sundae-cassette-joint.md). The service key's wedges are
+superseded by [ADR 0026](0026-sundae-grip-strips.md), which keeps only its blade.
 
 ## Decision
 

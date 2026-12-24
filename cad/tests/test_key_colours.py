@@ -136,11 +136,11 @@ def test_indx_preserves_registered_keys(indx_plates, key_files, filename, centre
             2,
             "PETG Ocean Blue",
             "tray tray-for-3mm-reader-holes floor previous_stop next_stop play_pause_stop"
-            " service_key",
+            " card_pusher",
         ),
         (3, "PETG Lipstick Red", "cassette frame"),
         (4, "PETG Signal White", "cover jack_bridge esp_clamp"),
-        (5, "TPU 95A Jet Black", "sole surround card_wiper"),
+        (5, "TPU 95A Jet Black", "surround card_wiper"),
     ],
 )
 def test_indx_single_material_parts(key_files, tmp_path, tool, spool, parts):

@@ -24,11 +24,11 @@ neu zuordnen. Vor dem Druck die Vorschau nach Werkzeug prüfen.
     previous_plate, play_pause_plate, next_plate
     https://www.prusa3d.com/de/produkt/prusament-petg-mango-yellow-1kg/
 
-2 · Prusament PETG Ocean Blue · ca. 321 g
+2 · Prusament PETG Ocean Blue · ca. 317 g
     Symbole für Zurück und Weiter, floor und genau eine Bodenwanne
     (tray oder tray-for-3mm-reader-holes)
     previous_stop, play_pause_stop, next_stop
-    service_key (Serviceschlüssel für Sohle und Karte, ca. 7 g)
+    card_pusher (Kartenschieber, ca. 1,5 g)
     https://www.prusa3d.com/de/produkt/prusament-petg-ocean-blue-1kg/
 
 3 · Prusament PETG Lipstick Red · ca. 70 g
@@ -39,13 +39,13 @@ neu zuordnen. Vor dem Druck die Vorschau nach Werkzeug prüfen.
     Symbol für Play/Pause, cover, esp_clamp und jack_bridge
     https://www.prusa3d.com/de/produkt/prusament-petg-signal-white-1kg/
 
-5 · Prusament TPU 95A Jet Black · ca. 96 g
-    sole (Sohle, ca. 75 g) und surround (Kassetteneinsatz, ca. 21 g)
+5 · Prusament TPU 95A Jet Black · ca. 21 g
+    surround (Kassetteneinsatz, ca. 21 g)
     card_wiper (Kartenhalter, je Kassette einer, unter 1 g)
     https://www.prusa3d.com/de/produkt/prusament-tpu-95a-jet-black-500g-nfc/
 
-Sohle und Einsatz sind auf den Entwurfsbildern dunkelpetrol und werden
-in diesem Paket schwarz gedruckt. Beide Teile getrennt von den PETG-Teilen
+Der Einsatz ist auf den Entwurfsbildern dunkelpetrol und wird
+in diesem Paket schwarz gedruckt. TPU-Teile getrennt von den PETG-Teilen
 drucken, damit sie austauschbar bleiben. Für die Tastensymbole PETG verwenden.
 Für die Klarsichtscheibe aus Polycarbonat wird kein weiterer Werkzeugplatz
 benötigt.
@@ -113,15 +113,17 @@ Genau eine Bodenwanne passend zur PN532-Platine auswählen. Lochabstände
 prüfen (27,8 × 25,2 mm). Bei Ø5-mm-Bohrungen 02_Teile/PETG/tray.3mf
 verwenden, bei Ø3 mm stattdessen 03_Alternativen/tray-for-3mm-reader-holes.3mf
 in PETG. Alle übrigen Dateien in 02_Teile einmal drucken, einschließlich
-aller drei *_plate und *_stop. Bodenwanne, Sohle und Kassettenauflage
-aus demselben Paket verwenden.
+aller drei *_plate und *_stop. Bodenwanne und Kassettenauflage
+aus demselben Paket verwenden. Unter der Bodenwanne liegen vier 1,2 mm
+tiefe Mulden für selbstklebende Gummistreifen. Sie müssen flach drucken
+und rundum geschlossen sein.
 
 Startwerte für den Probedruck
   100 % Maßstab, 0,20 mm Schichthöhe ab der ersten Schicht, vier Perimeter,
   fünf geschlossene Schichten oben und unten. Für die großen PETG-Teile
   zunächst 20 % Infill testen, *_plate und *_stop massiv drucken.
-  Sohle und Kassettenschacht-Einsatz separat in TPU 95A mit passendem
-  Flex-Profil. Beide bleiben austauschbar. Größtes Teil 196 × 166 mm.
+  Kassettenschacht-Einsatz separat in TPU 95A mit passendem
+  Flex-Profil. Er bleibt austauschbar. Größtes Teil 196 × 166 mm.
   Lange Brücken in der Vorschau prüfen, vor allem bei cover, cassette,
   esp_clamp und floor. Kein Stützmaterial in
   geschlossenen Hohlräumen, Feder- und Führungsschlitzen oder im Etikettenkanal.
@@ -154,7 +156,7 @@ drücken. Die Lippe zeigt von der Öffnung weg. Kein Kleber.
 Die Feder des Rahmens in die Nut der Kassette kleben, mit langsam härtendem
 Zweikomponenten-Epoxid, nicht mit Sekundenkleber. Die Nut nur zu etwa einem
 Drittel füllen. Karte 97 × 39 mm aus 120–150 g/m² von rechts einschieben.
-Zum Wechseln die dünne Klinge des service_key links in den Schlitz schieben.
+Zum Wechseln die dünne Klinge des card_pusher links in den Schlitz schieben.
 
 Die 3MF-Dateien enthalten keine Maschinenprofile und keine G-Codes.
 Der Vergleich oben beruht auf einer Simulation mit acht Werkzeugplätzen.

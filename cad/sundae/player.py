@@ -2,9 +2,7 @@
 
 from build123d import (
     Axis,
-    Box,
     Circle,
-    Plane,
     Polygon,
     Pos,
     RectangleRounded,
@@ -57,7 +55,7 @@ def _shell(d, upper):
         if upper:
             shell -= pin(x, y, start - 1, d.pilot, d.pilot_depth + 1)
         else:
-            shell -= pin(x, y, -1, d.head, d.head_depth + 1)
+            shell -= pin(x, y, -1, d.shell_head, d.head_depth + 1)
             shell -= pin(x, y, -1, d.screw_clearance, d.split + 2)
     return shell
 
@@ -149,64 +147,13 @@ def tray(d: Deck):
     for x in d.keys.values():
         part += plinth(d, x)
         part += connector_cradle(d, x)
-    return part.cut(*_sole_pockets(d))
+    return part.cut(*mat_recesses(d))
 
 
-def _dovetail_profile(d, clearance=0):
-    # Keep the 0.8 mm lip and the full 1.6 mm undercut. At 0.2 mm layers
-    # the TPU flank now steps out 0.16 mm per layer instead of 0.20 mm.
-    neck = 2.4 + clearance
-    z = d.rail_height + clearance
-    head = neck + (z - 0.8) * 1.6 / (d.rail_height - 0.8)
-    return Plane.XZ * Polygon(
-        (-neck, -clearance),
-        (neck, -clearance),
-        (neck, 0.8),
-        (head, z),
-        (-head, z),
-        (-neck, 0.8),
-        align=None,
-    )
-
-
-def _sole_pockets(d):
-    gap = d.rail_clearance
-    slot = _dovetail_profile(d, gap)
-    # Lower the entire sole into the wide ends, then slide it towards the jack.
-    opening = Pos(0, -d.sole_slide, d.rail_height / 2) * Box(
-        slot.bounding_box().size.X, d.rail_length + 2 * gap, d.rail_height + 2 * gap
-    )
-    # Extend the undercut through the short gap between window and seat.
-    half = d.rail_length / 2 + gap
-    channel = Pos(0, half) * extrude(slot, d.sole_slide + 2 * half, dir=(0, -1, 0))
-    groove = opening + channel
-    for x, y in d.sole_rails:
-        yield Pos(x, y) * groove
-    for side in (-1, 1):
-        yield pad(
-            side * d.lock_x,
-            d.lock_y,
-            -1,
-            18 + 2 * gap,
-            5 + 2 * gap,
-            1 + gap,
-            d.lock_height + gap + 1,
-        )
-
-
-def sole(d: Deck):
-    i = d.sole_inset
-    part = pad(0, 0, -d.sole, d.width - 2 * i, d.depth - 2 * i, d.corner - i, d.sole)
-    part = fillet(level(part, -d.sole), 0.7)
-    rail = extrude(_dovetail_profile(d), d.rail_length / 2, both=True)
-    for x, y in d.sole_rails:
-        part += Pos(x, y) * rail
-    # These broad catches are integral with the flexible front edge. A pair
-    # of wedges on the printed service key releases them without exposing plugs or separate feet.
-    for side in (-1, 1):
-        lock = pad(side * d.lock_x, d.lock_y, 0, 18, 5, 1, d.lock_height)
-        part += chamfer(level(lock, d.lock_height), 0.4)
-    return part
+def mat_recesses(d: Deck, gap=0):
+    # A sharp-cornered hand-cut strip still clears the 1.5 mm corner round.
+    for x, y, w, h in d.mat_strips:
+        yield pad(x, y, -1, w - 2 * gap, h - 2 * gap, 1.5 - gap, d.mat_recess + 1)
 
 
 def key_layers(d: Deck, x: float):

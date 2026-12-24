@@ -59,7 +59,7 @@ Check the two recommended jobs and the combined alternative in PrusaSlicer.
 Each key should expand into a cap and a symbol. Verify the [tool assignments](docs/concept-b-sundae.md#four-colour-keys-on-indx)
 and that the last three 0.2 mm layers of each key print on its cap.
 Check the single-material jobs against the [complete tool list](docs/concept-b-sundae.md#five-tool-setup-for-the-complete-player).
-Only the sole, surround and card wiper should select tool 5. Leave the printer profile
+Only the surround and card wiper should select tool 5. Leave the printer profile
 to the person slicing the parts. `cassette` and `frame` keep the pause stored by `printing.pauses`.
 
 ### Views and 3D preview
@@ -73,7 +73,7 @@ uv run --python 3.13 --script render_sundae.py
 The script uses its own Python environment for Blender and CairoSVG. On a minimal
 Debian installation it also needs `libsm6`, `libice6` and `libcairo2`. For a quicker
 preview append `--width 640 --samples 3`. Inspect the loaded deck, the empty well and spring slots,
-the open tray, the cassette underside, the label change, the exploded switch assembly and the two sole mating faces.
+the open tray, the cassette underside, the label change, the exploded switch assembly and the tray underside with its grip strips.
 The script also writes `Sundae.glb`.
 Keep the small illustrations in `docs/images/concept-b/` in sync when a visible part changes.
 CI attaches the models, renders and label sheets to each run as the `concept-b` artifact.

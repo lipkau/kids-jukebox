@@ -16,7 +16,7 @@ This design implements the [shared brief](design-brief.md). The cassette loads f
 Side detents in a replaceable surround grip the cassette. The tag is sealed in the
 cassette independently of the picture. See the decisions on [media](adr/0014-sundae-cassette.md), [the cassette joint](adr/0023-sundae-cassette-joint.md),
 [power](adr/0015-sundae-power.md), [key travel](adr/0016-sundae-keys.md), [servicing](adr/0017-sundae-service.md),
-[two-colour printing](adr/0018-sundae-key-colours.md) and [sourcing every part](adr/0025-sundae-sourced-parts.md).
+[two-colour printing](adr/0018-sundae-key-colours.md), [sourcing every part](adr/0025-sundae-sourced-parts.md) and [grip strips](adr/0026-sundae-grip-strips.md).
 
 ## Hardware
 
@@ -42,13 +42,14 @@ in December 2026. Check the delivered boards against their drawings before print
 | 2 × 10 m            | Stranded wire 0.14 mm², two colours                                                                                                                            | [BerryBase](https://www.berrybase.de/kupferlitze-isoliert-1x0-14mm-10m/farbe-gelb) (pick each colour on the page)                                                                                        | Switch banks, reader, controller and jack                                                                            |
 | 1 set               | Heat-shrink set, 100 pieces, 1.5–13 mm                                                                                                                         | [BerryBase](https://www.berrybase.de/schrumpfschlauch-set-100-teilig-schwarz)                                                                                                                            | Insulate every joint                                                                                                 |
 | 1 pack of 100       | Cable ties 100 × 2.5 mm                                                                                                                                        | [BerryBase](https://www.berrybase.de/kabelbinder-100-x-2-5mm-transparent-100-stueck)                                                                                                                     | One per switch connector, more to dress the wiring                                                                   |
+| 1 sheet             | SBR solid rubber, 2 mm, about 65 Shore A, self-adhesive one side, 200 × 300 mm                                                                                 | [fugendichtband24](https://www.fugendichtband24.de/SBR-Vollgummimatte-2mm-Staerke-0-5m-x-0-5m-einseitig-selbstklebend-ca-65-Shore.htm), the 200 × 300 mm variant on the page                             | Four grip strips per player over the shell screws. One sheet makes about eight sets                                  |
 | Per cassette        | Ø25 mm NTAG213 NFC sticker, up to 0.4 mm thick                                                                                                                 | [nfc.supply](https://nfc.supply/de/p/2)                                                                                                                                                                  | Non-metallic, in a closed Ø27 × 1 mm pocket                                                                          |
 | Per cassette        | Clear polycarbonate pane, 94 × 42 × 1.5 mm                                                                                                                     | [acrylstore24](https://acrylstore24.de/shop/kunststoffplatten/folie-polycarbonat-platten/), 1.5 mm, cut to size                                                                                          | Enter 9.4 × 4.2 cm, or 4.2 × 100 cm strips and cut ten panes from each. Use 1.4–1.5 mm                               |
 | 1 per ~25 cassettes | UHU plus endfest, two-part epoxy, 90 min, 25 g syringe                                                                                                         | [toom](https://toom.de/p/2-k-epoxitkleber-endfest-90-min-25-g/8150324)                                                                                                                                   | About 0.5 ml per cassette joint                                                                                      |
 | 1 pack              | White 120 g/m² A4 paper, laser and inkjet, 250 sheets                                                                                                          | [office-discount](https://www.office-discount.de/plano-kopierpapier-215673)                                                                                                                              | Five labels per sheet. 120–150 g/m² all fit                                                                          |
 
 Printed, so not on the list: the TPU `card_wiper` that holds each card and the
-PETG `service_key` that frees the sole and pushes cards out. The jack bridge holds
+PETG `card_pusher` that pushes cards out. The jack bridge holds
 the jack with crush ribs, so the jack needs no shim or glue. Filament is in the
 [five-tool table](#five-tool-setup-for-the-complete-player).
 
@@ -91,7 +92,7 @@ If you have black PETG, try it in place of Ocean Blue for the skip symbols.
 ### Five-tool setup for the complete player
 
 Keep the four PETG colours loaded and use tool 5 for **Prusament TPU 95A Jet Black**.
-The sole and cassette surround shown in dark teal in the renders will print black.
+The cassette surround shown in dark teal in the renders will print black.
 The [eight-tool INDX](https://www.prusa3d.com/product/prusa-core-one-l-indx-8-tool/) can leave slots 6–8 free. Only the optional
 [light trial](#playpause-light-trial) uses tool 6, for PETG Jet Black. Each 3MF in
 `concept-b-indx` includes the suggested tool assignments and material swatches.
@@ -102,10 +103,10 @@ its original single-part files and two-tool key assignments.
 | Tool | Prusament · 1.75 mm                                                                           | Print once unless marked as an alternative                                          | Estimate |
 | ---- | --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | -------- |
 | 1    | [PETG Mango Yellow](https://www.prusa3d.com/de/produkt/prusament-petg-mango-yellow-1kg/)      | Previous and Next caps, all three `*_plate` switch plates                           | ~24.4 g  |
-| 2    | [PETG Ocean Blue](https://www.prusa3d.com/de/produkt/prusament-petg-ocean-blue-1kg/)          | Skip symbols, **one** tray, `floor`, all three `*_stop` travel stops, `service_key` | ~321 g   |
+| 2    | [PETG Ocean Blue](https://www.prusa3d.com/de/produkt/prusament-petg-ocean-blue-1kg/)          | Skip symbols, **one** tray, `floor`, all three `*_stop` travel stops, `card_pusher` | ~317 g   |
 | 3    | [PETG Lipstick Red](https://www.prusa3d.com/de/produkt/prusament-petg-lipstick-red-1kg/)      | Play/Pause cap, `cassette` and `frame`                                              | ~70 g    |
 | 4    | [PETG Signal White](https://www.prusa3d.com/de/produkt/prusament-petg-signal-white-1kg/)      | Play/Pause symbol, `cover`, `esp_clamp` and `jack_bridge`                           | ~147 g   |
-| 5    | [TPU 95A Jet Black](https://www.prusa3d.com/de/produkt/prusament-tpu-95a-jet-black-500g-nfc/) | `sole`, `surround` and one `card_wiper` per cassette, separately from PETG          | ~96 g    |
+| 5    | [TPU 95A Jet Black](https://www.prusa3d.com/de/produkt/prusament-tpu-95a-jet-black-500g-nfc/) | `surround` and one `card_wiper` per cassette, separately from PETG                  | ~21 g    |
 
 Each wildcard covers `previous`, `play_pause` and `next`. The two TPU parts
 stay replaceable. Use the [Prusament TPU 95A guide](https://help.prusa3d.com/article/prusament-tpu-95a-material-guide_899653)
@@ -147,18 +148,17 @@ flagged long bridges on `cover`, `cassette`, `esp_clamp` and `floor`. The grille
 grooves are blind. Keep supports out of the detent gaps, label channel and tag
 pocket. Pilot the fit on one outer key module and one cassette first.
 
-| Parts                      | Material and build face                                       | Check                                                          |
-| -------------------------- | ------------------------------------------------------------- | -------------------------------------------------------------- |
-| tray, cover                | Ocean Blue PETG bottom down, Signal White PETG face down      | Jack bore, posts, 9.44 mm rail roofs and 3.2 mm grille bridges |
-| sole                       | 95A TPU, table side down                                      | All 14 dovetails and two catches intact                        |
-| floor                      | Rigid dark PETG, tape side down                               | 12.6 mm bridge and four locating tabs underneath               |
-| surround                   | 95A TPU, flange down                                          | Four guide ramps and clear 1.8 mm slots behind the bows        |
-| cassette, frame            | Lipstick Red PETG, label side down and face down respectively | Pauses at 10.0 and 3.6 mm. Keep groove and card ports clear    |
-| previous, play_pause, next | PETG, flanges down                                            | See the two-colour instructions below                          |
-| three plates, three stops  | Solid PETG, flat backs down                                   | Square cutouts 14.1 mm. Verify all switch clips engage         |
-| esp_clamp, jack_bridge     | PETG, strap flat and fork upside down                         | Bridge the 2.6 mm channels. Keep the crush ribs crisp          |
-| card_wiper                 | 95A TPU, base down                                            | One per cassette. The 0.5 mm lip prints as a single wall       |
-| service_key                | PETG, flat                                                    | The card blade is the first layer only. Keep it attached       |
+| Parts                      | Material and build face                                       | Check                                                                                                      |
+| -------------------------- | ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| tray, cover                | Ocean Blue PETG bottom down, Signal White PETG face down      | Jack bore, posts, 9.44 mm rail roofs and 3.2 mm grille bridges. Four flat 1.2 mm strip recesses underneath |
+| floor                      | Rigid dark PETG, tape side down                               | 12.6 mm bridge and four locating tabs underneath                                                           |
+| surround                   | 95A TPU, flange down                                          | Four guide ramps and clear 1.8 mm slots behind the bows                                                    |
+| cassette, frame            | Lipstick Red PETG, label side down and face down respectively | Pauses at 10.0 and 3.6 mm. Keep groove and card ports clear                                                |
+| previous, play_pause, next | PETG, flanges down                                            | See the two-colour instructions below                                                                      |
+| three plates, three stops  | Solid PETG, flat backs down                                   | Square cutouts 14.1 mm. Verify all switch clips engage                                                     |
+| esp_clamp, jack_bridge     | PETG, strap flat and fork upside down                         | Bridge the 2.6 mm channels. Keep the crush ribs crisp                                                      |
+| card_wiper                 | 95A TPU, base down                                            | One per cassette. The 0.5 mm lip prints as a single wall                                                   |
+| card_pusher                | PETG, flat                                                    | The card blade is the first layer only. Keep it attached                                                   |
 
 For repeated servicing, the plate DXFs also allow accurately cut 1.6 mm insulating
 sheet. Measure actual thickness. A variation here changes switch preload.
@@ -295,10 +295,10 @@ stops the whole bed, but the 6.4 mm frame is finished before the core's pause.
    actual size. Trim to 97 × 39 mm and round the corners to R2. Slide it through
    the **right** opening under the pane. It travels in one 0.4 mm space from
    the opening to the far end and slides under the wiper's lip. Push the
-   trailing edge about 2 mm in with the blade of the `service_key`. Confirm
+   trailing edge about 2 mm in with the blade of the `card_pusher`. Confirm
    it cannot slide out if shaken.
 6. For a change, take the cassette away from the child. Feed the thin blade
-   of the `service_key` about 10 mm into the narrow **left** port until the
+   of the `card_pusher` about 10 mm into the narrow **left** port until the
    print protrudes on the right. Pull it out by that edge. Replace the print and reassign the same UID to the
    new playlist in Home Assistant. The artwork carries no data.
 
@@ -365,35 +365,33 @@ wired directly and the whole bank unplugs for service.
    Its two small rings limit reader lift. Fit the TPU surround over it. Put each key
    on its four stems and lower the cover over the six wall-backed alignment
    tongues. Check for free return, then fasten the shell from underneath.
-   Check all eight heads sit below the surface before fitting the sole.
+   Check all eight heads sit below the floor of their strip recess.
 
-### Sole and wear parts
+### Grip strips and wear parts
 
-![Underside of the tray beside the matching dovetails and catches on the sole](images/concept-b/service.jpg)
+![Underside of the tray with two rubber strips in their recesses and two lifted off the screws they cover](images/concept-b/service.jpg)
 
-The keys are towards the bottom of both views. The 14 TPU dovetails widen by
-1.6 mm per side over 2 mm of rise, about 39° from vertical. Inspect their
-edges for sag and splitting before assembly. The flexible sole covers all
-eight screw heads. The tray pockets are blind. Use the matching tray and sole
-from the same build. The earlier flat sole cannot engage these pockets.
+Four strips of self-adhesive SBR rubber grip the table and hide the eight shell
+screws ([ADR 0026](adr/0026-sundae-grip-strips.md)). Each sits in a 1.2 mm deep
+recess and stands 0.8 mm proud of the tray, so a closed lip surrounds every edge.
 
-1. Unplug the player. Place it upside down with the keys supported clear of
-   the bench. Start with the sole 12 mm towards the keys from its final position.
-   Set all 14 dovetails into the wide ends of the pockets. Slide the two wedges
-   of the printed `service_key` into the front seam over the catches to hold
-   them clear. Slide the sole 12 mm towards the jack. Withdraw the key and
-   press the catches home.
-2. Check both catches, then pull the sole forward and lift at every edge. Reject
-   a loose fit, a torn lug, an exposed screw or a sole that can be peeled off.
-   Keep the assembly away from children while testing how easily it opens.
-3. For service, slide the wedges of the `service_key` into the front seam,
-   56 mm either side of centre, until both 18 mm wide catches clear their pockets. Slide the sole 12 mm
-   towards the keys, then lift it off. Never lever against the screw heads.
-4. Remove the eight shell screws, turn the player upright and lift the cover.
+1. Cut two strips 15 × 119 mm and two strips 83 × 15 mm from the sheet with a craft
+   knife and a steel rule. Keep the corners square. They are 0.5 mm smaller than
+   each recess on every side. Cut 15 mm bands along the 300 mm side. Three bands,
+   cut 119 + 83 + 83 or 119 + 119, make two sets.
+2. Wipe each recess with isopropyl alcohol and let it dry. Peel the backing and
+   press each strip into its recess, long strips at the sides, short strips across
+   the front and back. Press hard along every edge. Leave the player upside down
+   for an hour before it goes on the table.
+3. Check that no strip edge stands clear of its lip and that the player does not
+   slide when a key is pressed hard. Reject a strip that lifts at a corner.
+4. For service, peel the strips off from a corner. Discard them. Cut and fit new
+   strips after reassembly.
+5. Remove the eight shell screws, turn the player upright and lift the cover.
    Lift out the surround as one piece, leaving the rigid floor, reader and wiring
    seated. A worn cam or guide needs only a replacement `surround.3mf`. Caps
    lift off separately. Keep the cassette closed.
-5. For a switch failure, free only that connector's tie, unplug by the housings
+6. For a switch failure, free only that connector's tie, unplug by the housings
    and remove the two module screws. Lift the stop and wired plate through the
    open wire exits. Swap the module, secure its plug with a fresh tie and check
    the key assignment. Reassemble and repeat the retention and input checks.
@@ -507,9 +505,9 @@ after any change to the material or spring geometry.
   Recheck forces and captures periodically. Reject cracks, shedding, missed
   inputs, sticking or more than 20% force drift. Change a worn surround,
   switch module or key independently. Retire a damaged cassette.
-- Refit the sole repeatedly, checking for rail wear and loss of catch engagement.
-  Try to slide and peel it without tools, including with one catch released.
-  Reject any screw access, torn TPU or loose fragment. Confirm every key harness
+- Stick a strip to a PETG offcut and pull it after a day. Leave the finished
+  player on the intended table overnight and check the finish for marks. Try to
+  lift each strip without tools. Reject any screw access, a lifting edge or a torn strip. Confirm every key harness
   stays restrained after servicing and that the other two keys still work.
 - Test drops, twisting, compression, cord pulls, socket rotation, sliding and
   tipping on the intended surface. Check all seams, screw covers, wiper, printed

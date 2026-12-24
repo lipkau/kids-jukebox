@@ -15,9 +15,8 @@ from build123d import Box, Pos, Rot, export_stl
 from sundae.build import COLOURS, hardware_parts, on_bed, printed
 from sundae.dims import SIZE, SMALL_HOLES
 from sundae.hardware import reader
-from sundae.player import pin, tray
+from sundae.player import mat_recesses, pin, tray
 from sundae.printing import PAUSE_FILE, export_3mf, snap_stl_zeros
-from sundae.service import service_key
 from sundae.tape import tongue
 
 # Parts meant to deform where they meet: the TPU wiper and the jack's crush ribs.
@@ -44,7 +43,7 @@ def test_solids_and_assembly(parts):
     for name, p in parts.items():
         assert len(p.solids()) == 1 and p.is_valid, name
         bounds[name] = p.bounding_box()
-        if name in {"cover", "tray", "surround", "frame", "cassette", "floor", "sole", *SIZE.keys}:
+        if name in {"cover", "tray", "surround", "frame", "cassette", "floor", *SIZE.keys}:
             bed = on_bed(name, p).bounding_box()
             assert abs(bed.min.Z) < 1e-5
             assert max(bed.size.X, bed.size.Y) <= 200
@@ -180,25 +179,25 @@ def test_reader_pedestals_are_braced(parts):
             assert overlap(probe, parts["tray"]) == pytest.approx(probe.volume)
 
 
-def test_sole_requires_release_and_slide(parts):
+def test_mat_strips_hide_the_screws_behind_a_closed_lip(parts):
     d = SIZE
-    sole, tray = parts["sole"], parts["tray"]
-    # The locked sole cannot slide forward or drop vertically. Each front catch
-    # must obstruct the slide even if the other catch is released.
-    blocked = (Pos(0, -1, 0) * sole) & tray
-    assert sorted(s.center().X for s in blocked.solids()) == pytest.approx([-d.lock_x, d.lock_x])
-    assert overlap(Pos(0, 0, -1) * sole, tray) > 1
-    assert d.floor - d.rail_height - d.rail_clearance >= 1.6 - 1e-6
-    assert 1.6 / (d.rail_height - 0.8) <= 0.81
-
-    # Ignore the flexed front edge. Check the actual rail path and the wide
-    # openings where all dovetails must pull straight out together.
-    rails = sole & (Pos(0, 5, d.rail_height / 2) * Box(200, 146, d.rail_height))
-    assert len(rails.solids()) == len(d.sole_rails)
-    for shift in (0, d.sole_slide / 2, d.sole_slide):
-        assert overlap(Pos(0, -shift, 0) * rails, tray) < 1e-5
-    for drop in (0.6, 1.2, 1.8):
-        assert overlap(Pos(0, -d.sole_slide, -drop) * rails, tray) < 1e-5
+    tray = parts["tray"]
+    mats = [parts[f"grip_mat_{i}"] for i in range(len(d.mat_strips))]
+    for x, y in d.screw_xys:
+        # Each counterbore lies under a strip with at least 0.8 mm of adhesive around it.
+        well = pin(x, y, d.mat_recess - 0.1, d.shell_head + 1.6, 0.1)
+        assert sum(overlap(well, m) for m in mats) == pytest.approx(well.volume)
+    for (x, y, w, h), mat, recess in zip(d.mat_strips, mats, mat_recesses(d), strict=True):
+        # A wall of at least 0.6 mm closes every recess, so no strip edge reaches the outside.
+        ring = Pos(x, y, 0.4) * (Box(w + 1.2, h + 1.2, 0.6) - Box(w, h, 0.6))
+        assert overlap(ring, tray) == pytest.approx(ring.volume, rel=1e-3)
+        # The square-cornered strip fits inside the rounded recess outline.
+        assert overlap(mat, recess) == pytest.approx(mat.volume)
+        assert pytest.approx(d.table) == mat.bounding_box().min.Z
+    assert 0.5 <= -d.table <= 1
+    # The screw heads stay clear of the recess floor, so every strip lies flat.
+    for i in range(len(d.screw_xys)):
+        assert d.mat_recess + 0.1 <= parts[f"bolt_shell_{i}"].bounding_box().min.Z
 
 
 def test_switch_harness_can_be_removed(parts):
@@ -327,9 +326,6 @@ def test_boards_and_jack_are_trapped(parts):
     assert d.plug_length - 0.5 > d.insertion
     assert overlap(Pos(0, 0.3, 0) * parts["jack"], parts["tray"]) > 1
     assert overlap(Pos(0, -0.6, 0) * parts["jack"], parts["jack_bridge"]) > 1
-    for x, y in d.screw_xys:
-        head = pin(x, y, -0.25, d.head, 0.25)
-        assert overlap(head, parts["sole"]) == pytest.approx(head.volume)
 
 
 def test_tilted_press_reaches_a_switch_before_overload():
@@ -356,7 +352,7 @@ def test_tilted_press_reaches_a_switch_before_overload():
     assert d.preload + d.travel + d.stop_step <= 3.4 + 1e-6
 
 
-@pytest.mark.parametrize("name", ["cassette", "surround", "sole", "tray", "cover"])
+@pytest.mark.parametrize("name", ["cassette", "surround", "tray", "cover"])
 def test_printable_3mf_round_trip(tmp_path, parts, name):
     part = on_bed(name, parts[name])
     stl = tmp_path / f"{name}.stl"
@@ -436,16 +432,10 @@ def test_shell_screw_passes_the_insert_and_stops_short(parts):
     assert d.split + d.pilot_depth < d.height - d.skin - 2
 
 
-def test_service_key_frees_both_catches_and_fits_the_card_port():
+def test_card_pusher_blade_fits_the_card_port(parts):
     d = SIZE
-    key = service_key(d)
-    assert len(key.solids()) == 1 and key.is_valid
-    assert key.bounding_box().size.X <= 200
-    y, z = -d.depth / 2 - 30, -d.sole
-    # Each wedge stands taller than a catch over the length of the catch.
-    for side in (-1, 1):
-        probe = Pos(side * d.lock_x, y + 10, z + d.lock_height + 0.1) * Box(16, 8, 0.2)
-        assert overlap(probe, key) == pytest.approx(probe.volume)
+    key = parts["card_pusher"]
+    y, z = -d.depth / 2 - 30, d.table
     blade = key & Pos(0, y - 20, z) * Box(20, 20, 10)
     assert d.card_gap - 0.1 > blade.bounding_box().size.Z
     assert d.port_w > blade.bounding_box().size.X

@@ -150,3 +150,9 @@ def plug(d: Deck):
     barrel -= _axial(d, end - 1, 2.1, d.plug_length + 2)
     grip = _axial(d, end + d.plug_length, 12, 23)
     return barrel + grip + _axial(d, end + d.plug_length + 23, 6, 12)
+
+
+def grip_mats(d: Deck):
+    """Hand-cut strips of self-adhesive rubber mat, square cornered, standing proud."""
+    for x, y, w, h in d.mat_strips:
+        yield Pos(x, y, d.table + d.mat / 2) * Box(w - 2 * d.mat_gap, h - 2 * d.mat_gap, d.mat)

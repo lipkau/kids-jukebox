@@ -59,10 +59,10 @@ and `play_pause`. These general files leave tool selection to the slicer.
 | Filament                                                                                      | Parts                                                            | Approximate total including keys |
 | --------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | -------------------------------- |
 | [PETG Mango Yellow](https://www.prusa3d.com/de/produkt/prusament-petg-mango-yellow-1kg/)      | Three `*_plate` switch plates                                    | 24.4 g                           |
-| [PETG Ocean Blue](https://www.prusa3d.com/de/produkt/prusament-petg-ocean-blue-1kg/)          | Either tray, `floor`, three `*_stop` travel stops, `service_key` | 321 g                            |
+| [PETG Ocean Blue](https://www.prusa3d.com/de/produkt/prusament-petg-ocean-blue-1kg/)          | Either tray, `floor`, three `*_stop` travel stops, `card_pusher` | 317 g                            |
 | [PETG Lipstick Red](https://www.prusa3d.com/de/produkt/prusament-petg-lipstick-red-1kg/)      | `cassette`, `frame`                                              | 70 g                             |
 | [PETG Signal White](https://www.prusa3d.com/de/produkt/prusament-petg-signal-white-1kg/)      | `cover`, `esp_clamp`, `jack_bridge`                              | 147 g                            |
-| [TPU 95A Jet Black](https://www.prusa3d.com/de/produkt/prusament-tpu-95a-jet-black-500g-nfc/) | `sole`, `surround`, `card_wiper`                                 | 96 g                             |
+| [TPU 95A Jet Black](https://www.prusa3d.com/de/produkt/prusament-tpu-95a-jet-black-500g-nfc/) | `surround`, `card_wiper`                                         | 21 g                             |
 
 Estimates cover one player and one cassette, including the three keys above.
 They use the standard tray, solid plates and stops and 20% infill elsewhere.
@@ -77,9 +77,9 @@ for each material. The black TPU is for the flexible parts only.
   No crossbars, glue or Omron sockets. Print a plate and its matching stop first and verify all four clips seat.
 - Check the six tray tongues at the case seam, both braced reader supports, the 9.44 mm slot roofs,
   the floor bridges and the label channel. Keep supports out of enclosed spaces and moving fits.
-- Use 95A TPU for the surround and sole. Keep the two 1.8 mm spring slots, four ramps and sliding dovetails clear.
-  Check first-layer expansion at the tray slots. Use the tray and sole from the same revision.
-  Inspect all 14 flared heads and both catches for curling, weak layers or tears.
+- Use 95A TPU for the surround. Keep the two 1.8 mm spring slots and four ramps clear.
+- Check that the four 1.2 mm strip recesses under the tray print flat, with a closed lip
+  around each. Self-adhesive rubber strips go in them after assembly.
 
 ## NFC, pane and card
 
@@ -93,7 +93,7 @@ Verify your PETG can bridge 27 mm on a test print before embedding a tag. Test t
 1.4–1.5 mm thick, flat in the pocket and resume. The ledge prints over its long edges. Glue the
 frame's tongue into the core's groove with slow two-part epoxy, after pressing the TPU
 `card_wiper` into its groove beside the card exit. Slide in a 97 × 39 mm card of
-120–150 g/m² from the right. The blade of the PETG `service_key` pushes it back out.
+120–150 g/m² from the right. The blade of the PETG `card_pusher` pushes it back out.
 
 The stored pause is placed before the first layer above 10.0 mm or 3.6 mm at any layer height.
 Each additional cassette needs another core, frame and `card_wiper`, a clear pane, a tag and a card.

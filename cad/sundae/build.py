@@ -16,12 +16,11 @@ from build123d import (
     export_stl,
 )
 
-from . import hardware, led, player, service, tape, transport
+from . import hardware, led, player, tape, transport
 from .dims import SIZE, SMALL_HOLES, Deck
 from .printing import export_3mf, export_print_stl
 
 COLOURS = {
-    "sole": "#183D44",
     "tray": "#12666B",
     "cover": "#FFF1D2",
     "surround": "#14434A",
@@ -39,7 +38,7 @@ COLOURS = {
     "esp_clamp": "#92A5A9",
     "jack_bridge": "#92A5A9",
     "card_wiper": "#232323",
-    "service_key": "#12666B",
+    "card_pusher": "#12666B",
     **{f"{name}_plate": "#E1B059" for name in SIZE.keys},
     **{f"{name}_stop": "#66B9B0" for name in SIZE.keys},
 }
@@ -48,7 +47,6 @@ COLOURS = {
 def printed(d: Deck):
     items = {
         "tray": player.tray(d),
-        "sole": player.sole(d),
         "cover": player.cover(d),
         "surround": tape.surround(d),
         "floor": tape.floor(d),
@@ -57,7 +55,7 @@ def printed(d: Deck):
         "esp_clamp": hardware.esp_clamp(d),
         "jack_bridge": hardware.jack_bridge(d),
         "card_wiper": tape.card_wiper(d),
-        "service_key": service.service_key(d),
+        "card_pusher": tape.card_pusher(d),
     }
     for name, x in d.keys.items():
         items[name] = player.key(d, x)
@@ -87,6 +85,8 @@ def hardware_parts(d: Deck):
             items[f"mx_{name}_{i}"] = s
         for i, (a, b) in enumerate(transport.screws(d, x)):
             items[f"bolt_{name}_{i}"] = _screw(a, b, d.key_bottom - d.travel - 3, 16)
+    for i, mat in enumerate(hardware.grip_mats(d)):
+        items[f"grip_mat_{i}"] = mat
     for i, (x, y) in enumerate(d.screw_xys):
         items[f"bolt_shell_{i}"] = _screw(x, y, d.head_depth, d.shell_screw, True)
     for i, (x, y) in enumerate(hardware.esp_holes(d)):
@@ -131,11 +131,12 @@ def build(out: Path):
     for name, part in parts.items():
         if len(part.solids()) != 1 or not part.is_valid:
             raise ValueError(f"{name} must be a single valid solid")
-        colours[name] = COLOURS.get(name, "#30353C" if name.startswith("mx_") else "#92A5A9")
+        dark = name.startswith(("mx_", "grip_mat_"))
+        colours[name] = COLOURS.get(name, "#30353C" if dark else "#92A5A9")
         part.label = name
         part.color = Color(colours[name])
         if name in prints:
-            material = "TPU" if name in {"sole", "surround", "card_wiper"} else "PETG"
+            material = "TPU" if name in {"surround", "card_wiper"} else "PETG"
             export_part(
                 part,
                 name,

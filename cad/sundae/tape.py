@@ -158,6 +158,15 @@ def card_wiper(d: Deck):
     return base + lip
 
 
+def card_pusher(d: Deck):
+    """Printed flat in PETG. The single-layer blade fits the cassette's push port."""
+    grip = pad(0, 0, 0, 30, 12, 3, 3)
+    # One 0.2 mm layer: thinner than the card space, wide enough not to twist.
+    blade = pad(0, -20, 0, d.port_w - 3, 30, 1.5, d.card)
+    # Shown lying on the table in front of the player.
+    return Pos(0, -d.depth / 2 - 30, d.table) * (grip + blade)
+
+
 def floor(d: Deck):
     base = d.seat - d.liner_floor
     a = Pos(0, 0, base) * extrude(mouth(d, d.border + d.flange), d.liner_floor)

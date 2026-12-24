@@ -13,15 +13,11 @@ class Deck:
     skin: float = 4
     wall: float = 3.2
     floor: float = 4.8
-    sole: float = 2
-    sole_inset: float = 5
-    sole_slide: float = 12
-    rail_length: float = 10
-    rail_height: float = 2.8
-    rail_clearance: float = 0.4
-    lock_height: float = 1.8
-    lock_y: float = -72
-    lock_x: float = 56
+    # Strips of 2 mm self-adhesive rubber mat, cut by hand, sit in recesses over
+    # the shell screws. The recess lip hides each strip's edge from a fingernail.
+    mat: float = 2
+    mat_recess: float = 1.2
+    mat_gap: float = 0.5
     rim: float = 2.4
     seam_clearance: float = 0.3
     # Long screws from the underside. The tray supports the joint at each boss.
@@ -31,11 +27,15 @@ class Deck:
     boss: float = 11
     screw_clearance: float = 3.5
     head: float = 6.8
-    head_depth: float = 2.8
+    # Narrower than the switch screw wells, so the front and back strips keep
+    # 0.8 mm of adhesive outside each counterbore. Still clears the 5.5 mm head.
+    shell_head: float = 6.4
+    # Deep enough for the 2.4 mm head to stay clear of the mat recess.
+    head_depth: float = 3.8
     pilot: float = 4.0  # M3 x 5.7 heat-set insert
     # CNC Kitchen sells its low-head M3 screws in 30 mm, not 25 mm. The longer
     # screw passes through the insert into this deeper blind end.
-    pilot_depth: float = 14
+    pilot_depth: float = 15
     shell_screw: float = 30
     jack_z: float = 14
     jack_thread: float = 7.94
@@ -171,10 +171,15 @@ class Deck:
     liner_wall: float = 0.8
 
     @property
-    def sole_rails(self):
-        # Keep the loading windows clear of the screw wells and jack inserts.
-        sides = [(x, y) for x in (-78, 78) for y in (-57, -23, 14, 55)]
-        ends = [(x, y) for x in (-41, 0, 41) for y in (-60, 69)]
+    def table(self):
+        return self.mat_recess - self.mat
+
+    @property
+    def mat_strips(self):
+        # Recess centre and size. Each covers one pair of shell screws and fits a
+        # 15 cm wide mat. The ends stop short of the corner rounds.
+        sides = [(x, 0, 16, 120) for x in (-85, 85)]
+        ends = [(0, y, 84, 16) for y in (-70.5, 70.5)]
         return sides + ends
 
     def switch_x(self, x):
