@@ -1,4 +1,4 @@
-"""Assign five PETG tools and one TPU tool to the INDX print package."""
+"""Assign the INDX tools from sundae.parts and write the INDX print package."""
 
 import argparse
 import shutil
@@ -7,6 +7,8 @@ from uuid import uuid4
 from xml.etree import ElementTree as ET
 from zipfile import ZIP_DEFLATED, ZipFile
 
+from .parts import KEY_TOOLS
+from .parts import tool as part_tool
 from .printing import PAUSE_FILE as PAUSE
 from .printing import ROLES
 
@@ -24,22 +26,6 @@ FILAMENTS = {
     4: ("Prusament PETG Signal White", "#E5E0E1"),
     5: ("Prusament TPU 95A Jet Black", "#232323"),
     6: ("Prusament PETG Jet Black", "#292B2B"),
-}
-KEY_TOOLS = {"previous": (1, 2), "play_pause": (3, 4), "next": (1, 2)}
-PART_TOOLS = {
-    **{f"{name}_plate": 1 for name in KEY_TOOLS},
-    **{f"{name}_stop": 2 for name in KEY_TOOLS},
-    "tray": 2,
-    "tray-for-3mm-reader-holes": 2,
-    "floor": 2,
-    "cassette": 3,
-    "frame": 3,
-    "cover": 4,
-    "esp_clamp": 4,
-    "jack_bridge": 4,
-    "card_pusher": 2,
-    "surround": 5,
-    "card_wiper": 5,
 }
 # X centres in mm on the 298 × 275 mm bed. Keep each cap and its mark together.
 PLATES = {
@@ -110,7 +96,7 @@ def _swatch(base, tool):
 
 
 def export_single_part(part, path, template):
-    tool = PART_TOOLS[part.stem]
+    tool = part_tool(part.stem)
     with ZipFile(part) as archive:
         model = ET.fromstring(archive.read(MODEL))
     mesh = model.find(f".//{CORE}object")

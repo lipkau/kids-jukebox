@@ -8,8 +8,9 @@ import numpy as np
 import pytest
 from build123d import Box
 
-from sundae.build import COLOURS, SIZE, export_part
+from sundae.build import SIZE, export_part
 from sundae.indx import FILAMENTS, export_plates, export_single_part
+from sundae.parts import COLOURS
 from sundae.player import key
 from sundae.printing import PAUSE_FILE, export_3mf, export_print_stl
 

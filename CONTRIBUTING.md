@@ -48,8 +48,10 @@ uv run python -m sundae.indx "$(git rev-parse HEAD)"
 
 The exporter places the individual key meshes on three layouts in `out/indx/`.
 It also assigns a Prusament swatch and PrusaSlicer tool to each individual file,
-including the alternative tray and keys. Update `FILAMENTS`, `KEY_TOOLS` and
-`PART_TOOLS` in `cad/sundae/indx.py` when changing the material plan.
+including the alternative tray and keys. Each printed part has one row in
+`PRINTS` in `cad/sundae/parts.py` for its colour, tools and bed orientation.
+Change the material plan there, and the spools in `FILAMENTS` in
+`cad/sundae/indx.py`.
 The exporter copies the complete light trial to `03_Alternativen/Lichtprobe/`.
 The revision pins the assembly link in the German instructions. CI uses the PR
 head or push SHA. Keep this folder separate from `out/sundae2/` so that the

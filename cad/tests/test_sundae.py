@@ -12,11 +12,13 @@ import lib3mf
 import pytest
 from build123d import Box, Pos, Rot, export_stl
 
-from sundae.build import COLOURS, hardware_parts, on_bed, printed
+from sundae.build import hardware_parts, on_bed, printed
 from sundae.dims import SIZE, SMALL_HOLES
 from sundae.hardware import reader
-from sundae.player import mat_recesses, pin, tray
+from sundae.parts import COLOURS, PRINTS
+from sundae.player import mat_recesses, tray
 from sundae.printing import PAUSE_FILE, export_3mf, snap_stl_zeros
+from sundae.shapes import pin
 from sundae.tape import tongue
 
 # Parts meant to deform where they meet: the TPU wiper and the jack's crush ribs.
@@ -39,6 +41,8 @@ def overlap(a, b):
 
 
 def test_solids_and_assembly(parts):
+    # Every printed part has one row for its colour, tools and orientation.
+    assert set(printed(SIZE)) == set(PRINTS)
     bounds = {}
     for name, p in parts.items():
         assert len(p.solids()) == 1 and p.is_valid, name

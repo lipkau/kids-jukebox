@@ -3,7 +3,7 @@
 from build123d import Box, Pos, Rot, chamfer
 
 from .dims import Deck
-from .player import level, pad, pin
+from .shapes import level, pad, pin
 
 
 def esp_holes(d):

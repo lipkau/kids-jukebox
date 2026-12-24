@@ -16,7 +16,8 @@ from build123d import (
 )
 
 from .dims import Deck
-from .player import level, mouth, pad, pin
+from .player import mouth
+from .shapes import level, pad, pin
 
 
 def _bump(x, y, z, reach, w, half):

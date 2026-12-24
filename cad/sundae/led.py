@@ -17,7 +17,7 @@ from build123d import (
     section,
 )
 
-from . import indx, player, printing, transport
+from . import indx, player, printing, shapes, transport
 from .dims import Deck
 
 
@@ -30,7 +30,7 @@ def key_layers(d: Deck):
 
     # Take the unrounded section just above the face. All three marks share
     # a single flange trapped between the roof and the narrower light well.
-    flange = player.pad(0, d.key_y, z, 30, 21, 3, d.diffuser_thickness)
+    flange = shapes.pad(0, d.key_y, z, 30, 21, 3, d.diffuser_thickness)
     profile = section(glyph, section_by=Plane.XY.offset(face + 0.1))
     neck = Pos(0, 0, -d.diffuser_inset - 0.1) * extrude(profile, amount=d.diffuser_inset)
     diffuser = flange.fuse(neck, glyph)
@@ -39,7 +39,7 @@ def key_layers(d: Deck):
     # cap never sees the LED. Only the necks pass through the black layer.
     w = d.liner_wall
     height = w + d.diffuser_thickness + d.liner_top
-    wrap = player.pad(0, d.key_y, z - w, 30 + 2 * w, 21 + 2 * w, 3 + w, height)
+    wrap = shapes.pad(0, d.key_y, z - w, 30 + 2 * w, 21 + 2 * w, 3 + w, height)
     liner = (body & (_well(d, z, w) + wrap)).cut(well, flange, neck)
     return body.cut(well, flange, neck, liner), diffuser, liner
 
@@ -58,8 +58,8 @@ def stop(d: Deck):
     width, opening = d.light_pocket, d.light_port
     shoulder = z + d.light_depth
     throat = shoulder + d.light_taper
-    pocket = player.pad(0, y, z - 1, width, width, 0.5, d.light_depth + 1)
-    port = player.pad(0, y, throat, opening, opening, 0.5, d.key_bottom - throat)
+    pocket = shapes.pad(0, y, z - 1, width, width, 0.5, d.light_depth + 1)
+    port = shapes.pad(0, y, throat, opening, opening, 0.5, d.key_bottom - throat)
     # A flat ledge starts a floating perimeter in the slicer.
     taper = loft(
         [
@@ -101,7 +101,7 @@ def assembly(d: Deck):
         "Diffuser": diffuser,
         "Liner": liner,
         "Travel stop": stop(d),
-        "PCB envelope": player.pin(0, y, z + 1.8, 10, 1.4),
+        "PCB envelope": shapes.pin(0, y, z + 1.8, 10, 1.4),
         "Emitter envelope": box(0, 3.2, 5, 5, 1.6),
         "Solder envelope": box(2.6, 0.2, 2.4, 6, 1.6),
         "Lead exit": box(18, 0.2, 29, 2.6, 1.2),

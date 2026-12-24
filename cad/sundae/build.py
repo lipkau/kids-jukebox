@@ -16,32 +16,10 @@ from build123d import (
     export_stl,
 )
 
-from . import hardware, led, player, tape, transport
+from . import hardware, led, player, shapes, tape, transport
 from .dims import SIZE, SMALL_HOLES, Deck
+from .parts import COLOURS, PRINTS, SMALL_HOLE_TRAY
 from .printing import export_3mf, export_print_stl
-
-COLOURS = {
-    "tray": "#12666B",
-    "cover": "#FFF1D2",
-    "surround": "#14434A",
-    "previous": "#FBB633",
-    "play_pause": "#EF5035",
-    "next": "#FBB633",
-    "cassette": "#EF5035",
-    "frame": "#EF5035",
-    "clear_lens": "#BACDD0",
-    "paper_label": "#FFF1D2",
-    "controller": "#184438",
-    "reader": "#C32B20",
-    "sticker": "#EBBD69",
-    "floor": "#14434A",
-    "esp_clamp": "#92A5A9",
-    "jack_bridge": "#92A5A9",
-    "card_wiper": "#232323",
-    "card_pusher": "#12666B",
-    **{f"{name}_plate": "#E1B059" for name in SIZE.keys},
-    **{f"{name}_stop": "#66B9B0" for name in SIZE.keys},
-}
 
 
 def printed(d: Deck):
@@ -65,7 +43,7 @@ def printed(d: Deck):
 
 
 def _screw(x, y, head, length, up=False):
-    a = player.pin(0, 0, -length, 3, length) + player.pin(0, 0, 0, 5.5, 2.4)
+    a = shapes.pin(0, 0, -length, 3, length) + shapes.pin(0, 0, 0, 5.5, 2.4)
     if up:
         a = Rot(180, 0, 0) * a
     return Pos(x, y, head) * a
@@ -97,7 +75,7 @@ def hardware_parts(d: Deck):
 
 
 def on_bed(name, part):
-    if name in {"cover", "floor", "cassette", "frame", "jack_bridge", "card_wiper"}:
+    if PRINTS[name].flipped:
         part = Rot(180, 0, 0) * part
     box = part.bounding_box()
     return Pos(-box.center().X, -box.center().Y, -box.min.Z) * part
@@ -136,17 +114,16 @@ def build(out: Path):
         part.label = name
         part.color = Color(colours[name])
         if name in prints:
-            material = "TPU" if name in {"surround", "card_wiper"} else "PETG"
             export_part(
                 part,
                 name,
                 out / "print" / f"{name}.stl",
                 out / "parts" / f"{name}.step",
-                models / material,
+                models / PRINTS[name].material,
             )
         export_stl(part, out / "display" / f"{name}.stl", tolerance=0.04, angular_tolerance=0.20)
     # Keep mutually exclusive trays off the same print list.
-    alternative = out / "variants" / "tray-for-3mm-reader-holes"
+    alternative = out / "variants" / SMALL_HOLE_TRAY
     alternative.parent.mkdir(exist_ok=True)
     export_part(
         player.tray(SMALL_HOLES),

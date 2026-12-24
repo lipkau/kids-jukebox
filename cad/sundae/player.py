@@ -1,7 +1,6 @@
 """Case, drop pocket and keys. Shapes stay in assembly coordinates."""
 
 from build123d import (
-    Axis,
     Circle,
     Polygon,
     Pos,
@@ -15,18 +14,9 @@ from build123d import (
 )
 
 from .dims import Deck
-
-
-def pad(x, y, z, width, depth, radius, height):
-    return Pos(x, y, z) * extrude(RectangleRounded(width, depth, radius), height)
-
-
-def pin(x, y, z, diameter, height):
-    return Pos(x, y, z) * extrude(Circle(diameter / 2), height)
-
-
-def level(part, z):
-    return part.edges().filter_by_position(Axis.Z, z - 0.001, z + 0.001)
+from .hardware import esp_support, jack_support, reader_support
+from .shapes import level, pad, pin
+from .transport import connector_cradle, plinth
 
 
 def _shell(d, upper):
@@ -119,9 +109,6 @@ def _register(d, length, side):
 
 
 def tray(d: Deck):
-    from .hardware import esp_support, jack_support, reader_support
-    from .transport import connector_cradle, plinth
-
     part = jack_support(d, _shell(d, False)) + esp_support(d)
     for post in reader_support(d):
         part += post
