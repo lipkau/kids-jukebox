@@ -38,6 +38,9 @@ class Deck:
     pilot_depth: float = 15
     shell_screw: float = 30
     jack_z: float = 14
+    # The jack bridge sits on bosses this high. Each insert then ends above a
+    # 1 mm roof over the back grip-strip recess instead of opening into it.
+    jack_seat: float = 8.8
     jack_thread: float = 7.94
     jack_shoulder: float = 10.8
     jack_length: float = 5.7
@@ -176,8 +179,8 @@ class Deck:
 
     @property
     def mat_strips(self):
-        # Recess centre and size. Each covers one pair of shell screws and fits a
-        # 15 cm wide mat. The ends stop short of the corner rounds.
+        # Recess centre and size. Each covers one pair of shell screws. The ends
+        # stop short of the corner rounds.
         sides = [(x, 0, 16, 120) for x in (-85, 85)]
         ends = [(0, y, 84, 16) for y in (-70.5, 70.5)]
         return sides + ends

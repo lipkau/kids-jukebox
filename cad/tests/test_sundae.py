@@ -193,8 +193,13 @@ def test_mat_strips_hide_the_screws_behind_a_closed_lip(parts):
         assert overlap(ring, tray) == pytest.approx(ring.volume, rel=1e-3)
         # The square-cornered strip fits inside the rounded recess outline.
         assert overlap(mat, recess) == pytest.approx(mat.volume)
-        assert pytest.approx(d.table) == mat.bounding_box().min.Z
-    assert 0.5 <= -d.table <= 1
+        # Only the shell counterbores open into the recess ceiling. Any other hole
+        # there lets the strip sag into it or a heat-set insert push through.
+        roof = Pos(x, y, d.mat_recess + 0.2) * Box(w, h, 0.4)
+        holes = sum(overlap(roof, pin(*xy, 0, d.shell_head, 5)) for xy in d.screw_xys)
+        assert overlap(roof, tray) == pytest.approx(roof.volume - holes, rel=1e-4)
+        # Each strip stands proud of the tray so it, not the PETG, meets the table.
+        assert 0.5 <= tray.bounding_box().min.Z - mat.bounding_box().min.Z <= 1
     # The screw heads stay clear of the recess floor, so every strip lies flat.
     for i in range(len(d.screw_xys)):
         assert d.mat_recess + 0.1 <= parts[f"bolt_shell_{i}"].bounding_box().min.Z
@@ -427,9 +432,14 @@ def test_wiper_presses_the_card_and_lets_it_pass(parts):
 
 def test_shell_screw_passes_the_insert_and_stops_short(parts):
     d = SIZE
-    tip = d.head_depth + d.shell_screw
-    assert d.split + 5.7 + 1 < tip < d.split + d.pilot_depth - 0.5
-    assert d.split + d.pilot_depth < d.height - d.skin - 2
+    for i, (x, y) in enumerate(d.screw_xys):
+        tip = parts[f"bolt_shell_{i}"].bounding_box().max.Z
+        # Through the 5.7 mm insert at the split, then short of the blind end.
+        assert d.split + 5.7 + 1 < tip
+        assert overlap(pin(x, y, tip, d.pilot - 0.5, 0.5), parts["cover"]) < 1e-5
+        # At least 2 mm of cover stays closed above each blind end.
+        cap = pin(x, y, d.split + d.pilot_depth + 0.1, d.pilot, 2)
+        assert overlap(cap, parts["cover"]) == pytest.approx(cap.volume)
 
 
 def test_card_pusher_blade_fits_the_card_port(parts):
@@ -439,3 +449,7 @@ def test_card_pusher_blade_fits_the_card_port(parts):
     blade = key & Pos(0, y - 20, z) * Box(20, 20, 10)
     assert d.card_gap - 0.1 > blade.bounding_box().size.Z
     assert d.port_w > blade.bounding_box().size.X
+    # It lies loose beside the player, so it must not fit the 31.7 × 57 mm
+    # small-parts cylinder in any orientation.
+    a, b, c = sorted(key.bounding_box().size)
+    assert c > 57 or math.hypot(a, b) > 31.7

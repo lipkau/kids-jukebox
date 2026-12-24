@@ -24,11 +24,11 @@ neu zuordnen. Vor dem Druck die Vorschau nach Werkzeug prüfen.
     previous_plate, play_pause_plate, next_plate
     https://www.prusa3d.com/de/produkt/prusament-petg-mango-yellow-1kg/
 
-2 · Prusament PETG Ocean Blue · ca. 317 g
+2 · Prusament PETG Ocean Blue · ca. 319 g
     Symbole für Zurück und Weiter, floor und genau eine Bodenwanne
     (tray oder tray-for-3mm-reader-holes)
     previous_stop, play_pause_stop, next_stop
-    card_pusher (Kartenschieber, ca. 1,5 g)
+    card_pusher (Kartenschieber, ca. 3,5 g)
     https://www.prusa3d.com/de/produkt/prusament-petg-ocean-blue-1kg/
 
 3 · Prusament PETG Lipstick Red · ca. 70 g
@@ -116,7 +116,8 @@ in PETG. Alle übrigen Dateien in 02_Teile einmal drucken, einschließlich
 aller drei *_plate und *_stop. Bodenwanne und Kassettenauflage
 aus demselben Paket verwenden. Unter der Bodenwanne liegen vier 1,2 mm
 tiefe Mulden für selbstklebende Gummistreifen. Sie müssen flach drucken
-und rundum geschlossen sein.
+und rundum geschlossen sein. Ihre 16 mm breiten Decken sind Brücken.
+Durchhängende oder lose Fäden verwerfen.
 
 Startwerte für den Probedruck
   100 % Maßstab, 0,20 mm Schichthöhe ab der ersten Schicht, vier Perimeter,

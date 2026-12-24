@@ -59,7 +59,7 @@ and `play_pause`. These general files leave tool selection to the slicer.
 | Filament                                                                                      | Parts                                                            | Approximate total including keys |
 | --------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | -------------------------------- |
 | [PETG Mango Yellow](https://www.prusa3d.com/de/produkt/prusament-petg-mango-yellow-1kg/)      | Three `*_plate` switch plates                                    | 24.4 g                           |
-| [PETG Ocean Blue](https://www.prusa3d.com/de/produkt/prusament-petg-ocean-blue-1kg/)          | Either tray, `floor`, three `*_stop` travel stops, `card_pusher` | 317 g                            |
+| [PETG Ocean Blue](https://www.prusa3d.com/de/produkt/prusament-petg-ocean-blue-1kg/)          | Either tray, `floor`, three `*_stop` travel stops, `card_pusher` | 319 g                            |
 | [PETG Lipstick Red](https://www.prusa3d.com/de/produkt/prusament-petg-lipstick-red-1kg/)      | `cassette`, `frame`                                              | 70 g                             |
 | [PETG Signal White](https://www.prusa3d.com/de/produkt/prusament-petg-signal-white-1kg/)      | `cover`, `esp_clamp`, `jack_bridge`                              | 147 g                            |
 | [TPU 95A Jet Black](https://www.prusa3d.com/de/produkt/prusament-tpu-95a-jet-black-500g-nfc/) | `surround`, `card_wiper`                                         | 21 g                             |
@@ -75,11 +75,11 @@ for each material. The black TPU is for the flexible parts only.
 
 - Keep the four square holes in each `*_plate` clear. They take snap-in **CHERRY MX2A-11NN** switches.
   No crossbars, glue or Omron sockets. Print a plate and its matching stop first and verify all four clips seat.
-- Check the six tray tongues at the case seam, both braced reader supports, the 9.44 mm slot roofs,
+- Check the six tray tongues at the case seam, both braced reader supports,
   the floor bridges and the label channel. Keep supports out of enclosed spaces and moving fits.
 - Use 95A TPU for the surround. Keep the two 1.8 mm spring slots and four ramps clear.
 - Check that the four 1.2 mm strip recesses under the tray print flat, with a closed lip
-  around each. Self-adhesive rubber strips go in them after assembly.
+  around each. Their 16 mm ceilings are bridges. Reject sagging or loose strands. Self-adhesive rubber strips go in them after assembly.
 
 ## NFC, pane and card
 
@@ -98,7 +98,7 @@ frame's tongue into the core's groove with slow two-part epoxy, after pressing t
 The stored pause is placed before the first layer above 10.0 mm or 3.6 mm at any layer height.
 Each additional cassette needs another core, frame and `card_wiper`, a clear pane, a tag and a card.
 
-See the [assembly and bench checks](https://github.com/lipkau/kids-jukebox/pull/5)
+See the [assembly and bench checks](https://github.com/lipkau/kids-jukebox/blob/main/docs/concept-b-sundae.md)
 before use. Keep the prototype away from children.
 
 Hardware and documentation © 2026 Oliver Lipkau, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).

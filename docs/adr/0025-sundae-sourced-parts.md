@@ -12,7 +12,7 @@ was described loosely, design it out:
 
 - **Card wiper.** A printed TPU strip with a 0.5 mm slanted lip replaces the
   silicone foam strip, which no shop sold to size. It sits in the frame's
-  groove, needs no adhesive and uses the TPU already loaded for the sole.
+  groove, needs no adhesive and uses the TPU already loaded for the surround.
 - **Service key.** One printed PETG tool replaces the loose plastic shims. Its
   two wedges free both sole catches at once. Its single-layer blade pushes a
   card out through the cassette's port.

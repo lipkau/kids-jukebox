@@ -4,7 +4,8 @@
 
 A 196 × 166 mm tabletop player. Drop the cassette in picture up, with its thick
 edge towards the keys, and press until the two sides settle. Lift it at the
-scoops. The deck is 48 mm high from the table, 55.2 mm with the cassette in.
+scoops. The case is 46.8 mm high from the table. The keys and a seated
+cassette reach 54 mm.
 Allow another 40 mm behind the case plus the bend and strain relief of the cord.
 
 **Engineering prototype for adults to test.** The illustrations show the CAD,
@@ -42,14 +43,21 @@ in December 2026. Check the delivered boards against their drawings before print
 | 2 × 10 m            | Stranded wire 0.14 mm², two colours                                                                                                                            | [BerryBase](https://www.berrybase.de/kupferlitze-isoliert-1x0-14mm-10m/farbe-gelb) (pick each colour on the page)                                                                                        | Switch banks, reader, controller and jack                                                                            |
 | 1 set               | Heat-shrink set, 100 pieces, 1.5–13 mm                                                                                                                         | [BerryBase](https://www.berrybase.de/schrumpfschlauch-set-100-teilig-schwarz)                                                                                                                            | Insulate every joint                                                                                                 |
 | 1 pack of 100       | Cable ties 100 × 2.5 mm                                                                                                                                        | [BerryBase](https://www.berrybase.de/kabelbinder-100-x-2-5mm-transparent-100-stueck)                                                                                                                     | One per switch connector, more to dress the wiring                                                                   |
+| 1 roll              | Lead-free solder, 0.5 mm, 100 g                                                                                                                                | [BerryBase](https://www.berrybase.de/en/mcpower-solder-lead-free-oe0.5mm-100g-roll)                                                                                                                      | Every joint on the switch banks, reader, controller and jack                                                         |
+| 1 bottle            | Isopropyl alcohol, 1 l                                                                                                                                         | [BerryBase](https://www.berrybase.de/en/teslanol-ip-isopropanol-1000ml)                                                                                                                                  | Degrease the strip recesses before the grip strips go in                                                             |
+| 1                   | Micro-USB data cable, 1 m                                                                                                                                      | [BerryBase](https://www.berrybase.de/en/official-raspberry-pi-micro-usb-cable-black-1.0m)                                                                                                                | Flash the ESP32. A charge-only cable will not connect                                                                |
 | 1 sheet             | SBR solid rubber, 2 mm, about 65 Shore A, self-adhesive one side, 200 × 300 mm                                                                                 | [fugendichtband24](https://www.fugendichtband24.de/SBR-Vollgummimatte-2mm-Staerke-0-5m-x-0-5m-einseitig-selbstklebend-ca-65-Shore.htm), the 200 × 300 mm variant on the page                             | Four grip strips per player over the shell screws. One sheet makes about eight sets                                  |
 | Per cassette        | Ø25 mm NTAG213 NFC sticker, up to 0.4 mm thick                                                                                                                 | [nfc.supply](https://nfc.supply/de/p/2)                                                                                                                                                                  | Non-metallic, in a closed Ø27 × 1 mm pocket                                                                          |
 | Per cassette        | Clear polycarbonate pane, 94 × 42 × 1.5 mm                                                                                                                     | [acrylstore24](https://acrylstore24.de/shop/kunststoffplatten/folie-polycarbonat-platten/), 1.5 mm, cut to size                                                                                          | Enter 9.4 × 4.2 cm, or 4.2 × 100 cm strips and cut ten panes from each. Use 1.4–1.5 mm                               |
 | 1 per ~25 cassettes | UHU plus endfest, two-part epoxy, 90 min, 25 g syringe                                                                                                         | [toom](https://toom.de/p/2-k-epoxitkleber-endfest-90-min-25-g/8150324)                                                                                                                                   | About 0.5 ml per cassette joint                                                                                      |
 | 1 pack              | White 120 g/m² A4 paper, laser and inkjet, 250 sheets                                                                                                          | [office-discount](https://www.office-discount.de/plano-kopierpapier-215673)                                                                                                                              | Five labels per sheet. 120–150 g/m² all fit                                                                          |
 
+For 30 cassettes, order two epoxy syringes, 30 tags, 30 panes and two 1 kg
+spools of Lipstick Red PETG. Each core and frame takes about 58 g.
+
 Printed, so not on the list: the TPU `card_wiper` that holds each card and the
-PETG `card_pusher` that pushes cards out. The jack bridge holds
+PETG `card_pusher` that pushes cards out. At 61 mm it is too long to be a small
+part, but store it with the cassettes, out of the child's reach. The jack bridge holds
 the jack with crush ribs, so the jack needs no shim or glue. Filament is in the
 [five-tool table](#five-tool-setup-for-the-complete-player).
 
@@ -103,7 +111,7 @@ its original single-part files and two-tool key assignments.
 | Tool | Prusament · 1.75 mm                                                                           | Print once unless marked as an alternative                                          | Estimate |
 | ---- | --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | -------- |
 | 1    | [PETG Mango Yellow](https://www.prusa3d.com/de/produkt/prusament-petg-mango-yellow-1kg/)      | Previous and Next caps, all three `*_plate` switch plates                           | ~24.4 g  |
-| 2    | [PETG Ocean Blue](https://www.prusa3d.com/de/produkt/prusament-petg-ocean-blue-1kg/)          | Skip symbols, **one** tray, `floor`, all three `*_stop` travel stops, `card_pusher` | ~317 g   |
+| 2    | [PETG Ocean Blue](https://www.prusa3d.com/de/produkt/prusament-petg-ocean-blue-1kg/)          | Skip symbols, **one** tray, `floor`, all three `*_stop` travel stops, `card_pusher` | ~319 g   |
 | 3    | [PETG Lipstick Red](https://www.prusa3d.com/de/produkt/prusament-petg-lipstick-red-1kg/)      | Play/Pause cap, `cassette` and `frame`                                              | ~70 g    |
 | 4    | [PETG Signal White](https://www.prusa3d.com/de/produkt/prusament-petg-signal-white-1kg/)      | Play/Pause symbol, `cover`, `esp_clamp` and `jack_bridge`                           | ~147 g   |
 | 5    | [TPU 95A Jet Black](https://www.prusa3d.com/de/produkt/prusament-tpu-95a-jet-black-500g-nfc/) | `surround` and one `card_wiper` per cassette, separately from PETG                  | ~21 g    |
@@ -144,21 +152,22 @@ profiles. Open `cassette` and `frame` as projects to keep their [pauses](#casset
 a 0.4 mm nozzle, 0.2 mm layers including the first, four walls and five top
 and bottom layers. Use a bed with room for 196 × 166 mm plus any skirt or brim.
 Inspect bridge paths and first-layer expansion before starting. PrusaSlicer
-flagged long bridges on `cover`, `cassette`, `esp_clamp` and `floor`. The grille
+flagged long bridges on `cover`, `cassette`, `esp_clamp` and `floor`. The ceilings
+of the tray's four strip recesses also print as 16 mm bridges. The grille
 grooves are blind. Keep supports out of the detent gaps, label channel and tag
 pocket. Pilot the fit on one outer key module and one cassette first.
 
-| Parts                      | Material and build face                                       | Check                                                                                                      |
-| -------------------------- | ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| tray, cover                | Ocean Blue PETG bottom down, Signal White PETG face down      | Jack bore, posts, 9.44 mm rail roofs and 3.2 mm grille bridges. Four flat 1.2 mm strip recesses underneath |
-| floor                      | Rigid dark PETG, tape side down                               | 12.6 mm bridge and four locating tabs underneath                                                           |
-| surround                   | 95A TPU, flange down                                          | Four guide ramps and clear 1.8 mm slots behind the bows                                                    |
-| cassette, frame            | Lipstick Red PETG, label side down and face down respectively | Pauses at 10.0 and 3.6 mm. Keep groove and card ports clear                                                |
-| previous, play_pause, next | PETG, flanges down                                            | See the two-colour instructions below                                                                      |
-| three plates, three stops  | Solid PETG, flat backs down                                   | Square cutouts 14.1 mm. Verify all switch clips engage                                                     |
-| esp_clamp, jack_bridge     | PETG, strap flat and fork upside down                         | Bridge the 2.6 mm channels. Keep the crush ribs crisp                                                      |
-| card_wiper                 | 95A TPU, base down                                            | One per cassette. The 0.5 mm lip prints as a single wall                                                   |
-| card_pusher                | PETG, flat                                                    | The card blade is the first layer only. Keep it attached                                                   |
+| Parts                      | Material and build face                                       | Check                                                                                                                |
+| -------------------------- | ------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| tray, cover                | Ocean Blue PETG bottom down, Signal White PETG face down      | Jack bore, posts and 3.2 mm grille bridges. Four 1.2 mm strip recesses underneath, their 16 mm ceilings bridged flat |
+| floor                      | Rigid dark PETG, tape side down                               | 12.6 mm bridge and four locating tabs underneath                                                                     |
+| surround                   | 95A TPU, flange down                                          | Four guide ramps and clear 1.8 mm slots behind the bows                                                              |
+| cassette, frame            | Lipstick Red PETG, label side down and face down respectively | Pauses at 10.0 and 3.6 mm. Keep groove and card ports clear                                                          |
+| previous, play_pause, next | PETG, flanges down                                            | See the two-colour instructions below                                                                                |
+| three plates, three stops  | Solid PETG, flat backs down                                   | Square cutouts 14.1 mm. Verify all switch clips engage                                                               |
+| esp_clamp, jack_bridge     | PETG, strap flat and fork upside down                         | Bridge the 2.6 mm channels. Keep the crush ribs crisp                                                                |
+| card_wiper                 | 95A TPU, base down                                            | One per cassette. The 0.5 mm lip prints as a single wall                                                             |
+| card_pusher                | PETG, flat                                                    | The card blade is the first layer only. Keep it attached                                                             |
 
 For repeated servicing, the plate DXFs also allow accurately cut 1.6 mm insulating
 sheet. Measure actual thickness. A variation here changes switch preload.
@@ -374,6 +383,9 @@ wired directly and the whole bank unplugs for service.
 Four strips of self-adhesive SBR rubber grip the table and hide the eight shell
 screws ([ADR 0026](adr/0026-sundae-grip-strips.md)). Each sits in a 1.2 mm deep
 recess and stands 0.8 mm proud of the tray, so a closed lip surrounds every edge.
+Each recess ceiling prints as a bridge, so the strips stick to its ribbed underside.
+Work with the player upside down on a folded towel, so its weight rests on the
+case and not on the keys.
 
 1. Cut two strips 15 × 119 mm and two strips 83 × 15 mm from the sheet with a craft
    knife and a steel rule. Keep the corners square. They are 0.5 mm smaller than
@@ -381,7 +393,8 @@ recess and stands 0.8 mm proud of the tray, so a closed lip surrounds every edge
    cut 119 + 83 + 83 or 119 + 119, make two sets.
 2. Wipe each recess with isopropyl alcohol and let it dry. Peel the backing and
    press each strip into its recess, long strips at the sides, short strips across
-   the front and back. Press hard along every edge. Leave the player upside down
+   the front and back. Press hard along every edge and along the length, so the
+   adhesive flows into the bridge's ribs. Leave the player upside down on the towel
    for an hour before it goes on the table.
 3. Check that no strip edge stands clear of its lip and that the player does not
    slide when a key is pressed hard. Reject a strip that lifts at a corner.
@@ -505,7 +518,8 @@ after any change to the material or spring geometry.
   Recheck forces and captures periodically. Reject cracks, shedding, missed
   inputs, sticking or more than 20% force drift. Change a worn surround,
   switch module or key independently. Retire a damaged cassette.
-- Stick a strip to a PETG offcut and pull it after a day. Leave the finished
+- Stick a strip to the underside of a 16 mm PETG test bridge, as in the tray's
+  recesses, and pull it after a day. Leave the finished
   player on the intended table overnight and check the finish for marks. Try to
   lift each strip without tools. Reject any screw access, a lifting edge or a torn strip. Confirm every key harness
   stays restrained after servicing and that the other two keys still work.

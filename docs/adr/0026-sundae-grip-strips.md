@@ -18,9 +18,13 @@ To open the player, peel the strips off and fit new ones afterwards. One
 The shell screws' counterbores are 1 mm deeper, so the heads stay below the
 recess floor and every strip lies flat. The cover's insert holes are 1 mm deeper
 to match. The shell counterbore is Ø6.4 mm rather than Ø6.8 mm, leaving at least
-0.8 mm of adhesive outside it under the front and back strips.
+0.8 mm of adhesive outside it under the front and back strips. The jack bridge's
+bosses rise to 8.8 mm, so its two inserts end above a 1 mm roof over the back
+recess instead of opening into it. Only the shell counterbores open into a recess.
 
-The printed `card_pusher` keeps only the blade that pushes a card out.
+The printed `card_pusher` keeps only the blade that pushes a card out. Its grip
+makes it 61 mm long, too long for the 57 mm small-parts cylinder, since it lies
+loose beside the player.
 
 ## Alternatives
 
@@ -29,8 +33,9 @@ The printed `card_pusher` keeps only the blade that pushes a card out.
   release without tools. It also used about 75 g of TPU per player.
 - **TPU pads printed onto the tray.** They grip and need nothing bought, but
   they leave the screw heads visible.
-- **One sheet over the whole underside.** It would need a mat wider than 15 cm,
-  and the player would have to be peeled completely to be opened.
+- **One sheet over the whole underside.** A 200 × 300 mm sheet would cover one
+  player instead of about eight, and the player would have to be peeled
+  completely to be opened.
 - **Small round pads over each screw.** They are small enough to swallow if one
   is picked off.
 - **Moving the front and back screws inwards to widen the adhesive margin.**

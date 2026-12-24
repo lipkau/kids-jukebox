@@ -160,7 +160,8 @@ def card_wiper(d: Deck):
 
 def card_pusher(d: Deck):
     """Printed flat in PETG. The single-layer blade fits the cassette's push port."""
-    grip = pad(0, 0, 0, 30, 12, 3, 3)
+    # 61 mm overall, longer than the 57 mm small-parts cylinder.
+    grip = pad(0, 10, 0, 30, 32, 3, 3)
     # One 0.2 mm layer: thinner than the card space, wide enough not to twist.
     blade = pad(0, -20, 0, d.port_w - 3, 30, 1.5, d.card)
     # Shown lying on the table in front of the player.

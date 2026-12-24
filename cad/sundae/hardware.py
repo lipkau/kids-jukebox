@@ -102,9 +102,9 @@ def jack_support(d: Deck, part):
     part += pad(0, (seat + d.depth / 2) / 2, d.floor, 18, d.depth / 2 - seat, 1, d.split - d.floor)
     part -= _axial(d, seat - 1, d.jack_thread + 0.4, d.jack_length + 2)
     for x, y in jack_holes(d):
-        part += pin(x, y, d.floor, 9, 7.6 - d.floor)
-        part += pad(x, y + 3, d.floor, 7, 13, 1, 7.6 - d.floor)
-        part -= pin(x, y, 1, d.pilot, 8)
+        part += pin(x, y, d.floor, 9, d.jack_seat - d.floor)
+        part += pad(x, y + 3, d.floor, 7, 13, 1, d.jack_seat - d.floor)
+        part -= pin(x, y, d.mat_recess + 1, d.pilot, d.jack_seat)
     return part
 
 
@@ -112,7 +112,7 @@ def jack_bridge(d: Deck):
     # This fork drops over the body after the barrel has entered the rear wall.
     # Its two cheeks take plug insertion loads against the back of the collar.
     back = jack_face(d) - d.jack_collar - 0.3
-    a = pad(0, back - 4, 7.6, 31, 8, 2, 14.4)
+    a = pad(0, back - 4, d.jack_seat, 31, 8, 2, 22 - d.jack_seat)
     a -= Pos(0, back - 4, d.jack_z - 5) * Box(d.jack_body + 0.4, 10, 10)
     a -= _axial(d, back - 9, d.jack_body + 0.4, 10)
     # Crush ribs take up the 0.3 mm drop-in clearance as the fork is pressed down,
