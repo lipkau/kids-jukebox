@@ -5,6 +5,7 @@ and presses Play. An ESP32 running ESPHome reads the NFC tag and the keys. Home 
 Music Assistant play the title on a speaker in the house.
 
 - [Shared design brief](docs/design-brief.md) covers playback, toddler use, electronics and the 0.4 mm FDM nozzle.
+- [Playback in Home Assistant](home-assistant/README.md) is the automation that plays the cassettes, and how to set it up.
 - [Concept A](docs/concept-a-cassette-player.md) records the first cassette-player sketch.
 - [Prior art](docs/prior-art.md) and [design decisions](docs/adr/) explain the project's history.
 
