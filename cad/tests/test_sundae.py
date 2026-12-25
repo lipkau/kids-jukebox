@@ -12,7 +12,7 @@ import lib3mf
 import pytest
 from build123d import Box, Pos, Rot, export_stl
 
-from sundae.build import hardware_parts, on_bed, printed
+from sundae.build import export_part, hardware_parts, on_bed, printed
 from sundae.dims import SIZE, SMALL_HOLES
 from sundae.hardware import reader
 from sundae.parts import COLOURS, PRINTS
@@ -292,20 +292,26 @@ def test_noses_slope_at_45(parts):
 
 @pytest.mark.parametrize(("name", "last_open"), [("cassette", 5.2)])
 def test_3mf_stores_the_insert_pause(tmp_path, parts, name, last_open):
-    stl = tmp_path / f"{name}.stl"
-    export_stl(on_bed(name, parts[name]), stl, tolerance=0.025, angular_tolerance=0.16)
-    export_3mf(stl, tmp_path, SIZE, COLOURS[name])
-    with ZipFile(stl.with_suffix(".3mf")) as archive:
+    # The real export path: two volumes plus the sticker pause.
+    export_part(parts[name], name, tmp_path / f"{name}.stl", tmp_path / f"{name}.step", tmp_path)
+    with ZipFile(tmp_path / f"{name}.3mf") as archive:
         code = ET.fromstring(archive.read(PAUSE_FILE[1:])).find("code")
-        # lib3mf writes CRLF on Windows; the metadata text is the same document.
+        config = ET.fromstring(archive.read("Metadata/Slic3r_PE_model.config"))
+        # Line endings vary by writer; the metadata text is the same document.
         header = archive.read("3D/3dmodel.model")[:1024].decode().replace("\r\n", "\n")
+    # The cassette is two volumes on its own tools, not one recoloured solid.
+    extruders = [
+        v.find("metadata[@key='extruder']").get("value") for v in config.findall("object/volume")
+    ]
+    assert extruders == [str(tool) for tool in PRINTS[name].tools]
     # PrusaSlicer pauses before the first layer at or above print_z.
     assert code.get("type") == "1"
     for layer in (0.1, 0.15, 0.2, 0.25):
         first = layer * math.ceil(float(code.get("print_z")) / layer - 1e-6)
         assert last_open < first <= last_open + layer + 1e-6
     # Only a 3MF that PrusaSlicer recognises as a project loads the pause.
-    assert re.search(r'^\s*<metadata name="Application">PrusaSlicer-.*</metadata>$', header, re.M)
+    # The deterministic XML writer keeps the model on one line; match anywhere.
+    assert re.search(r'<metadata name="Application">PrusaSlicer-[^<]*</metadata>', header)
 
 
 def test_clamp_clears_solder_rows(parts):

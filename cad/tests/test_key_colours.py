@@ -10,7 +10,7 @@ from build123d import Box
 
 from sundae.build import SIZE, export_part
 from sundae.indx import FILAMENTS, export_plates, export_single_part
-from sundae.parts import COLOURS
+from sundae.parts import COLOURS, PRINTS
 from sundae.player import key
 from sundae.printing import PAUSE_FILE, export_3mf, export_print_stl
 
@@ -57,17 +57,19 @@ def test_key_colour_volumes(key_files, name, face_z, symbol):
     ]
     volumes = config.findall("object/volume")
     assert len(volumes) == 2
+    tools = PRINTS[name].tools
     vertices = [float(v.get("z")) for v in obj.findall(".//{*}vertex")]
     triangles = obj.findall(".//{*}triangle")
     cursor = 0
     for i, volume in enumerate(volumes):
         meta = {m.get("key"): m.get("value") for m in volume.findall("metadata")}
-        assert meta["extruder"] == str(i + 1)
+        assert meta["extruder"] == str(tools[i])
         assert meta["name"].startswith(("Cap", "Symbol")[i])
         assert int(volume.get("firstid")) == cursor
         end = int(volume.get("lastid")) + 1
         faces = triangles[cursor:end]
-        assert {f.get("p1", obj.get("pindex")) for f in faces} == {str(i)}
+        # The deterministic export assigns materials by triangle range alone.
+        assert all(f.get("pid") == obj.get("pid") for f in faces)
         heights = [vertices[int(f.get(v))] for f in faces for v in ("v1", "v2", "v3")]
         limits = (0, face_z) if i == 0 else (face_z, face_z + SIZE.relief)
         assert (min(heights), max(heights)) == pytest.approx(limits)

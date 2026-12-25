@@ -18,8 +18,9 @@ from build123d import (
 
 from . import hardware, led, player, shapes, tape, transport
 from .dims import SIZE, SMALL_HOLES, Deck
-from .parts import COLOURS, PRINTS, SMALL_HOLE_TRAY
-from .printing import export_3mf, export_print_stl
+from .indx import FILAMENTS
+from .parts import COLOURS, NOSE_VARIANTS, PRINTS, SMALL_HOLE_TRAY
+from .printing import export_3mf, export_key_3mf_xml, export_print_stl
 
 
 def printed(d: Deck):
@@ -89,10 +90,37 @@ def drawings(out, d):
         doc.write(out / f"{name}.dxf")
 
 
+def _volumes(name):
+    """One solid list per tool (volume), plus display colours and labels."""
+    if name in SIZE.keys:
+        contrast = "#FFEFCF" if name == "play_pause" else "#153644"
+        cap, mark = player.key_layers(SIZE, SIZE.keys[name])
+        return ([cap], [mark]), (COLOURS[name], contrast), ("Cap", "Symbol")
+    body, noses = tape.cassette_layers(SIZE)
+    return (
+        (
+            [body],
+            list(noses),
+        ),
+        (
+            COLOURS[name],
+            FILAMENTS[PRINTS[name].tools[1]][1],
+        ),
+        (
+            "Cassette",
+            "Noses",
+        ),
+    )
+
+
 def export_part(part, name, stl, step, models):
     export_print_stl(on_bed(name, part), stl)
-    export_3mf(stl, models, SIZE, COLOURS[name])
     export_step(part, step)
+    if len(PRINTS[name].tools) > 1:
+        layers, colours, labels = _volumes(name)
+        export_key_3mf_xml(models, SIZE, name, colours, layers, PRINTS[name].tools, labels)
+    else:
+        export_3mf(stl, models, SIZE, COLOURS[name])
 
 
 def build(out: Path):
@@ -129,6 +157,18 @@ def build(out: Path):
         alternative.with_suffix(".step"),
         models / "variants",
     )
+    # The noses may print in another tool; the body keeps its colour.
+    layers, (body_colour, _nose), labels = _volumes("cassette")
+    for variant, nose_tool in NOSE_VARIANTS.items():
+        export_key_3mf_xml(
+            models / "variants",
+            SIZE,
+            variant,
+            (body_colour, FILAMENTS[nose_tool][1]),
+            layers,
+            (PRINTS["cassette"].tools[0], nose_tool),
+            labels,
+        )
     shutil.copyfile(Path(__file__).with_name("printing.md"), models / "README.md")
     (out / "display" / "colours.json").write_text(json.dumps(colours, indent=2))
     export_step(Compound(children=list(parts.values())), out / "Sundae.step")
