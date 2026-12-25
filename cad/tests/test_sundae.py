@@ -257,13 +257,21 @@ def test_lift_and_sticker(parts):
     assert pytest.approx(27) == pocket.size.Y
     assert pytest.approx(tag.max.Z) == pocket.max.Z
     assert pytest.approx(0.6) == tag.min.Z - pocket.min.Z
-    assert d.pause == pytest.approx(10.0)
+    assert d.pause == pytest.approx(2.05)
     assert d.sticker_skin >= 2 and d.liner_floor >= 2
-    assert d.pause / 0.2 == pytest.approx(round(d.pause / 0.2))
+    assert (d.pause - 0.05) / 0.2 == pytest.approx(round((d.pause - 0.05) / 0.2))
     assert d.tape_h - d.sink >= 7
     assert overlap(Pos(0, 0, d.sink + d.shoe + 0.2) * tape, parts["surround"]) < 1e-5
     assert overlap(Pos(0, 0, 0.1) * parts["surround"], parts["cover"]) > 1
     assert overlap(Pos(0, 0, -0.1) * parts["floor"], parts["tray"]) > 1
+
+
+def test_recess_clamps_a_stack(d=SIZE):
+    assert d.recess_depth == pytest.approx(1.0)
+    assert 1.0 <= d.nose_reach <= 2.0
+    # opening across the recess is narrower than the stack by two noses
+    opening = d.window_d - 2 * d.nose_reach
+    assert opening < d.window_d - 2.0
 
 
 def test_card_slides_under_a_trapped_pane(parts):
@@ -293,7 +301,7 @@ def test_frame_tongue_locates_in_the_core_groove(parts):
     assert overlap(tip, core) < 1e-5
 
 
-@pytest.mark.parametrize(("name", "last_open"), [("cassette", 10.0), ("frame", 3.6)])
+@pytest.mark.parametrize(("name", "last_open"), [("cassette", 2.0), ("frame", 3.6)])
 def test_3mf_stores_the_insert_pause(tmp_path, parts, name, last_open):
     stl = tmp_path / f"{name}.stl"
     export_stl(on_bed(name, parts[name]), stl, tolerance=0.025, angular_tolerance=0.16)

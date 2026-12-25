@@ -81,6 +81,11 @@ class Deck:
     window_w: float = 94
     window_d: float = 42
     window_y: float = 5
+    # Top-loaded recess: picture + film drop in from above and clamp under noses.
+    recess_depth: float = 1.0
+    nose_reach: float = 1.5
+    nose_len: float = 12.0
+    nose_relief: float = 4.0
     lens: float = 1.5
     pane_clear: float = 0.1
     pane_margin: float = 0.3
@@ -235,8 +240,8 @@ class Deck:
 
     @property
     def pause(self):
-        # The cassette prints with its label face down.
-        return self.tape_h - self.frame - self.sticker_skin
+        # The cassette now prints upright; the NFC sticker lies on the floor skin.
+        return self.sticker_skin + 0.05
 
     @property
     def pane_pause(self):
