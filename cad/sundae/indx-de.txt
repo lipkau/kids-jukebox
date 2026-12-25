@@ -13,7 +13,7 @@ Taste bleibt unverändert. Die Belegung unten gilt ohne Lichtprobe.
 
 WERKZEUGE · Ein Gerät mit einer Kassette
 
-Fünf der acht Werkzeugplätze reichen. Plätze 6–8 bleiben frei.
+Sechs der acht Werkzeugplätze reichen. Plätze 7–8 bleiben frei.
 Alle 3MF-Dateien in diesem INDX-Paket enthalten die Zuordnung für
 PrusaSlicer. Das passende Druckerprofil und die Filamentprofile selbst
 wählen. Die Spulen nach Werkzeugnummer laden oder in der Objektliste
@@ -28,11 +28,10 @@ neu zuordnen. Vor dem Druck die Vorschau nach Werkzeug prüfen.
     Symbole für Zurück und Weiter, floor und genau eine Bodenwanne
     (tray oder tray-for-3mm-reader-holes)
     previous_stop, play_pause_stop, next_stop
-    card_pusher (Kartenschieber)
     https://www.prusa3d.com/de/produkt/prusament-petg-ocean-blue-1kg/
 
 3 · Prusament PETG Lipstick Red
-    Kappe für Play/Pause, cassette und frame
+    Kappe für Play/Pause und Cassette-Korpus
     https://www.prusa3d.com/de/produkt/prusament-petg-lipstick-red-1kg/
 
 4 · Prusament PETG Signal White
@@ -41,14 +40,18 @@ neu zuordnen. Vor dem Druck die Vorschau nach Werkzeug prüfen.
 
 5 · Prusament TPU 95A Jet Black
     surround (Kassetteneinsatz)
-    card_wiper (Kartenhalter, je Kassette einer)
     https://www.prusa3d.com/de/produkt/prusament-tpu-95a-jet-black-500g-nfc/
+
+6 · Prusament PETG Jet Black
+    Nasen der Cassette (Default); die Varianten nutzen die Plätze 4
+    (Signal White) bzw. 1 (Mango Yellow)
+    https://www.prusa3d.com/de/produkt/prusament-petg-jet-black-1kg/
 
 Der Einsatz ist auf den Entwurfsbildern dunkelpetrol und wird
 in diesem Paket schwarz gedruckt. TPU-Teile getrennt von den PETG-Teilen
 drucken, damit sie austauschbar bleiben. Für die Tastensymbole PETG verwenden.
-Für die Klarsichtscheibe aus Polycarbonat wird kein weiterer Werkzeugplatz
-benötigt.
+Die transparente Folie über dem Ausdruck wird zugeschnitten und braucht
+keinen weiteren Werkzeugplatz.
 
 Die Filamentmengen je Werkzeug stehen nur in der Anleitung:
 https://github.com/lipkau/kids-jukebox/blob/{revision}/docs/concept-b-sundae.md#five-tool-setup-for-the-complete-player
@@ -67,7 +70,7 @@ Die vier PETG-Werkzeuge wie oben belegen.
   02-Play-Pause.3mf   Play/Pause einzeln,         3 → 4 bei Z = 13,2 mm
 
 Andere Belegung möglich. Dann die Teile in der Objektliste entsprechend
-zuordnen. Jede Taste aufklappen. „Cap“ und „Symbol“ müssen zusammenbleiben.
+zuordnen. Jede Taste aufklappen. „Cap" und „Symbol" müssen zusammenbleiben.
 Das Symbol sitzt oben auf der Taste. Es darf nicht separat aufs Druckbett.
 Vorschau nach Werkzeug bzw. Filament prüfen. Die letzten drei Schichten
 jeder Taste bilden das Symbol. Für die Farben ist kein manueller Wechsel nötig.
@@ -104,33 +107,31 @@ Startwerte für den Probedruck
   Zuerst eine Schalterplatte samt Anschlag prüfen. CHERRY MX2A-11NN von
   oben einclipsen. Die quadratischen Löcher bleiben frei, ohne Kleber.
 
-KASSETTE · zwei gespeicherte Druckpausen
+KASSETTE · ein Teil, oben beladbar
 
-cassette.3mf und frame.3mf über Datei › Projekt öffnen laden, oder beim
-Hineinziehen „Als Projekt öffnen“ wählen. Nur dann übernimmt PrusaSlicer
-die Pause. Die eigenen Drucker- und Filamentprofile bleiben aktiv. Die Pause
-in der Vorschau prüfen. Für beide Teile auf einer Platte eine Datei als
-Projekt öffnen, die andere hinzufügen und deren Pause im Schieberegler setzen.
-Der 6,4 mm hohe Rahmen ist vor der Pause der Kassette fertig.
+02_Teile/PETG/cassette.3mf über Datei › Projekt öffnen laden oder beim
+Hineinziehen „Als Projekt öffnen" wählen. Nur dann übernimmt PrusaSlicer
+die Pause. Die eigenen Drucker- und Filamentprofile bleiben aktiv. Die
+Pause in der Vorschau prüfen. Die Cassette wird aufrecht gedruckt; sie
+besteht aus einem einzigen Teil — ohne Rahmen und ohne Kleber.
 
-02_Teile/PETG/cassette.3mf: Die 27-mm-Brücke ohne Tag testen. Keine Stützen
-in der mittigen NFC-Tasche. Der Druck hält nach 10,0 mm an, vor der Brücke.
-Düse wegparken. Einen NFC-Aufkleber Ø25 mm, höchstens 0,4 mm dick,
-flach in die Ø27 × 1 mm große Aussparung kleben. Erst fortsetzen,
-wenn er vollständig unter dem Rand liegt. Nach dem Abkühlen NFC testen.
+Der Druck hält nach 5,2 mm an, sobald die 2 mm starke Bodenhaut über dem
+Fuß fertig ist. Düse wegparken. Einen NFC-Aufkleber Ø25 mm, höchstens
+0,4 mm dick, flach in die Ø27 × 1 mm große Aussparung am Boden legen und
+erst fortsetzen, wenn er liegt; die Folgeschichten schließen ihn ein.
+Keine Stützen in der Aussparung; die Decke darüber muss sauber brücken.
+Nach dem Abkühlen NFC testen.
 
-02_Teile/PETG/frame.3mf: Mit der Schauseite nach unten drucken. Der Druck
-hält nach 3,6 mm an. Eine rechtwinklig zugeschnittene Polycarbonatscheibe
-94 × 42 mm, 1,4–1,5 mm dick, ohne Schutzfolie flach in die Tasche legen und
-fortsetzen. Die Kante wird darüber gedruckt. Keine Kleber an der Scheibe.
-02_Teile/TPU/card_wiper.3mf: Mit dem Fuß nach unten drucken. Vor dem Kleben
-in die schmale Nut neben der rechten Öffnung auf der Rückseite des Rahmens
-drücken. Die Lippe zeigt von der Öffnung weg. Kein Kleber.
+Nach dem Druck Ausdruck und transparente Folie gleicher Größe — je ca.
+93,6 × 41,6 mm — von oben in die rund 94 × 42 × 1 mm tiefe Vertiefung auf
+der Kassettendecke legen. Sechs Nasen, drei je Längsseite, ragen über die
+Öffnung und klemmen den Stapel. Ihre 45°-Flächen drucken ohne Stützmaterial
+und dienen als Einführschrägen. Die kleine Vertiefung neben jeder Nase
+erlaubt, den Stapel mit dem Fingernagel herauszuheben. Keine Scheibe, kein
+Wiper, kein Pusher und kein Kleber.
 
-Die Feder des Rahmens in die Nut der Kassette kleben, mit langsam härtendem
-Zweikomponenten-Epoxid, nicht mit Sekundenkleber. Die Nut nur zu etwa einem
-Drittel füllen. Karte 97 × 39 mm aus 120–150 g/m² von rechts einschieben.
-Zum Wechseln die dünne Klinge des card_pusher links in den Schlitz schieben.
+Die Nasen bilden das zweite Farbvolumen der Cassette (Default Jet Black,
+Werkzeug 6). Korpus und Nasen bleiben als ein Objekt zusammen.
 
 Die 3MF-Dateien enthalten keine Maschinenprofile und keine G-Codes.
 Der Vergleich oben beruht auf einer Simulation mit acht Werkzeugplätzen.
@@ -141,4 +142,3 @@ Montage, Stückliste und Prüfungen
 https://github.com/lipkau/kids-jukebox/blob/{revision}/docs/concept-b-sundae.md
 
 © 2026 Oliver Lipkau | CC BY-SA 4.0 | https://creativecommons.org/licenses/by-sa/4.0/
-Druckplatten für vier Farben aus den drei Originaltasten zusammengestellt.

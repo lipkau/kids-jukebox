@@ -8,7 +8,7 @@ from xml.etree import ElementTree as ET
 from zipfile import ZIP_DEFLATED, ZipFile
 
 from .dims import SIZE
-from .parts import KEY_TOOLS
+from .parts import KEY_TOOLS, NOSE_VARIANTS
 from .parts import tool as part_tool
 from .printing import PAUSE_FILE as PAUSE
 from .printing import ROLES
@@ -165,11 +165,21 @@ def package(source, dest, revision):
     (cad / "Zuschnitt").mkdir(exist_ok=True)
     for part in models.glob("*/*.3mf"):
         variant = part.parent.name == "variants"
-        if part.stem not in KEY_TOOLS:
-            folder = dest / "03_Alternativen" if variant else dest / "02_Teile" / part.parent.name
+        folder = dest / "03_Alternativen" if variant else dest / "02_Teile" / part.parent.name
+        if part.stem in SIZE.keys:
+            pass  # keys reach 01_Tasten and Einzeltasten through export_plates
+        elif part.stem in KEY_TOOLS or part.stem in NOSE_VARIANTS:
+            # Multi-volume, non-key part (cassette and its nose variants): ship the
+            # build's two-volume file unchanged so volumes and tool config survive.
+            folder.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(part, folder / part.name)
+        else:
             export_single_part(part, folder / part.name, models / "PETG/previous.3mf")
+        if part.stem in NOSE_VARIANTS:
+            continue  # a nose variant is the cassette geometry; it has no own STEP
         step = source / ("variants" if variant else "parts") / f"{part.stem}.step"
-        shutil.copyfile(step, cad / "Einzelteile" / step.name)
+        if step.exists():
+            shutil.copyfile(step, cad / "Einzelteile" / step.name)
     shutil.copyfile(source / "Sundae.step", cad / "Sundae.step")
     for drawing in source.glob("*.dxf"):
         shutil.copyfile(drawing, cad / "Zuschnitt" / drawing.name)
