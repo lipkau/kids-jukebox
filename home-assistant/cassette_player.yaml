@@ -141,9 +141,15 @@ triggers:
     entity_id: !input next_key
     from: "off"
     to: "on"
+  - trigger: state
+    id: speaker
+    entity_id: !input speaker
+    to: playing
   - trigger: template
     id: volume
-    value_template: "{{ state_attr(speaker, 'volume_level') | float(0) > max_volume / 100 }}"
+    value_template: >-
+      {{ is_state(speaker, 'playing')
+         and state_attr(speaker, 'volume_level') | float(0) > max_volume / 100 }}
 
 variables:
   cassette_sensor: !input cassette_sensor
@@ -193,14 +199,20 @@ actions:
   - choose:
       - conditions:
           - condition: trigger
-            id: cassette
+            id: [cassette, speaker]
+          # A speaker can stop for a moment between two tracks, and is unavailable while Home
+          # Assistant restarts. So a cassette taken out then pauses its title once it plays again.
+          # Only shortly after, so that a parent can resume the title in an app.
+          - >-
+            {{ trigger.id == 'cassette'
+               or now() - states[cassette_sensor].last_changed < timedelta(minutes=1) }}
         sequence:
           - if: "{{ on_speaker and not current and is_state(speaker, 'playing') }}"
             then:
               - action: media_player.media_pause
                 target:
                   entity_id: "{{ speaker }}"
-          - if: "{{ selected != '' and not title }}"
+          - if: "{{ trigger.id == 'cassette' and selected != '' and not title }}"
             then: !input unknown_cassette_action
       - conditions:
           - condition: trigger

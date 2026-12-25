@@ -15,6 +15,8 @@ You need the Music Assistant integration and a player whose firmware gives Home 
    Use one helper per player.
 2. [Import the blueprint](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Flipkau%2Fkids-jukebox%2Fblob%2Fmain%2Fhome-assistant%2Fcassette_player.yaml) and create an automation from it.
 3. Choose the entities, the speaker, the helper and the volume limit.
+4. Turn off the speaker's **Autoplay** switch if the music should stop at the end of a title.
+   Music Assistant turns it on by default and then goes on with other music.
 
 ## Add a cassette
 
@@ -32,6 +34,7 @@ Fill in **Unknown cassette** to be told on a phone instead: the variable `uid` h
   After that, a playlist starts at its first track, and Music Assistant resumes an audiobook where it stopped.
 - The player only controls its own title.
   Taking the cassette out doesn't pause music that somebody else started.
+  A parent can resume the title in an app without its cassette, from a minute after it was taken out.
 - The volume limit applies while a cassette plays, also to a volume set in an app or on the speaker.
 - Music Assistant's Previous restarts a track that has played for more than a few seconds.
   A second press goes to the track before it.

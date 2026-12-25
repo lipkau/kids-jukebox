@@ -1,9 +1,10 @@
 """The playback table of docs/design-brief.md."""
 
 import asyncio
+import time
 
 import pytest
-from conftest import BEDTIME, DIGITS, STORY, SetUp
+from conftest import BEDTIME, CASSETTE, DIGITS, STORY, SetUp
 from homeassistant.components import persistent_notification
 from homeassistant.components.media_player import MediaPlayerState
 
@@ -180,3 +181,53 @@ async def test_taking_the_cassette_out_while_it_starts(set_up: SetUp) -> None:
     player.speaker.may_start.set()
     await player.hass.async_block_till_done()
     assert player.log() == ["start playlist Bedtime", "pause"]
+
+
+async def test_taking_the_cassette_out_between_two_tracks(set_up: SetUp) -> None:
+    player = await set_up()
+    await player.cassette(BEDTIME)
+    await player.press("play")
+    await player.press("next")
+    # Many speakers stop for a moment while they load the next track.
+    player.speaker.set_state(MediaPlayerState.IDLE)
+    await player.cassette("")
+    player.speaker.set_state(MediaPlayerState.PLAYING)
+    await player.hass.async_block_till_done()
+    assert player.log() == ["start playlist Bedtime", "next", "pause"]
+
+
+async def test_taking_the_cassette_out_while_music_assistant_is_offline(set_up: SetUp) -> None:
+    player = await set_up()
+    await player.cassette(BEDTIME)
+    await player.press("play")
+    player.speaker._attr_available = False
+    player.speaker.async_write_ha_state()
+    await player.cassette("")
+    player.speaker._attr_available = True
+    player.speaker.async_write_ha_state()
+    await player.hass.async_block_till_done()
+    assert player.log() == ["start playlist Bedtime", "pause"]
+
+
+async def test_a_parent_can_resume_the_title_without_its_cassette(set_up: SetUp) -> None:
+    player = await set_up()
+    await player.cassette(BEDTIME)
+    await player.press("play")
+    player.hass.states.async_set(CASSETTE, "", timestamp=time.time() - 61)
+    await player.hass.async_block_till_done()
+    player.speaker.set_state(MediaPlayerState.PLAYING)
+    await player.hass.async_block_till_done()
+    assert player.log() == ["start playlist Bedtime", "pause"]
+
+
+async def test_a_title_resumed_in_an_app_stays_below_the_volume_limit(set_up: SetUp) -> None:
+    player = await set_up()
+    await player.cassette(BEDTIME)
+    await player.press("play")
+    await player.press("play")
+    await player.speaker.async_set_volume_level(0.9)
+    await player.hass.async_block_till_done()
+    player.log()
+    player.speaker.set_state(MediaPlayerState.PLAYING)
+    await player.hass.async_block_till_done()
+    assert player.log() == ["volume 0.4"]
