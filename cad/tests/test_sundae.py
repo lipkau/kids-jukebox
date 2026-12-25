@@ -285,8 +285,7 @@ def test_noses_slope_at_45(parts):
     sloped = [
         f
         for f in parts["cassette"].faces()
-        if abs(f.normal_at().X) > 1e-6
-        and abs(abs(f.normal_at().Z) - abs(f.normal_at().X)) < 1e-6
+        if abs(f.normal_at().X) > 1e-6 and abs(abs(f.normal_at().Z) - abs(f.normal_at().X)) < 1e-6
     ]
     assert sloped, "nose lead-ins vanished"
 
@@ -298,7 +297,8 @@ def test_3mf_stores_the_insert_pause(tmp_path, parts, name, last_open):
     export_3mf(stl, tmp_path, SIZE, COLOURS[name])
     with ZipFile(stl.with_suffix(".3mf")) as archive:
         code = ET.fromstring(archive.read(PAUSE_FILE[1:])).find("code")
-        header = archive.read("3D/3dmodel.model")[:1024].decode()
+        # lib3mf writes CRLF on Windows; the metadata text is the same document.
+        header = archive.read("3D/3dmodel.model")[:1024].decode().replace("\r\n", "\n")
     # PrusaSlicer pauses before the first layer at or above print_z.
     assert code.get("type") == "1"
     for layer in (0.1, 0.15, 0.2, 0.25):

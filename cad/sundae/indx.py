@@ -7,6 +7,7 @@ from uuid import uuid4
 from xml.etree import ElementTree as ET
 from zipfile import ZIP_DEFLATED, ZipFile
 
+from .dims import SIZE
 from .parts import KEY_TOOLS
 from .parts import tool as part_tool
 from .printing import PAUSE_FILE as PAUSE
@@ -146,7 +147,7 @@ def export_single_key(part, path, tools=None):
 def export_plates(source, dest):
     for filename, centres in PLATES.items():
         _plate(source, dest / filename, centres)
-    for name in KEY_TOOLS:
+    for name in SIZE.keys:
         key = source / f"{name}.3mf"
         export_single_key(key, dest / "03_Alternativen/Einzeltasten" / key.name)
 

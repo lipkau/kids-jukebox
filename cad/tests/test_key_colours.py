@@ -136,12 +136,10 @@ def test_indx_preserves_registered_keys(indx_plates, key_files, filename, centre
         (
             2,
             "PETG Ocean Blue",
-            "tray tray-for-3mm-reader-holes floor previous_stop next_stop play_pause_stop"
-            " card_pusher",
+            "tray tray-for-3mm-reader-holes floor previous_stop next_stop play_pause_stop",
         ),
-        (3, "PETG Lipstick Red", "cassette frame"),
         (4, "PETG Signal White", "cover jack_bridge esp_clamp"),
-        (5, "TPU 95A Jet Black", "surround card_wiper"),
+        (5, "TPU 95A Jet Black", "surround"),
     ],
 )
 def test_indx_single_material_parts(key_files, tmp_path, tool, spool, parts):
@@ -175,7 +173,7 @@ def test_indx_single_material_parts(key_files, tmp_path, tool, spool, parts):
             assert volume.get("firstid") == "0"
             assert int(volume.get("lastid")) + 1 == len(mesh.findall(".//{*}triangle"))
             assert volume.find("metadata[@key='name']").get("value") == base.get("name")
-            assert (PAUSE_FILE[1:] in out.namelist()) == (name in ("cassette", "frame"))
+            assert PAUSE_FILE[1:] not in out.namelist()
 
 
 def vertices(root):
