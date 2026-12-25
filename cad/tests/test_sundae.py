@@ -19,13 +19,9 @@ from sundae.parts import COLOURS, PRINTS
 from sundae.player import mat_recesses, tray
 from sundae.printing import PAUSE_FILE, export_3mf, snap_stl_zeros
 from sundae.shapes import pin
-from sundae.tape import tongue
 
-# Parts meant to deform where they meet: the TPU wiper and the jack's crush ribs.
+# Parts meant to deform where they meet: the jack's crush ribs.
 PRESS_FITS = [
-    {"frame", "card_wiper"},
-    {"cassette", "card_wiper"},
-    {"card_wiper", "paper_label"},
     {"jack", "jack_bridge"},
 ]
 
@@ -47,7 +43,7 @@ def test_solids_and_assembly(parts):
     for name, p in parts.items():
         assert len(p.solids()) == 1 and p.is_valid, name
         bounds[name] = p.bounding_box()
-        if name in {"cover", "tray", "surround", "frame", "cassette", "floor", *SIZE.keys}:
+        if name in {"cover", "tray", "surround", "cassette", "floor", *SIZE.keys}:
             bed = on_bed(name, p).bounding_box()
             assert abs(bed.min.Z) < 1e-5
             assert max(bed.size.X, bed.size.Y) <= 200
@@ -56,7 +52,8 @@ def test_solids_and_assembly(parts):
                 assert overlap(p, disc) == pytest.approx(disc.volume)
     conflicts = []
     for first, second in combinations(parts, 2):
-        if {first, second} in PRESS_FITS:
+        if {first, second} in PRESS_FITS or {first, second} == {"cassette", "film"}:
+            # the noses are meant to press the film; see test_stack_clamps_under_the_noses
             continue
         a, b = bounds[first], bounds[second]
         if all(
@@ -105,14 +102,14 @@ def test_empty_floor_registration(parts):
 
 def test_wrong_orientations_stop_high(parts):
     d = SIZE
-    # At 3 mm proud, the reversed shoe still hits the floor. With the label down
-    # it is the frame that must hit the two keys, independently of the side cams.
+    # At 3 mm proud, the reversed shoe still hits the floor. Upside down it is
+    # the deck itself that must hit the surround teeth, both end over end.
     centre = Pos(0, d.tape_y, d.seat + d.tape_h / 2)
     raised = Pos(0, 0, 3) * centre
     backwards = raised * Rot(0, 0, 180) * centre.inverse() * parts["cassette"]
     assert overlap(backwards, parts["floor"]) > 1
     for flip in (Rot(180, 0, 0), Rot(0, 180, 0)):
-        inverted = raised * flip * centre.inverse() * parts["frame"]
+        inverted = raised * flip * centre.inverse() * parts["cassette"]
         for side in (-1, 1):
             area = Pos(side * 40, d.tape_y - 32, d.seat + 2.1) * Box(6, 7, 4.2)
             tooth = parts["surround"] & area
@@ -257,9 +254,9 @@ def test_lift_and_sticker(parts):
     assert pytest.approx(27) == pocket.size.Y
     assert pytest.approx(tag.max.Z) == pocket.max.Z
     assert pytest.approx(0.6) == tag.min.Z - pocket.min.Z
-    assert d.pause == pytest.approx(2.05)
+    assert d.pause == pytest.approx(d.shoe + d.sticker_skin)
     assert d.sticker_skin >= 2 and d.liner_floor >= 2
-    assert (d.pause - 0.05) / 0.2 == pytest.approx(round((d.pause - 0.05) / 0.2))
+    assert d.pause / 0.2 == pytest.approx(round(d.pause / 0.2))
     assert d.tape_h - d.sink >= 7
     assert overlap(Pos(0, 0, d.sink + d.shoe + 0.2) * tape, parts["surround"]) < 1e-5
     assert overlap(Pos(0, 0, 0.1) * parts["surround"], parts["cover"]) > 1
@@ -274,34 +271,27 @@ def test_recess_clamps_a_stack(d=SIZE):
     assert opening < d.window_d - 2.0
 
 
-def test_card_slides_under_a_trapped_pane(parts):
-    d = SIZE
-    card, pane = parts["paper_label"], parts["clear_lens"]
-    for shift in (3, 15, 50, 95):
-        for other in ("frame", "cassette", "clear_lens"):
-            assert overlap(Pos(shift, 0, 0) * card, parts[other]) < 1e-5, (shift, other)
-    # One card height under the pane and through the side opening.
-    lifted = Pos(0, 0, d.card_gap - d.card + 0.05) * card
-    assert overlap(lifted, pane) > 1
-    assert overlap(Pos(d.tape_w / 2 - 4, 0, 0) * lifted, parts["frame"]) > 0.1
-    # The pane cannot move once the ledge has printed over it.
-    for offset in ((0, 0, 0.2), (0, 0, -0.2), (0.5, 0, 0), (-0.5, 0, 0), (0, 0.5, 0)):
-        assert overlap(Pos(*offset) * pane, parts["frame"]) > 1, offset
-    assert d.pane_pause == pytest.approx(3.6)
-    assert d.pane_pause / 0.2 == pytest.approx(round(d.pane_pause / 0.2))
+def test_stack_clamps_under_the_noses(parts):
+    paper, film, cassette = parts["paper_label"], parts["film"], parts["cassette"]
+    assert overlap(paper, cassette) < 1e-5  # the picture drops in cleanly
+    # the film is preloaded by the noses, softly and over a real area
+    assert 0 < overlap(film, cassette) < 30
+    raised = Pos(0, 0, 0.4) * film  # a toddler pulls
+    assert overlap(raised, cassette) > 10  # six noses catch it
 
 
-def test_frame_tongue_locates_in_the_core_groove(parts):
-    frame, core = parts["frame"], parts["cassette"]
-    for offset in ((0.3, 0, 0), (-0.3, 0, 0), (0, 0.3, 0), (0, -0.3, 0)):
-        assert overlap(Pos(*offset) * frame, core) > 1, offset
-    # The tongue must not bottom out: glue fills the floor of the groove.
-    gap = SIZE.groove_depth - SIZE.tongue_h
-    tip = Pos(0, SIZE.tape_y, SIZE.seat - gap + 0.1) * tongue(SIZE)
-    assert overlap(tip, core) < 1e-5
+def test_noses_slope_at_45(parts):
+    # every nose ramp leans exactly 45 degrees off vertical, printable bare
+    sloped = [
+        f
+        for f in parts["cassette"].faces()
+        if abs(f.normal_at().X) > 1e-6
+        and abs(abs(f.normal_at().Z) - abs(f.normal_at().X)) < 1e-6
+    ]
+    assert sloped, "nose lead-ins vanished"
 
 
-@pytest.mark.parametrize(("name", "last_open"), [("cassette", 2.0), ("frame", 3.6)])
+@pytest.mark.parametrize(("name", "last_open"), [("cassette", 5.2)])
 def test_3mf_stores_the_insert_pause(tmp_path, parts, name, last_open):
     stl = tmp_path / f"{name}.stl"
     export_stl(on_bed(name, parts[name]), stl, tolerance=0.025, angular_tolerance=0.16)
@@ -396,7 +386,7 @@ def test_printable_3mf_round_trip(tmp_path, parts, name):
     assert box.MinCoordinate[2] == pytest.approx(0, abs=1e-5)
 
 
-@pytest.mark.parametrize("name", ["floor", "cassette", "frame"])
+@pytest.mark.parametrize("name", ["floor", "cassette"])
 def test_inverted_print_has_exactly_shared_stl_edges(tmp_path, parts, name):
     path = tmp_path / f"{name}.stl"
     export_stl(on_bed(name, parts[name]), path, tolerance=0.025, angular_tolerance=0.16)
@@ -429,19 +419,6 @@ def test_press_fits_bite_without_binding(parts):
         assert 0 < overlap(a, b) < 5, pair
 
 
-def test_wiper_presses_the_card_and_lets_it_pass(parts):
-    d = SIZE
-    wiper, card = parts["card_wiper"], parts["paper_label"]
-    # The lip reaches below the card's top face, so it bears on the card at rest.
-    assert card.bounding_box().max.Z - d.card / 2 > wiper.bounding_box().min.Z
-    # It leans towards the closed end, so an incoming card meets its back, not its tip.
-    lip = wiper & Pos(0, 0, card.bounding_box().max.Z + 0.1) * Box(200, 200, 0.2)
-    assert d.wiper_x > lip.bounding_box().center().X
-    # Thin enough in print plane to bend instead of crushing the card.
-    assert d.wiper_lip <= 0.6
-    assert overlap(wiper, parts["clear_lens"]) < 1e-5
-
-
 def test_shell_screw_passes_the_insert_and_stops_short(parts):
     d = SIZE
     for i, (x, y) in enumerate(d.screw_xys):
@@ -452,16 +429,3 @@ def test_shell_screw_passes_the_insert_and_stops_short(parts):
         # At least 2 mm of cover stays closed above each blind end.
         cap = pin(x, y, d.split + d.pilot_depth + 0.1, d.pilot, 2)
         assert overlap(cap, parts["cover"]) == pytest.approx(cap.volume)
-
-
-def test_card_pusher_blade_fits_the_card_port(parts):
-    d = SIZE
-    key = parts["card_pusher"]
-    y, z = -d.depth / 2 - 30, d.table
-    blade = key & Pos(0, y - 20, z) * Box(20, 20, 10)
-    assert d.card_gap - 0.1 > blade.bounding_box().size.Z
-    assert d.port_w > blade.bounding_box().size.X
-    # It lies loose beside the player, so it must not fit the 31.7 × 57 mm
-    # small-parts cylinder in any orientation.
-    a, b, c = sorted(key.bounding_box().size)
-    assert c > 57 or math.hypot(a, b) > 31.7

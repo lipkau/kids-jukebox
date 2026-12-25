@@ -123,7 +123,6 @@ def pauses(d):
     """
     return {
         "cassette": (d.pause + 0.05, "Insert the NFC sticker"),
-        "frame": (d.pane_pause + 0.05, "Insert the clear pane"),
     }
 
 

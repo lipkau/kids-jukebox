@@ -240,13 +240,9 @@ class Deck:
 
     @property
     def pause(self):
-        # The cassette now prints upright; the NFC sticker lies on the floor skin.
-        return self.sticker_skin + 0.05
-
-    @property
-    def pane_pause(self):
-        # The frame prints face down. Its ledge covers the pane above this height.
-        return self.frame - self.card_gap
+        # The cassette prints upright on its shoe; the sticker lies on the floor
+        # skin, so the pause sits at the skin top in bed coordinates.
+        return self.shoe + self.sticker_skin
 
 
 SIZE = Deck()

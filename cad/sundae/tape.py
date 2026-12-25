@@ -1,5 +1,6 @@
-"""A permanently closed NFC core, a card insert behind a pane printed into the frame,
-and a replaceable TPU surround with two spring detents.
+"""A permanently closed NFC cassette printed in one piece, upright, its picture
+loaded from above and clamped under snap noses; and a replaceable TPU surround
+with two spring detents.
 """
 
 from build123d import (
@@ -34,40 +35,21 @@ def _hand(side, part):
     return part if side == 1 else mirror(part, about=Plane.YZ)
 
 
-def _ring(d, inset, width, z, height):
-    outer = pad(0, 0, z, d.tape_w - 2 * inset, d.tape_d - 2 * inset, d.tape_r - inset, height)
-    w, r = width + inset, d.tape_r - inset - width
-    inner = pad(0, 0, z - 1, d.tape_w - 2 * w, d.tape_d - 2 * w, r, height + 2)
-    return outer - inner
+def _nose_centres(d: Deck):
+    return [-30.0, 0.0, 30.0]
 
 
-def _card_path(d, margin):
-    # The joint stops short of the card's exit on the right and the push port on the left.
-    x = d.tape_w / 2
-    exit_ = Pos(x, d.window_y, 0) * Box(14, d.card_w + 2 * margin, 40)
-    port = Pos(-x, d.window_y, 0) * Box(14, d.port_w + 2 * margin, 40)
-    return exit_ + port
+def _nose_walls(d: Deck):
+    # y of each recess wall and the inboard direction (a 45-degree ramp leans with it).
+    return [(d.window_y - d.window_d / 2, 1), (d.window_y + d.window_d / 2, -1)]
 
 
-def groove(d: Deck):
-    z = d.tape_h - d.frame
-    ring = _ring(d, d.groove_inset, d.groove_w, z - d.groove_depth, d.groove_depth + 1)
-    return ring - _card_path(d, 1)
-
-
-def tongue(d: Deck):
-    z = d.tape_h - d.frame
-    inset = d.groove_inset + d.tongue_clear
-    width = d.groove_w - 2 * d.tongue_clear
-    return _ring(d, inset, width, z - d.tongue_h, d.tongue_h + 0.01) - _card_path(
-        d, 1 + d.tongue_clear
-    )
-
-
-def cassette(d: Deck):
-    z = d.tape_h - d.frame
-    body = pad(0, 0, 0, d.tape_w, d.tape_d, d.tape_r, z)
+def cassette_layers(d: Deck):
+    # (body, noses) in assembly pose, two print volumes whose fuse is cassette(d).
+    floor = d.tape_h - d.recess_depth
+    body = pad(0, 0, 0, d.tape_w, d.tape_d, d.tape_r, d.tape_h)
     body = fillet(level(body, 0), 1.6)
+    body = fillet(level(body, d.tape_h), d.tape_round)
     body -= pin(0, 0, d.sticker_skin, d.sticker_d + 2 * d.sticker_clearance, d.sticker_depth)
     shoe = pad(0, d.shoe_y, -d.shoe, d.shoe_w, d.shoe_d, 3, d.shoe)
     body += fillet(level(shoe, -d.shoe), 1.4)
@@ -78,54 +60,54 @@ def cassette(d: Deck):
         profile = Plane.XZ * Polygon((1, -4.4), (-1, -0.2), (-1, 0.2), (1, 4.4), align=None)
         notch = Pos(d.tape_w / 2, d.detent_y, d.detent_z) * extrude(profile, 7, both=True)
         body -= _hand(s, notch)
-    lips = [
-        e
-        for e in body.edges()
-        if abs(abs(e.center().X) - d.tape_w / 2) < 0.01
-        and abs(e.center().Y - d.detent_y) < 0.01
-        and abs(abs(e.center().Z - d.detent_z) - 2.3) < 0.01
-    ]
-    body = fillet(lips, 0.6)
-    return Pos(0, d.tape_y, d.seat) * (body - groove(d))
-
-
-def frame(d: Deck):
-    # Printed face down. Pause at d.pane_pause, drop the pane in, then the
-    # ledge prints over its long edges. The pane needs no adhesive.
-    z = d.tape_h - d.frame
-    a = pad(0, 0, z, d.tape_w, d.tape_d, d.tape_r, d.frame)
-    a = fillet(level(a, d.tape_h), d.tape_round)
-    a -= pad(0, d.window_y, z - 1, 88, 36, 4, d.frame + 2)
-    a = fillet(
-        [e for e in level(a, d.tape_h) if abs(e.center().X) < 45 and -15 < e.center().Y < 25], 0.8
-    )
-    w, depth = d.window_w + 2 * d.pane_margin, d.window_d + 2 * d.pane_margin
-    floor, height = z + d.card_gap, d.lens + d.pane_clear
-    a -= pad(0, d.window_y, floor, w, depth, 0.3, height)
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            # Corner reliefs take a square-cut pane.
-            a -= pin(sx * w / 2, d.window_y + sy * depth / 2, floor, 2, height)
-    # One card height from the push port on the left, under the pane, out through the right.
-    right = d.tape_w / 2 + 1
-    a -= Pos((right - w / 2) / 2, d.window_y, z) * Box(right + w / 2, d.card_w, 2 * d.card_gap)
-    a -= Pos(-(right + w / 2) / 2, d.window_y, z) * Box(right - w / 2 + 2, d.port_w, 2 * d.card_gap)
-    a -= Pos(d.wiper_x, d.window_y, z) * Box(3.2, 33, 2 * d.wiper_groove)
-    # The thick edge also reads as the cassette's head block from above.
-    a -= pad(0, -22.5, d.tape_h - 1, 69, 11, 3, 2)
+    # The thick edge also reads as the cassette's head block from above. Only
+    # the 1.2 mm skin is cut now; the frame that made it a port is gone.
+    body -= pad(0, -22.5, d.tape_h - 1.2, 69, 11, 3, 1.2)
     for s in (-1, 1):
-        a -= pin(s * 42, -22.5, d.tape_h - 1.6, 5.2, 2)
-    details = [e for e in level(a, d.tape_h) if -29 < e.center().Y < -16 and abs(e.center().X) < 46]
-    a = fillet(details, 0.6).fuse(tongue(d)).clean()
-    return Pos(0, d.tape_y, d.seat) * a
+        body -= pin(s * 42, -22.5, d.tape_h - 1.6, 5.2, 1.6)
+    # Top-loaded well for the picture and its film, open at the deck face.
+    body -= pad(0, d.window_y, floor, d.window_w, d.window_d, 0.3, d.recess_depth + 1)
+    # One fingernail relief above every nose, cut across the wall it sits on.
+    for y_wall, _ in _nose_walls(d):
+        for x in _nose_centres(d):
+            body -= pad(
+                x,
+                y_wall + (3.6 if y_wall < d.window_y else -3.6),
+                floor - 0.8,
+                d.nose_relief,
+                8.4,
+                0.6,
+                d.recess_depth + 1.8,
+            )
+    noses = []
+    for y_wall, inboard in _nose_walls(d):
+        z0 = floor + d.card + 0.1
+        profile = Plane.YZ * Polygon(
+            (y_wall - 0.2 * inboard, z0),
+            (y_wall + inboard * d.nose_reach, z0),
+            (y_wall + inboard * d.nose_reach, d.tape_h - 0.5),
+            (y_wall + inboard * (d.nose_reach - 0.5), d.tape_h),
+            (y_wall - 0.2 * inboard, d.tape_h),
+            align=None,
+        )
+        for x in _nose_centres(d):
+            noses.append(Pos(x - d.nose_len / 2, 0, 0) * extrude(profile, d.nose_len))
+    pose = Pos(0, d.tape_y, d.seat)
+    return pose * body, [pose * nose for nose in noses]
+
+
+def cassette(d: Deck):
+    body, noses = cassette_layers(d)
+    return body.fuse(*noses).clean()
 
 
 def label_parts(d):
+    floor = d.tape_h - d.recess_depth
     y = d.window_y + d.tape_y
-    z = d.seat + d.tape_h - d.frame
+    w, dd = d.window_w - 0.4, d.window_d - 0.4
     return {
-        "clear_lens": Pos(0, y, z + d.card_gap + d.lens / 2) * Box(d.window_w, d.window_d, d.lens),
-        "paper_label": pad(2.5, y, z, 97, 39, 2, d.card),
+        "film": Pos(0, y, d.seat + floor + d.card + 0.1) * Box(w, dd, 0.2),
+        "paper_label": pad(0, y, d.seat + floor, w, dd, 2, d.card),
         "sticker": pin(
             0,
             d.tape_y,
@@ -134,39 +116,6 @@ def label_parts(d):
             d.sticker_thickness,
         ),
     }
-
-
-def card_wiper(d: Deck):
-    """TPU strip held in the frame's groove. Its lip leans away from the exit, so a card
-    slides in under it and drags it on the way out. Printed base down, lip up."""
-    z = d.seat + d.tape_h - d.frame
-    y = d.tape_y + d.window_y
-    base_h = 0.8
-    top = z + d.wiper_groove
-    # 0.05 mm wider than the groove on each side, so the soft base presses in and stays.
-    base = Pos(d.wiper_x, y, top - base_h / 2) * Box(3.3, 32, base_h)
-    root, tip = d.wiper_x + 0.1, d.wiper_x - 1.0
-    bottom = z - d.wiper_press
-    w = d.wiper_lip
-    profile = Polygon(
-        (root - w / 2, top - base_h),
-        (root + w / 2, top - base_h),
-        (tip + w / 2, bottom),
-        (tip - w / 2, bottom),
-        align=None,
-    )
-    lip = Pos(0, y, 0) * extrude(Plane.XZ * profile, 16, both=True)
-    return base + lip
-
-
-def card_pusher(d: Deck):
-    """Printed flat in PETG. The single-layer blade fits the cassette's push port."""
-    # 61 mm overall, longer than the 57 mm small-parts cylinder.
-    grip = pad(0, 10, 0, 30, 32, 3, 3)
-    # One 0.2 mm layer: thinner than the card space, wide enough not to twist.
-    blade = pad(0, -20, 0, d.port_w - 3, 30, 1.5, d.card)
-    # Shown lying on the table in front of the player.
-    return Pos(0, -d.depth / 2 - 30, d.table) * (grip + blade)
 
 
 def floor(d: Deck):

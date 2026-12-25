@@ -27,13 +27,10 @@ PRINTS = {
     "previous": Print("#FBB633", (1, 2)),
     "play_pause": Print("#EF5035", (3, 4)),
     "next": Print("#FBB633", (1, 2)),
-    "cassette": Print("#EF5035", (3,), flipped=True),
-    "frame": Print("#EF5035", (3,), flipped=True),
+    "cassette": Print("#EF5035", (3,)),
     "floor": Print("#14434A", (2,), flipped=True),
     "esp_clamp": Print("#92A5A9", (4,)),
     "jack_bridge": Print("#92A5A9", (4,), flipped=True),
-    "card_wiper": Print("#232323", (TPU_TOOL,), flipped=True),
-    "card_pusher": Print("#12666B", (2,)),
     **{f"{name}_plate": Print("#E1B059", (1,)) for name in SIZE.keys},
     **{f"{name}_stop": Print("#66B9B0", (2,)) for name in SIZE.keys},
 }
@@ -43,7 +40,7 @@ VARIANTS = {SMALL_HOLE_TRAY: "tray"}
 KEY_TOOLS = {name: p.tools for name, p in PRINTS.items() if len(p.tools) > 1}
 COLOURS = {
     **{name: p.colour for name, p in PRINTS.items()},
-    "clear_lens": "#BACDD0",
+    "film": "#BACDD0",
     "paper_label": "#FFF1D2",
     "controller": "#184438",
     "reader": "#C32B20",

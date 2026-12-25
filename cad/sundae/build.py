@@ -29,11 +29,8 @@ def printed(d: Deck):
         "surround": tape.surround(d),
         "floor": tape.floor(d),
         "cassette": tape.cassette(d),
-        "frame": tape.frame(d),
         "esp_clamp": hardware.esp_clamp(d),
         "jack_bridge": hardware.jack_bridge(d),
-        "card_wiper": tape.card_wiper(d),
-        "card_pusher": tape.card_pusher(d),
     }
     for name, x in d.keys.items():
         items[name] = player.key(d, x)
@@ -85,7 +82,7 @@ def drawings(out, d):
     for name, profile in {
         "skip_plate": Pos(-d.key_step, -d.key_y) * transport.plate_outline(d, d.key_step),
         "play_plate": Pos(0, -d.key_y) * transport.plate_outline(d, 0),
-        "clear_lens": Rectangle(d.window_w, d.window_d),
+        "film": Rectangle(d.window_w - 0.4, d.window_d - 0.4),
     }.items():
         doc = ExportDXF()
         doc.add_shape(profile)
