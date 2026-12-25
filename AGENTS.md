@@ -6,7 +6,8 @@ it and the concept you are working on before you change a design.
 
 ## Validate
 
-Run `npm run lint` before committing; CI runs the same command.
+Run `npm run lint` before committing. For changes under `cad/`, run the
+[CAD checks](CONTRIBUTING.md#cad) and inspect the rendered views.
 
 ## Rules
 
