@@ -20,17 +20,14 @@ from sundae.player import mat_recesses, tray
 from sundae.printing import PAUSE_FILE, export_3mf, snap_stl_zeros
 from sundae.shapes import pin
 
-# Parts meant to deform where they meet: the jack's crush ribs, and the
-# surround's TPU detent cams pressing against the cassette's smooth walls.
+# Parts meant to deform where they meet: the jack's crush ribs. The
+# cassette's detent cams run in a clearance groove - a detent, not a press fit.
 PRESS_FITS = [
     {"jack", "jack_bridge"},
-    {"cassette", "surround"},
 ]
-# Designed interference per press-fit pair. The jack's crush ribs take a small
-# bite; the cassette's TPU cams bite harder because friction is the retention.
+# Designed interference per press-fit pair.
 PRESS_FIT_MAX = {
     frozenset({"jack", "jack_bridge"}): 5,
-    frozenset({"cassette", "surround"}): 15,
 }
 
 

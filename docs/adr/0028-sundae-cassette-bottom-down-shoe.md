@@ -26,12 +26,14 @@ The noses become 45° wedges rooted at the recess floor: the ramp rises from
 the wall to a top flush with the deck, so every layer is carried by the wall
 or by the solid floor below and nothing needs support. Three per long side,
 in columns at ±30 mm and the centre. The fingernail reliefs are gone; the
-side walls stay smooth and continuous.
+side walls stay smooth apart from the detent groove below.
 
-Retention changes from form-fit to friction. The TPU surround's detent cams
-now bite the smooth wall (0.45 mm = bulge − gap) instead of seating in
-notches; the cassette is held by preload. The bench tests cover insertion,
-extraction force and orientation mistakes as before.
+Retention keeps the original form-fit. A smooth-wall variant was tried on
+this branch and reverted: the cams then only preloaded the flat wall, which
+leaves friction retention and no perceptible seat. The ramped detent groove
+(1 mm deep, ~64° ramps) is restored verbatim from the pre-rework design, so
+the TPU cams seat in it and the cassette clicks into place. The bench tests
+cover insertion, extraction force and orientation mistakes as before.
 
 The picture window follows the laminating pouch: the recess becomes
 87 x 55 mm - the 86 x 54 mm pouch plus 0.5 mm per side - re-centred on the
@@ -54,8 +56,9 @@ swap the accent on the keys.
   the bed and the tag pocket opens upward: the tag would sit loose in an open
   pocket instead of being closed in by the following layers, which the
   child-safety rules do not accept.
-- Keeping notches for the TPU cams preserves form-fit retention but cuts the
-  smooth wall and leaves crevices at the side.
+- Printing the side walls perfectly smooth and relying on cam friction alone
+  (tried on this branch): no tactile seat, and the pull force cannot be
+  quantified from CAD; rejected after the bench review.
 - A snap bezel, spring arms or a peg-and-socket shoe reintroduce a seam, a
   weak-direction feature or an overhang on the joint.
 - Gluing the shoe: CA on PETG is weak and hands the child a removable part.

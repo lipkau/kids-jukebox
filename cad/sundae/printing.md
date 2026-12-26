@@ -75,9 +75,9 @@ After printing, seal the printed picture in an 86 × 54 mm laminating pouch
 and drop the pouch into the ≈ 87 × 55 × 1 mm recess on the deck face. Three
 noses per long side, in columns at ±30 mm and the centre, overhang the
 opening and clamp the pouch; their 45° wedges print without support and
-double as lead-ins. The walls stay smooth: the TPU surround's cams grip the
-body by friction, so the cassette is held by preload, not by notches. No
-pane, wiper, pusher or adhesive is involved.
+double as lead-ins. The side walls carry the ramped detent groove the TPU
+surround's cams seat in, so the cassette clicks into place; elsewhere the
+walls stay smooth. No pane, wiper, pusher or adhesive is involved.
 
 The stored pause sits before the first layer above 2.05 mm at any layer
 height. Each further cassette needs one printed body, one shoe, a tag and

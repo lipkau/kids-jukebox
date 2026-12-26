@@ -84,9 +84,7 @@ def drawings(out, d):
     for name, profile in {
         "skip_plate": Pos(-d.key_step, -d.key_y) * transport.plate_outline(d, d.key_step),
         "play_plate": Pos(0, -d.key_y) * transport.plate_outline(d, 0),
-        "label_pouch": Rectangle(
-            d.window_w - 2 * d.pouch_clear, d.window_d - 2 * d.pouch_clear
-        ),
+        "label_pouch": Rectangle(d.window_w - 2 * d.pouch_clear, d.window_d - 2 * d.pouch_clear),
     }.items():
         doc = ExportDXF()
         doc.add_shape(profile)

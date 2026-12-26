@@ -60,6 +60,11 @@ def cassette_layers(d: Deck):
     # Clearance pockets for the surround's registration teeth at the front.
     for s in (-1, 1):
         body -= pad(s * 40, -32, -1, 8, 10, 1, 6)
+        # Extend the cutter past the side. The two lips meet the wall 2.3 mm
+        # above and below the cam centre, clear of the lower corner round.
+        profile = Plane.XZ * Polygon((1, -4.4), (-1, -0.2), (-1, 0.2), (1, 4.4), align=None)
+        notch = Pos(d.tape_w / 2, d.detent_y, d.detent_z) * extrude(profile, 7, both=True)
+        body -= _hand(s, notch)
     # Top-loaded well for the picture and its film, open at the deck face.
     body -= pad(0, d.window_y, floor, d.window_w, d.window_d, 0.3, d.recess_depth + 1)
     noses = []
