@@ -70,17 +70,18 @@ The cassette is two volumes like a key: the upper band and the six noses in
 Lipstick Red, the lower body in Jet Black. White and yellow accent variants
 are in `variants/`. Keep the volumes together as one object.
 
-After printing, drop the printed label and a transparent film of the same size — each about
-93.6 × 41.6 mm — into the ≈ 94 × 42 × 1 mm recess on the deck face. Three noses
-per long side, in columns at ±30 mm and the centre, overhang the opening and
-clamp the stack; their 45° wedges print without support and double as
-lead-ins. The walls stay smooth: the TPU surround's cams grip the body by
-friction, so the cassette is held by preload, not by notches. No pane, wiper,
-pusher or adhesive is involved.
+After printing, seal the printed picture in an 86 × 54 mm laminating pouch
+(2 × 125 µm; cut the print to the pouch's inner window — measure your pouch)
+and drop the pouch into the ≈ 87 × 55 × 1 mm recess on the deck face. Three
+noses per long side, in columns at ±30 mm and the centre, overhang the
+opening and clamp the pouch; their 45° wedges print without support and
+double as lead-ins. The walls stay smooth: the TPU surround's cams grip the
+body by friction, so the cassette is held by preload, not by notches. No
+pane, wiper, pusher or adhesive is involved.
 
 The stored pause sits before the first layer above 2.05 mm at any layer
-height. Each further cassette needs one printed body, one shoe, a tag, a
-label and a film.
+height. Each further cassette needs one printed body, one shoe, a tag and
+a laminated picture.
 
 See the [assembly and bench checks](https://github.com/lipkau/kids-jukebox/blob/main/docs/concept-b-sundae.md)
 before use. Keep the prototype away from children.

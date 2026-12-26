@@ -55,9 +55,6 @@ def cassette_layers(d: Deck):
     body -= pin(0, 0, d.sticker_skin, d.sticker_d + 2 * d.sticker_clearance, d.sticker_depth)
     # The separate shoe sinks shoe_tenon mm into a matching pocket.
     body -= pad(0, d.shoe_y, -0.5, d.shoe_w, d.shoe_d, 3, d.shoe_tenon + 0.5)
-    # The thick edge also reads as the cassette's head block from above. Only
-    # the 1.2 mm skin is cut now; the frame that made it a port is gone.
-    body -= pad(0, -22.5, d.tape_h - 1.2, 69, 11, 3, 1.2)
     for s in (-1, 1):
         body -= pin(s * 42, -22.5, d.tape_h - 1.6, 5.2, 1.6)
     # Clearance pockets for the surround's registration teeth at the front.
@@ -109,10 +106,17 @@ def shoe_part(d: Deck):
 def label_parts(d):
     floor = d.tape_h - d.recess_depth
     y = d.window_y + d.tape_y
-    w, dd = d.window_w - 0.4, d.window_d - 0.4
+    # The laminated picture: one pouch stack, the print sealed inside.
     return {
-        "film": Pos(0, y, d.seat + floor + d.card + 0.1) * Box(w, dd, 0.2),
-        "paper_label": pad(0, y, d.seat + floor, w, dd, 2, d.card),
+        "label_pouch": pad(
+            0,
+            y,
+            d.seat + floor,
+            d.window_w - 2 * d.pouch_clear,
+            d.window_d - 2 * d.pouch_clear,
+            0.3,
+            0.4,
+        ),
         "sticker": pin(
             0,
             d.tape_y,

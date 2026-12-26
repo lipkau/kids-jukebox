@@ -43,8 +43,7 @@ VARIANTS = {SMALL_HOLE_TRAY: "tray", **dict.fromkeys(NOSE_VARIANTS, "cassette")}
 KEY_TOOLS = {name: p.tools for name, p in PRINTS.items() if len(p.tools) > 1}
 COLOURS = {
     **{name: p.colour for name, p in PRINTS.items()},
-    "film": "#DDE7E8",
-    "paper_label": "#FFF1D2",
+    "label_pouch": "#FFF1D2",
     "controller": "#184438",
     "reader": "#C32B20",
     "sticker": "#EBBD69",

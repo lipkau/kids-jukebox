@@ -127,13 +127,14 @@ Nach dem Druck den Zapfen mit leichtem Druck in die passende Tasche im
 Korpusboden einpressen, bis er bündig sitzt — Presssitz ohne Kleber.
 Der Schuh arretiert die Cassette zugleich in der Nut des Players.
 
-Nach dem Druck Ausdruck und transparente Folie gleicher Größe — je ca.
-93,6 × 41,6 mm — von oben in die rund 94 × 42 × 1 mm tiefe Vertiefung auf
-der Kassettendecke legen. Sechs Nasen, drei je Längsseite in einer
-Flucht, ragen über die Öffnung und klemmen den Stapel. Ihre 45°-Keile
-drucken ohne Stützmaterial und dienen als Einführschrägen. Die Wände
-bleiben glatt: Die TPU-Nocken des Einsatzes klemmen den Korpus per
-Reibung. Keine Scheibe, kein Wiper, kein Pusher und kein Kleber.
+Nach dem Druck den Ausdruck in eine Laminierfolie 86 × 54 mm (2 × 125 µm)
+einsiegeln — den Ausdruck auf das innere Fenster der Folie zuschneiden,
+Folienmaß nachmessen — und die Folie von oben in die rund 87 × 55 × 1 mm
+tiefe Vertiefung auf der Kassettendecke legen. Sechs Nasen, drei je
+Längsseite in einer Flucht, ragen über die Öffnung und klemmen die Folie.
+Ihre 45°-Keile drucken ohne Stützmaterial und dienen als Einführschrägen.
+Die Wände bleiben glatt: Die TPU-Nocken des Einsatzes klemmen den Korpus
+per Reibung. Keine Scheibe, kein Wiper, kein Pusher und kein Kleber.
 
 Oberes Band und Nasen bilden das erste Farbvolumen (Default Lipstick
 Rot, Werkzeug 3), Korpus und Schuh das zweite (Jet Black, Werkzeug 6).

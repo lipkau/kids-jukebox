@@ -33,6 +33,11 @@ now bite the smooth wall (0.45 mm = bulge − gap) instead of seating in
 notches; the cassette is held by preload. The bench tests cover insertion,
 extraction force and orientation mistakes as before.
 
+The picture window follows the laminating pouch: the recess becomes
+87 x 55 mm - the 86 x 54 mm pouch plus 0.5 mm per side - re-centred on the
+body. The vestigial head-block skin cut is removed; it lay under the loaded
+pouch anyway, and the enlarged window would have intersected it.
+
 The colour split moves to the top fillet tangent: upper band and noses in one
 tool (default Lipstick Red, tool 3), lower body and shoe in another (default
 Jet Black, tool 6). The split line lies on a tangent surface, so neither band

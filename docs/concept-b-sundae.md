@@ -49,7 +49,7 @@ in December 2026. Check the delivered boards against their drawings before print
 | 1                   | Micro-USB data cable, 1 m                                                                                                                                      | [BerryBase](https://www.berrybase.de/en/official-raspberry-pi-micro-usb-cable-black-1.0m)                                                                                                                | Flash the ESP32. A charge-only cable will not connect                                                                |
 | 1 sheet             | SBR solid rubber, 2 mm, about 65 Shore A, self-adhesive one side, 200 × 300 mm                                                                                 | [fugendichtband24](https://www.fugendichtband24.de/SBR-Vollgummimatte-2mm-Staerke-0-5m-x-0-5m-einseitig-selbstklebend-ca-65-Shore.htm), the 200 × 300 mm variant on the page                             | Four grip strips per player over the shell screws. One sheet makes about eight sets                                  |
 | Per cassette        | Ø25 mm NTAG213 NFC sticker, up to 0.4 mm thick                                                                                                                 | [nfc.supply](https://nfc.supply/de/p/2)                                                                                                                                                                  | Non-metallic, in a closed Ø27 × 1 mm pocket                                                                          |
-| Per cassette        | Clear film, acetate or PET, about 0.2 mm thick, cut to 93.6 × 41.6 mm                                                                                          | Any office supplier; cut from A4 sheets                                                                                                                                                    | Same size as the label. The noses clamp it over the picture; no adhesive                                            |
+| Per cassette        | Laminating pouch 86 × 54 mm, 2 × 125 µm                                                                                                                        | Any office supplier; card-format pouches                                                                                                                                                    | The print is sealed inside; the noses clamp the pouch; no adhesive                                                    |
 | 1 pack              | White 120 g/m² A4 paper, laser and inkjet, 250 sheets                                                                                                          | [office-discount](https://www.office-discount.de/plano-kopierpapier-215673)                                                                                                                              | Five labels per sheet. 120–150 g/m² all fit                                                                          |
 
 For 30 cassettes, order 30 tags, 30 labels and enough film for 30. The red
@@ -249,8 +249,9 @@ the matching tray and well floor.
 
 ![The picture and film clamped under the six noses on the cassette deck](images/concept-b/label.jpg)
 
-Use the [A4 sheet](labels/Sundae-labels.pdf) or edit the [single label](../cad/sundae/label.svg).
-Check the 50 mm scale line on the sheet before trimming.
+The [A4 sheet](labels/Sundae-labels.pdf) and the [single label](../cad/sundae/label.svg) carry the
+artwork at the old 93.6 × 41.6 mm size. The picture now goes into a laminating pouch: scale the
+artwork to your pouch's inner window — measure the seal border — before printing.
 
 `cassette.3mf` stores one pause. Open the file with
 **File › Open project** or choose **Open as project** when you drop it onto
@@ -267,13 +268,13 @@ Check that the pause appears on the layer slider in Preview.
    bridge over the pocket and check the tag after cooling. Press the shoe's
    tenon into the pocket in the body's bottom until flush; the friction fit
    holds, no glue.
-2. **Load.** Print the label on 120–150 g/m² white card at actual size and
-   trim it to 93.6 × 41.6 mm. Cut a film of the same size from clear acetate
-   or PET. Drop the label and the film into the ≈ 94 × 42 × 1 mm recess on
+2. **Load.** Print the picture on 120–150 g/m² white card, trimmed to the
+   inner window of an 86 × 54 mm laminating pouch (measure your pouch's seal
+   border), and seal it. Drop the pouch into the ≈ 87 × 55 × 1 mm recess on
    the deck, picture up. The six noses — three per long side in columns —
-   overhang the opening and clamp the stack. Their 45° wedges are lead-ins
-   and block tools from reaching the stack.
-3. For a change, take the cassette away from the child. Lift the stack out
+   overhang the opening and clamp the pouch. Their 45° wedges are lead-ins
+   and block tools from reaching it.
+3. For a change, take the cassette away from the child. Lift the pouch out
    at a nose. Replace the print and reassign the same UID to the new
    playlist in Home Assistant. The artwork carries no data.
 

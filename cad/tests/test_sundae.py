@@ -60,7 +60,7 @@ def test_solids_and_assembly(parts):
                 assert overlap(p, disc) == pytest.approx(disc.volume)
     conflicts = []
     for first, second in combinations(parts, 2):
-        if {first, second} in PRESS_FITS or {first, second} == {"cassette", "film"}:
+        if {first, second} in PRESS_FITS:
             # the noses are meant to press the film; see test_stack_clamps_under_the_noses
             continue
         a, b = bounds[first], bounds[second]
@@ -283,12 +283,11 @@ def test_recess_clamps_a_stack(d=SIZE):
 
 
 def test_stack_clamps_under_the_noses(parts):
-    paper, film, cassette = parts["paper_label"], parts["film"], parts["cassette"]
-    assert overlap(paper, cassette) < 1e-5  # the picture drops in cleanly
-    # the film is preloaded by the noses, softly and over a real area
-    assert 0 < overlap(film, cassette) < 30
-    raised = Pos(0, 0, 0.4) * film  # a toddler pulls
-    assert overlap(raised, cassette) > 5  # six noses catch it
+    pouch, cassette = parts["label_pouch"], parts["cassette"]
+    assert overlap(pouch, cassette) < 1e-5  # the pouch drops in cleanly
+    raised = Pos(0, 0, 0.4) * pouch  # a toddler pulls
+    # the wedge roots at the recess floor, so the catch grows with the lift
+    assert overlap(raised, cassette) > 2  # six noses engage the pouch edge
 
 
 def test_noses_slope_at_45(parts):
