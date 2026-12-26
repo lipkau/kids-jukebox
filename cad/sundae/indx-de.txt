@@ -31,7 +31,7 @@ neu zuordnen. Vor dem Druck die Vorschau nach Werkzeug prüfen.
     https://www.prusa3d.com/de/produkt/prusament-petg-ocean-blue-1kg/
 
 3 · Prusament PETG Lipstick Red
-    Kappe für Play/Pause und Cassette-Korpus
+    Kappe für Play/Pause; oberes Band und Nasen der Cassette
     https://www.prusa3d.com/de/produkt/prusament-petg-lipstick-red-1kg/
 
 4 · Prusament PETG Signal White
@@ -43,8 +43,8 @@ neu zuordnen. Vor dem Druck die Vorschau nach Werkzeug prüfen.
     https://www.prusa3d.com/de/produkt/prusament-tpu-95a-jet-black-500g-nfc/
 
 6 · Prusament PETG Jet Black
-    Nasen der Cassette (Default); die Varianten nutzen die Plätze 4
-    (Signal White) bzw. 1 (Mango Yellow)
+    Unterer Korpus und Schuh der Cassette; die Varianten tauschen das
+    obere Band gegen die Plätze 4 (Signal White) bzw. 1 (Mango Yellow)
     https://www.prusa3d.com/de/produkt/prusament-petg-jet-black-1kg/
 
 Der Einsatz ist auf den Entwurfsbildern dunkelpetrol und wird
@@ -112,26 +112,32 @@ KASSETTE · ein Teil, oben beladbar
 02_Teile/PETG/cassette.3mf über Datei › Projekt öffnen laden oder beim
 Hineinziehen „Als Projekt öffnen" wählen. Nur dann übernimmt PrusaSlicer
 die Pause. Die eigenen Drucker- und Filamentprofile bleiben aktiv. Die
-Pause in der Vorschau prüfen. Die Cassette wird aufrecht gedruckt; sie
-besteht aus einem einzigen Teil — ohne Rahmen und ohne Kleber.
+Pause in der Vorschau prüfen. Der Kassetten-Korpus wird mit der offenen
+Seite nach oben gedruckt — ohne Fuß, denn der Schuh ist ein eigenes Teil.
 
-Der Druck hält nach 5,2 mm an, sobald die 2 mm starke Bodenhaut über dem
-Fuß fertig ist. Düse wegparken. Einen NFC-Aufkleber Ø25 mm, höchstens
-0,4 mm dick, flach in die Ø27 × 1 mm große Aussparung am Boden legen und
-erst fortsetzen, wenn er liegt; die Folgeschichten schließen ihn ein.
+Der Druck hält nach 2,05 mm an, sobald die 2 mm starke Bodenhaut fertig
+ist. Düse wegparken. Einen NFC-Aufkleber Ø25 mm, höchstens 0,4 mm dick,
+flach in die Ø27 × 1 mm große Aussparung am Boden legen und erst
+fortsetzen, wenn er liegt; die Folgeschichten schließen ihn ein.
 Keine Stützen in der Aussparung; die Decke darüber muss sauber brücken.
 Nach dem Abkühlen NFC testen.
 
+Den Schuh (shoe.3mf) flach neben die Cassette legen, Zapfen nach oben.
+Nach dem Druck den Zapfen mit leichtem Druck in die passende Tasche im
+Korpusboden einpressen, bis er bündig sitzt — Presssitz ohne Kleber.
+Der Schuh arretiert die Cassette zugleich in der Nut des Players.
+
 Nach dem Druck Ausdruck und transparente Folie gleicher Größe — je ca.
 93,6 × 41,6 mm — von oben in die rund 94 × 42 × 1 mm tiefe Vertiefung auf
-der Kassettendecke legen. Sechs Nasen, drei je Längsseite, ragen über die
-Öffnung und klemmen den Stapel. Ihre 45°-Flächen drucken ohne Stützmaterial
-und dienen als Einführschrägen. Die kleine Vertiefung neben jeder Nase
-erlaubt, den Stapel mit dem Fingernagel herauszuheben. Keine Scheibe, kein
-Wiper, kein Pusher und kein Kleber.
+der Kassettendecke legen. Sechs Nasen, drei je Längsseite in einer
+Flucht, ragen über die Öffnung und klemmen den Stapel. Ihre 45°-Keile
+drucken ohne Stützmaterial und dienen als Einführschrägen. Die Wände
+bleiben glatt: Die TPU-Nocken des Einsatzes klemmen den Korpus per
+Reibung. Keine Scheibe, kein Wiper, kein Pusher und kein Kleber.
 
-Die Nasen bilden das zweite Farbvolumen der Cassette (Default Jet Black,
-Werkzeug 6). Korpus und Nasen bleiben als ein Objekt zusammen.
+Oberes Band und Nasen bilden das erste Farbvolumen (Default Lipstick
+Rot, Werkzeug 3), Korpus und Schuh das zweite (Jet Black, Werkzeug 6).
+Alle Volumen bleiben als ein Objekt zusammen.
 
 Die 3MF-Dateien enthalten keine Maschinenprofile und keine G-Codes.
 Der Vergleich oben beruht auf einer Simulation mit acht Werkzeugplätzen.

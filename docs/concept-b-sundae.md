@@ -72,7 +72,8 @@ pin headers, so desolder or cut them off before assembly.
 Keep the four PETG colours loaded and use tool 5 for **Prusament TPU 95A Jet Black**.
 The cassette surround shown in dark teal in the renders will print black.
 The [eight-tool INDX](https://www.prusa3d.com/product/prusa-core-one-l-indx-8-tool/) can leave slots 7–8 free. The standard
-cassette uses tool 6 for its six noses; the optional
+cassette prints its upper band and noses in tool 3 and its body and shoe in
+tool 6; the optional
 [light trial](#playpause-light-trial) needs no slot beyond that. Each 3MF in
 `concept-b-indx` includes the suggested tool assignments and material swatches.
 Select the printer and filament profiles yourself. Check the tool numbers in
@@ -83,10 +84,10 @@ its original single-part files and two-tool key assignments.
 | ---- | --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | -------- |
 | 1    | [PETG Mango Yellow](https://www.prusa3d.com/de/produkt/prusament-petg-mango-yellow-1kg/)      | Previous and Next caps, all three `*_plate` switch plates                           | ~24.4 g  |
 | 2    | [PETG Ocean Blue](https://www.prusa3d.com/de/produkt/prusament-petg-ocean-blue-1kg/)          | Skip symbols, **one** tray, `floor`, all three `*_stop` travel stops                | ~319 g   |
-| 3    | [PETG Lipstick Red](https://www.prusa3d.com/de/produkt/prusament-petg-lipstick-red-1kg/)      | Play/Pause cap and the cassette body                                                | ~70 g    |
+| 3    | [PETG Lipstick Red](https://www.prusa3d.com/de/produkt/prusament-petg-lipstick-red-1kg/)      | Play/Pause cap, cassette upper band and noses                                       | ~70 g    |
 | 4    | [PETG Signal White](https://www.prusa3d.com/de/produkt/prusament-petg-signal-white-1kg/)      | Play/Pause symbol, `cover`, `esp_clamp` and `jack_bridge`                           | ~147 g   |
 | 5    | [TPU 95A Jet Black](https://www.prusa3d.com/de/produkt/prusament-tpu-95a-jet-black-500g-nfc/) | `surround`, separately from PETG                                                     | ~21 g    |
-| 6    | [PETG Jet Black](https://www.prusa3d.com/de/produkt/prusament-petg-jet-black-1kg/)            | The cassette's six noses (default accent; the variants reuse tools 4 and 1)         | ~5 g     |
+| 6    | [PETG Jet Black](https://www.prusa3d.com/de/produkt/prusament-petg-jet-black-1kg/)            | Cassette lower body and shoe; the variants swap the upper band to tools 4 and 1     | ~5 g     |
 
 Each wildcard covers `previous`, `play_pause` and `next`. The TPU part
 stays replaceable. Use the [Prusament TPU 95A guide](https://help.prusa3d.com/article/prusament-tpu-95a-material-guide_899653)
@@ -102,8 +103,9 @@ and stops and 20% elsewhere. They were sliced in PrusaSlicer 2.9.2 with
 Allow extra for loading, purging, supports, brims and failed prints.
 A single 25 g yellow sample leaves little margin for the three plates.
 Use a second sample or print the hidden plates in another PETG colour.
-Each additional cassette body takes about 55 g of red PETG plus a few grams of
-accent for the noses, so 30 cassettes need two 1 kg spools.
+Each additional cassette takes about 55 g of Jet Black PETG for body and shoe
+plus a few grams of accent for the upper band and noses, so 30 cassettes need
+two 1 kg spools.
 
 The selections approximate the design using [Prusa’s measured colours](https://help.prusa3d.com/article/hueforge-filament-transparency-values-and-hexcodes_762314).
 Lipstick Red is darker than the design red and Signal White is cooler than
@@ -143,7 +145,7 @@ pocket. Pilot the fit on one outer key module and one cassette first.
 | tray, cover                | Ocean Blue PETG bottom down, Signal White PETG face down      | Jack bore, posts and 3.2 mm grille bridges. Four 1.2 mm strip recesses underneath, their 16 mm ceilings bridged flat |
 | floor                      | Rigid dark PETG, tape side down                               | 12.6 mm bridge and four locating tabs underneath                                                                     |
 | surround                   | 95A TPU, flange down                                          | Four guide ramps and clear 1.8 mm slots behind the bows                                                              |
-| cassette                   | Lipstick Red PETG, upright on its shoe; noses in the accent    | One piece, no glue. Pauses at 5.2 mm for the NFC tag. Keep the noses and the recess clear                           |
+| cassette                   | Jet Black PETG bottom down; upper band and noses in the accent | Body plus separate press-fit shoe, no glue. Pauses at 2.05 mm for the NFC tag. Keep the noses and the recess clear  |
 | previous, play_pause, next | PETG, flanges down                                            | See the two-colour instructions below                                                                                |
 | three plates, three stops  | Solid PETG, flat backs down                                   | Square cutouts 14.1 mm. Verify all switch clips engage                                                               |
 | esp_clamp, jack_bridge     | PETG, strap flat and fork upside down                        | Bridge the 2.6 mm channels. Keep the crush ribs crisp                                                                |
@@ -238,12 +240,12 @@ to cream at 13.2 mm, after the 13 mm face. Check the last three layers before pr
 
 ![Thick shoe and two orientation notches facing the matching well](images/concept-b/fit.jpg)
 
-The cassette is one piece, printed upright on its shoe — no frame, no glue
-([ADR 0027](adr/0027-sundae-cassette-top-load.md)). The Ø27 × 1 mm pocket for a
-Ø25 mm NFC sticker sits in the floor, 53 mm from either side and 33 mm from
-either end, with a 2 mm skin between the sticker and the bed. The reader sits
-0.2 mm higher to keep the far face of the tag 5.6 mm above the PCB. Use the
-matching tray and well floor.
+The cassette is one printed body plus its separate shoe — no frame, no glue
+([ADR 0027](adr/0027-sundae-cassette-top-load.md)). The body prints
+bottom-down, so the Ø27 × 1 mm pocket for a Ø25 mm NFC sticker sits in the
+floor 2 mm above the bed, with the shoe's tenon pocket beside it. The reader
+sits 0.2 mm higher to keep the far face of the tag 5.6 mm above the PCB. Use
+the matching tray and well floor.
 
 ![The picture and film clamped under the six noses on the cassette deck](images/concept-b/label.jpg)
 
@@ -256,32 +258,35 @@ PrusaSlicer. Importing, or loading the geometry only, discards the pause. The fi
 a printer, print or filament profile, so your selected profiles stay active.
 Check that the pause appears on the layer slider in Preview.
 
-1. **Body.** Print `cassette` upright on its shoe. The six noses and the
-   pocket ceiling print as 45° faces and short bridges without support.
-   Check the bridges on a test print first. The print **pauses after
-   5.2 mm**, once the 2 mm floor skin is complete. Park the nozzle clear and
-   stick the tag flat into the pocket in the floor, then resume; the
-   following layers close the tag in. Inspect the bridge over the pocket and
-   check the tag after cooling.
+1. **Body.** Print `cassette` bottom-down and `shoe` flat beside it, tenon
+   up. The six noses and the pocket ceiling print as 45° faces and short
+   bridges without support. Check the bridges on a test print first. The
+   print **pauses after 2.05 mm**, once the 2 mm floor skin is complete.
+   Park the nozzle clear and stick the tag flat into the pocket in the
+   floor, then resume; the following layers close the tag in. Inspect the
+   bridge over the pocket and check the tag after cooling. Press the shoe's
+   tenon into the pocket in the body's bottom until flush; the friction fit
+   holds, no glue.
 2. **Load.** Print the label on 120–150 g/m² white card at actual size and
    trim it to 93.6 × 41.6 mm. Cut a film of the same size from clear acetate
    or PET. Drop the label and the film into the ≈ 94 × 42 × 1 mm recess on
-   the deck, picture up. The six noses — three per long side — overhang the
-   opening and clamp the stack by snap. Their 45° faces are lead-ins and
-   block tools from reaching the stack.
+   the deck, picture up. The six noses — three per long side in columns —
+   overhang the opening and clamp the stack. Their 45° wedges are lead-ins
+   and block tools from reaching the stack.
 3. For a change, take the cassette away from the child. Lift the stack out
-   at the small relief beside a nose with a fingernail. Replace the print
-   and reassign the same UID to the new playlist in Home Assistant. The
-   artwork carries no data.
+   at a nose. Replace the print and reassign the same UID to the new
+   playlist in Home Assistant. The artwork carries no data.
 
-The 68 mm wide shoe adds 3.2 mm to the 16 mm body at the head end. Two keys
-in the surround enter reliefs beside it. The 2.4 mm bevel guides the cassette
-at the corners and ends. It narrows to 1 mm over each spring to preserve the
-flexible wall. Four short side guides narrow the clearance from 0.8 mm to
-0.4 mm per side. Each has a 2 mm high, 45° ramp with 0.6 mm rounds. These are
-part of the replaceable surround. Backwards, the shoe
-hits the floor. Picture down, the deck hits the two keys in either direction.
-Both mistakes leave the cassette visibly high. Lift it out without forcing it.
+The 68 × 11 mm shoe prints separately and presses into a 2 mm pocket in the
+body's bottom; its 3.2 mm protrusion keys the cassette into the player's
+trench. Two keys in the surround enter reliefs beside the shoe. The 2.4 mm
+bevel guides the cassette at the corners and ends. It narrows to 1 mm over
+each spring to preserve the flexible wall. Four short side guides narrow the
+clearance from 0.8 mm to 0.4 mm per side. Each has a 2 mm high, 45° ramp with
+0.6 mm rounds. These are part of the replaceable surround. Backwards, the
+shoe hits the floor. Picture down, the deck hits the two keys in either
+direction. Both mistakes leave the cassette visibly high. Lift it out without
+forcing it.
 This is a mechanical orientation cue. An NFC field can also read a hovering
 or reversed tag. Have Home Assistant wait for Play before starting playback.
 

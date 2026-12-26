@@ -2,7 +2,10 @@
 
 Status: Concept B prototype, 2026-12-25. Extends [ADR 0014](0014-sundae-cassette.md)
 and [ADR 0012](0012-reusable-media.md). Supersedes the glued joint and the
-side-fed card of [ADR 0023](0023-sundae-cassette-joint.md).
+side-fed card of [ADR 0023](0023-sundae-cassette-joint.md). Superseded in
+part by [ADR 0028](0028-sundae-cassette-bottom-down-shoe.md): the upright
+one-piece orientation, the nose reliefs, the notch-seated detents and the
+body-versus-noses colour split are amended there; the top-load decision stands.
 
 ## Decision
 

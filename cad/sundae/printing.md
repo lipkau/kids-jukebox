@@ -55,25 +55,32 @@ The suggested Prusament colour and amount for every part are in the guide's
 
 ## Cassette: tag, picture and film
 
-**Print `PETG/cassette.3mf` upright and as one piece — there is no frame and no glue.**
-It pauses after 5.2 mm, once the 2 mm floor skin above the foot is complete. Park the nozzle
-clear and stick a nominal Ø25 mm NFC tag, up to 0.4 mm thick, flat into the Ø27 × 1 mm pocket
-at the bottom, then resume; the following layers close the tag in. Check in Preview that there
-is **no support material inside the pocket** and that the ceiling over it bridges cleanly.
-Test the tag after cooling.
+**Print `PETG/cassette.3mf` bottom-down and the separate `PETG/shoe.3mf`
+flat beside it — the body prints without its foot, so no frame and no glue.**
+It pauses after 2.05 mm, once the 2 mm bottom skin is complete. Park the nozzle
+clear and stick a nominal Ø25 mm NFC tag, up to 0.4 mm thick, flat into the
+Ø27 × 1 mm pocket at the bottom, then resume; the following layers close the
+tag in. Check in Preview that there is **no support material inside the
+pocket** and that the ceiling over it bridges cleanly. Test the tag after
+cooling. Press the shoe's tenon into the matching pocket in the body's bottom
+until flush; the friction fit holds, no glue. The shoe keys the cassette into
+the player's trench.
 
-The cassette is two volumes like a key: the body in Lipstick Red and the six noses in an
-accent colour (Jet Black by default). White and yellow nose variants are in `variants/`.
-Keep body and noses together as one object.
+The cassette is two volumes like a key: the upper band and the six noses in
+Lipstick Red, the lower body in Jet Black. White and yellow accent variants
+are in `variants/`. Keep the volumes together as one object.
 
 After printing, drop the printed label and a transparent film of the same size — each about
-93.6 × 41.6 mm — into the ≈ 94 × 42 × 1 mm recess on the deck face. Three noses per long side
-overhang the opening and clamp the stack by snap; their 45° faces print without support and
-double as lead-ins. The small relief beside each nose lets a parent lift the stack out with a
-fingernail. No pane, wiper, pusher or adhesive is involved.
+93.6 × 41.6 mm — into the ≈ 94 × 42 × 1 mm recess on the deck face. Three noses
+per long side, in columns at ±30 mm and the centre, overhang the opening and
+clamp the stack; their 45° wedges print without support and double as
+lead-ins. The walls stay smooth: the TPU surround's cams grip the body by
+friction, so the cassette is held by preload, not by notches. No pane, wiper,
+pusher or adhesive is involved.
 
-The stored pause sits before the first layer above 5.2 mm at any layer height. Each further
-cassette needs one printed body, a tag, a label and a film.
+The stored pause sits before the first layer above 2.05 mm at any layer
+height. Each further cassette needs one printed body, one shoe, a tag, a
+label and a film.
 
 See the [assembly and bench checks](https://github.com/lipkau/kids-jukebox/blob/main/docs/concept-b-sundae.md)
 before use. Keep the prototype away from children.
