@@ -1,8 +1,8 @@
 # Sundae · printing Concept B
 
 For adult prototype testing. Each 3MF contains one bed-oriented object in millimetres. Use your own printer and filament
-profiles at 100% scale. There is no embedded G-code or profile. `cassette` and `frame` each store a pause.
-**Open both with File › Open project.** An import discards the pause.
+profiles at 100% scale. There is no embedded G-code or profile. `cassette` stores a pause.
+**Open it with File › Open project.** An import discards the pause.
 
 Start with a 0.4 mm nozzle, 0.2 mm layers including the first, four walls and five top and bottom layers.
 Allow 196 × 166 mm plus any skirt or brim. Print each file once in the material named by its folder.
@@ -38,7 +38,7 @@ your filament presets even when the file contains the design colours.
 ### Filament
 
 Choose one tray. Each set of plates or stops includes `previous`, `next` and `play_pause`.
-These general files leave tool selection to the slicer. Print `surround` and `card_wiper`
+These general files leave tool selection to the slicer. Print `surround`
 in TPU, separately from PETG and with the correct profile, and everything else in PETG.
 The suggested Prusament colour and amount for every part are in the guide's
 [five-tool table](https://github.com/lipkau/kids-jukebox/blob/main/docs/concept-b-sundae.md#five-tool-setup-for-the-complete-player).
@@ -53,22 +53,35 @@ The suggested Prusament colour and amount for every part are in the guide's
 - Check that the four 1.2 mm strip recesses under the tray print flat, with a closed lip
   around each. Their 16 mm ceilings are bridges. Reject sagging or loose strands. Self-adhesive rubber strips go in them after assembly.
 
-## NFC, pane and card
+## Cassette: tag, picture and film
 
-**Print `PETG/cassette.3mf` separately. It pauses after 10.0 mm, before the 10.2 mm bridge.**
-Park the nozzle clear. Stick a nominal Ø25 mm NFC tag up to 0.4 mm thick flat inside the central
-Ø27 × 1 mm pocket. Keep it below the rim. PrusaSlicer may warn about a long bridge. Check in Preview that
-there is **no support material inside the pocket**. It would block the sticker and be sealed inside the core.
-Verify your PETG can bridge 27 mm on a test print before embedding a tag. Test the tag after cooling.
+**Print `PETG/cassette.3mf` bottom-down and the separate `PETG/shoe.3mf`
+flat beside it — the body prints without its foot, so no frame and no glue.**
+It pauses after 2.05 mm, once the 2 mm bottom skin is complete. Park the nozzle
+clear and stick a nominal Ø25 mm NFC tag, up to 0.4 mm thick, flat into the
+Ø27 × 1 mm pocket at the bottom, then resume; the following layers close the
+tag in. Check in Preview that there is **no support material inside the
+pocket** and that the ceiling over it bridges cleanly. Test the tag after
+cooling. Press the shoe's tenon into the matching pocket in the body's bottom
+until flush; the friction fit holds, no glue. The shoe keys the cassette into
+the player's trench.
 
-**Print `PETG/frame.3mf` face down. It pauses after 3.6 mm.** Lay a square-cut 94 × 42 mm pane,
-1.4–1.5 mm thick, flat in the pocket and resume. The ledge prints over its long edges. Glue the
-frame's tongue into the core's groove with slow two-part epoxy, after pressing the TPU
-`card_wiper` into its groove beside the card exit. Slide in a 97 × 39 mm card of
-120–150 g/m² from the right. The blade of the PETG `card_pusher` pushes it back out.
+The cassette is two volumes like a key: the upper band and the six noses in
+Lipstick Red, the lower body in Jet Black. White and yellow accent variants
+are in `variants/`. Keep the volumes together as one object.
 
-The stored pause is placed before the first layer above 10.0 mm or 3.6 mm at any layer height.
-Each additional cassette needs another core, frame and `card_wiper`, a clear pane, a tag and a card.
+After printing, seal the printed picture in an 86 × 54 mm laminating pouch
+(2 × 125 µm; cut the print to the pouch's inner window — measure your pouch)
+and drop the pouch into the ≈ 87 × 55 × 1 mm recess on the deck face. Three
+noses per long side, in columns at ±30 mm and the centre, overhang the
+opening and clamp the pouch; their 45° wedges print without support and
+double as lead-ins. The walls stay smooth: the TPU surround's cams grip the
+body by friction, so the cassette is held by preload, not by notches. No
+pane, wiper, pusher or adhesive is involved.
+
+The stored pause sits before the first layer above 2.05 mm at any layer
+height. Each further cassette needs one printed body, one shoe, a tag and
+a laminated picture.
 
 See the [assembly and bench checks](https://github.com/lipkau/kids-jukebox/blob/main/docs/concept-b-sundae.md)
 before use. Keep the prototype away from children.

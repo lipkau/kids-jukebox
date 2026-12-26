@@ -77,10 +77,16 @@ class Deck:
     sticker_thickness: float = 0.4
     sticker_skin: float = 2
     frame: float = 4
-    # Square-cut clear pane, dropped into the frame at a print pause.
-    window_w: float = 94
-    window_d: float = 42
-    window_y: float = 5
+    # The picture lives sealed in a laminating pouch (86 x 54 mm outer,
+    # 2 x 125 micron); the recess is the pouch plus 0.5 mm per side.
+    window_w: float = 87
+    window_d: float = 55
+    window_y: float = 0
+    pouch_clear: float = 0.5
+    # Top-loaded recess: picture + film drop in from above and clamp under noses.
+    recess_depth: float = 1.0
+    nose_len: float = 12.0
+
     lens: float = 1.5
     pane_clear: float = 0.1
     pane_margin: float = 0.3
@@ -104,6 +110,8 @@ class Deck:
     shoe_y: float = -25
     shoe_w: float = 68
     shoe_d: float = 11
+    # The separate shoe sinks this far into a matching pocket in the bottom.
+    shoe_tenon: float = 2.0
     relief: float = 0.6
     sink: float = 8.8
     gap: float = 0.8
@@ -235,13 +243,9 @@ class Deck:
 
     @property
     def pause(self):
-        # The cassette prints with its label face down.
-        return self.tape_h - self.frame - self.sticker_skin
-
-    @property
-    def pane_pause(self):
-        # The frame prints face down. Its ledge covers the pane above this height.
-        return self.frame - self.card_gap
+        # The cassette prints bottom-down without its shoe; the sticker lies
+        # on the floor skin, so the pause sits just above the skin top.
+        return self.sticker_skin + 0.05
 
 
 SIZE = Deck()

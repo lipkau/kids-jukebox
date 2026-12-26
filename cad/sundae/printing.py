@@ -2,7 +2,9 @@
 
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from uuid import uuid4
 from xml.etree import ElementTree as ET
+from zipfile import ZIP_DEFLATED, ZipFile
 
 import lib3mf
 import numpy as np
@@ -109,6 +111,133 @@ def export_key_3mf(destination, d, name, colours, layers):
     model.QueryWriter("3mf").WriteToFile(str(destination / f"{name}.3mf"))
 
 
+SLIC3R_URI = "http://schemas.slic3r.org/3mf/2017/06/model"
+CORE_NS = "http://schemas.microsoft.com/3dmanufacturing/core/2015/02"
+PRODUCTION_NS = "http://schemas.microsoft.com/3dmanufacturing/production/2015/06"
+
+
+def _uuid():
+    return str(uuid4())
+
+
+def export_key_3mf_xml(destination, d, name, colours, layers, tools, labels):
+    """Write a multi-volume 3MF whose volumes PrusaSlicer segments reliably.
+
+    The lib3mf property route in export_key_3mf misaligns per-triangle
+    materials on write. This mirrors the INDX plate layout that the slicer
+    reads without ambiguity: one mesh object, one material group, and the
+    volume list in the Slic3r config carrying the extruder assignments.
+    """
+    # layers is one solid list per tool (volume); a key has [cap],[symbol],
+    # the cassette has [body] and the six noses sharing the second volume.
+    if name in d.keys:
+        placement = Pos(-d.keys[name], -d.key_y, -d.key_bottom)
+    else:
+        # Drop the part to the bed, centred, like on_bed for an upright part.
+        boxes = [shape.bounding_box() for volume in layers for shape in volume]
+        low = tuple(min(getattr(b.min, axis) for b in boxes) for axis in "XYZ")
+        high = tuple(max(getattr(b.max, axis) for b in boxes) for axis in "XYZ")
+        centre = [-(lo + hi) / 2 for lo, hi in zip(low, high, strict=True)]
+        placement = Pos(centre[0], centre[1], -low[2])
+    vertices, triangles, ranges = [], [], []
+    for volume in layers:
+        start = len(triangles)
+        for shape in volume:
+            with TemporaryDirectory() as tmp:
+                stl = Path(tmp) / "layer.stl"
+                export_print_stl(placement * shape, stl)
+                _, mesh = _read_mesh(stl)
+            indices = mesh.GetTriangleIndices()
+            for triangle in indices:
+                idx = triangle.Indices
+                triangles.append(
+                    (idx[0] + len(vertices), idx[1] + len(vertices), idx[2] + len(vertices))
+                )
+            vertices += [tuple(p.Coordinates) for p in mesh.GetVertices()]
+        ranges.append((start, len(triangles)))
+    ET.register_namespace("", CORE_NS)
+    ET.register_namespace("p", PRODUCTION_NS)
+    model = ET.Element(f"{{{CORE_NS}}}model", unit="millimeter")
+    ET.SubElement(model, f"{{{CORE_NS}}}metadata", name="Title").text = name
+    pause = pauses(d).get(name)
+    if pause:
+        # Only a 3MF PrusaSlicer recognises as a project loads the stored pause.
+        ET.SubElement(model, f"{{{CORE_NS}}}metadata", name="Application").text = APPLICATION
+    resources = ET.SubElement(model, f"{{{CORE_NS}}}resources")
+    group = ET.SubElement(resources, f"{{{CORE_NS}}}basematerials", id="10")
+    for i, (colour, label) in enumerate(zip(colours, labels, strict=True)):
+        ET.SubElement(
+            group, f"{{{CORE_NS}}}base", id=str(i), name=label, displaycolor=colour + "FF"
+        )
+    obj = ET.SubElement(
+        resources,
+        f"{{{CORE_NS}}}object",
+        id="1",
+        name=name,
+        type="model",
+        pid="10",
+        **{f"{{{PRODUCTION_NS}}}UUID": _uuid()},
+    )
+    mesh = ET.SubElement(obj, f"{{{CORE_NS}}}mesh")
+    vs = ET.SubElement(mesh, f"{{{CORE_NS}}}vertices")
+    for vx, vy, vz in vertices:
+        ET.SubElement(vs, f"{{{CORE_NS}}}vertex", x=f"{vx:.6f}", y=f"{vy:.6f}", z=f"{vz:.6f}")
+    ts = ET.SubElement(mesh, f"{{{CORE_NS}}}triangles")
+    for a, b, c in triangles:
+        ET.SubElement(ts, f"{{{CORE_NS}}}triangle", v1=str(a), v2=str(b), v3=str(c), pid="10")
+    build = ET.SubElement(model, f"{{{CORE_NS}}}build", **{f"{{{PRODUCTION_NS}}}UUID": _uuid()})
+    ET.SubElement(
+        build, f"{{{CORE_NS}}}item", objectid="1", **{f"{{{PRODUCTION_NS}}}UUID": _uuid()}
+    )
+    config = ET.Element("config")
+    settings = ET.SubElement(config, "object", id="1", instances_count="1")
+    ET.SubElement(settings, "metadata", type="object", key="name", value=name)
+    for tool, (start, end), label in zip(tools, ranges, labels, strict=True):
+        volume = ET.SubElement(settings, "volume", firstid=str(start), lastid=str(end - 1))
+        ET.SubElement(volume, "metadata", type="volume", key="name", value=label)
+        ET.SubElement(volume, "metadata", type="volume", key="extruder", value=str(tool))
+    destination.mkdir(parents=True, exist_ok=True)
+    with ZipFile(destination / f"{name}.3mf", "w", ZIP_DEFLATED) as plate:
+        plate.writestr(
+            "[Content_Types].xml",
+            '<?xml version="1.0" encoding="UTF-8"?>'
+            '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+            '<Default Extension="rels"'
+            ' ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+            '<Default Extension="xml" ContentType="text/xml"/>'
+            '<Default Extension="model"'
+            ' ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/>'
+            "</Types>",
+        )
+        plate.writestr(
+            "_rels/.rels",
+            '<?xml version="1.0" encoding="UTF-8"?>'
+            '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+            '<Relationship Target="/3D/3dmodel.model" Id="rel0"'
+            ' Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/>'
+            "</Relationships>",
+        )
+        relations = (
+            '<?xml version="1.0" encoding="UTF-8"?>'
+            '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+            '<Relationship Target="/Metadata/Slic3r_PE_model.config" Id="rel1"'
+            f' Type="{SLIC3R_URI}"/>'
+        )
+        if pause:
+            relations += f'<Relationship Target="{PAUSE_FILE}" Id="rel2" Type="{SLIC3R_URI}"/>'
+        relations += "</Relationships>"
+        plate.writestr("3D/_rels/3dmodel.model.rels", relations)
+        plate.writestr(
+            "3D/3dmodel.model", ET.tostring(model, encoding="utf-8", xml_declaration=True)
+        )
+        plate.writestr(
+            "Metadata/Slic3r_PE_model.config",
+            ET.tostring(config, encoding="utf-8", xml_declaration=True),
+        )
+        if pause:
+            plate.writestr(PAUSE_FILE[1:], pause_xml(*pause))
+
+
 PAUSE_FILE = "/Metadata/Prusa_Slicer_custom_gcode_per_print_z.xml"
 # PrusaSlicer applies a stored pause only to a 3MF that it opens as a project.
 # This marks the file as one without a printer, print or filament profile.
@@ -123,7 +252,6 @@ def pauses(d):
     """
     return {
         "cassette": (d.pause + 0.05, "Insert the NFC sticker"),
-        "frame": (d.pane_pause + 0.05, "Insert the clear pane"),
     }
 
 

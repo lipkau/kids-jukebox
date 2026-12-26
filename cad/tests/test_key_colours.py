@@ -10,7 +10,7 @@ from build123d import Box
 
 from sundae.build import SIZE, export_part
 from sundae.indx import FILAMENTS, export_plates, export_single_part
-from sundae.parts import COLOURS
+from sundae.parts import COLOURS, PRINTS
 from sundae.player import key
 from sundae.printing import PAUSE_FILE, export_3mf, export_print_stl
 
@@ -57,17 +57,19 @@ def test_key_colour_volumes(key_files, name, face_z, symbol):
     ]
     volumes = config.findall("object/volume")
     assert len(volumes) == 2
+    tools = PRINTS[name].tools
     vertices = [float(v.get("z")) for v in obj.findall(".//{*}vertex")]
     triangles = obj.findall(".//{*}triangle")
     cursor = 0
     for i, volume in enumerate(volumes):
         meta = {m.get("key"): m.get("value") for m in volume.findall("metadata")}
-        assert meta["extruder"] == str(i + 1)
+        assert meta["extruder"] == str(tools[i])
         assert meta["name"].startswith(("Cap", "Symbol")[i])
         assert int(volume.get("firstid")) == cursor
         end = int(volume.get("lastid")) + 1
         faces = triangles[cursor:end]
-        assert {f.get("p1", obj.get("pindex")) for f in faces} == {str(i)}
+        # The deterministic export assigns materials by triangle range alone.
+        assert all(f.get("pid") == obj.get("pid") for f in faces)
         heights = [vertices[int(f.get(v))] for f in faces for v in ("v1", "v2", "v3")]
         limits = (0, face_z) if i == 0 else (face_z, face_z + SIZE.relief)
         assert (min(heights), max(heights)) == pytest.approx(limits)
@@ -136,12 +138,10 @@ def test_indx_preserves_registered_keys(indx_plates, key_files, filename, centre
         (
             2,
             "PETG Ocean Blue",
-            "tray tray-for-3mm-reader-holes floor previous_stop next_stop play_pause_stop"
-            " card_pusher",
+            "tray tray-for-3mm-reader-holes floor previous_stop next_stop play_pause_stop",
         ),
-        (3, "PETG Lipstick Red", "cassette frame"),
         (4, "PETG Signal White", "cover jack_bridge esp_clamp"),
-        (5, "TPU 95A Jet Black", "surround card_wiper"),
+        (5, "TPU 95A Jet Black", "surround"),
     ],
 )
 def test_indx_single_material_parts(key_files, tmp_path, tool, spool, parts):
@@ -175,7 +175,7 @@ def test_indx_single_material_parts(key_files, tmp_path, tool, spool, parts):
             assert volume.get("firstid") == "0"
             assert int(volume.get("lastid")) + 1 == len(mesh.findall(".//{*}triangle"))
             assert volume.find("metadata[@key='name']").get("value") == base.get("name")
-            assert (PAUSE_FILE[1:] in out.namelist()) == (name in ("cassette", "frame"))
+            assert PAUSE_FILE[1:] not in out.namelist()
 
 
 def vertices(root):
