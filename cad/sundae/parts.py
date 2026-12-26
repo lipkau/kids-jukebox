@@ -28,6 +28,7 @@ PRINTS = {
     "play_pause": Print("#EF5035", (3, 4)),
     "next": Print("#FBB633", (1, 2)),
     "cassette": Print("#EF5035", (3, 6)),
+    "shoe": Print("#292B2B", (6,)),
     "floor": Print("#14434A", (2,), flipped=True),
     "esp_clamp": Print("#92A5A9", (4,)),
     "jack_bridge": Print("#92A5A9", (4,), flipped=True),
@@ -36,7 +37,7 @@ PRINTS = {
 }
 # Alternatives print in place of the part they are named after.
 SMALL_HOLE_TRAY = "tray-for-3mm-reader-holes"
-# The nose pair may print in another tool; the body keeps its colour.
+# The accent (top band plus noses) may print in another tool; the body stays black.
 NOSE_VARIANTS = {"cassette-white": 4, "cassette-yellow": 1}
 VARIANTS = {SMALL_HOLE_TRAY: "tray", **dict.fromkeys(NOSE_VARIANTS, "cassette")}
 KEY_TOOLS = {name: p.tools for name, p in PRINTS.items() if len(p.tools) > 1}

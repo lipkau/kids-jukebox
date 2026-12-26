@@ -83,9 +83,8 @@ class Deck:
     window_y: float = 5
     # Top-loaded recess: picture + film drop in from above and clamp under noses.
     recess_depth: float = 1.0
-    nose_reach: float = 1.5
     nose_len: float = 12.0
-    nose_relief: float = 4.0
+
     lens: float = 1.5
     pane_clear: float = 0.1
     pane_margin: float = 0.3
@@ -109,6 +108,8 @@ class Deck:
     shoe_y: float = -25
     shoe_w: float = 68
     shoe_d: float = 11
+    # The separate shoe sinks this far into a matching pocket in the bottom.
+    shoe_tenon: float = 2.0
     relief: float = 0.6
     sink: float = 8.8
     gap: float = 0.8
@@ -240,9 +241,9 @@ class Deck:
 
     @property
     def pause(self):
-        # The cassette prints upright on its shoe; the sticker lies on the floor
-        # skin, so the pause sits at the skin top in bed coordinates.
-        return self.shoe + self.sticker_skin
+        # The cassette prints bottom-down without its shoe; the sticker lies
+        # on the floor skin, so the pause sits just above the skin top.
+        return self.sticker_skin + 0.05
 
 
 SIZE = Deck()

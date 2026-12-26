@@ -44,13 +44,13 @@ def _volumes(path):
 
 def test_package_ships_the_cassette_with_two_tools(package_dir):
     assert _volumes(package_dir / "02_Teile" / "PETG" / "cassette.3mf") == [
-        ("3", "Cassette"),
-        ("6", "Noses"),
+        ("3", "Top"),
+        ("6", "Body"),
     ]
 
 
 @pytest.mark.parametrize(
-    ("variant", "tools"), [("cassette-white", ["3", "4"]), ("cassette-yellow", ["3", "1"])]
+    ("variant", "tools"), [("cassette-white", ["4", "6"]), ("cassette-yellow", ["1", "6"])]
 )
 def test_package_ships_the_nose_variants(package_dir, variant, tools):
     path = package_dir / "03_Alternativen" / f"{variant}.3mf"

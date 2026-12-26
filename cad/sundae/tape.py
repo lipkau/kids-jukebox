@@ -45,60 +45,65 @@ def _nose_walls(d: Deck):
 
 
 def cassette_layers(d: Deck):
-    # (body, noses) in assembly pose, two print volumes whose fuse is cassette(d).
+    # Print volumes in assembly pose: lower body, upper band and noses. The
+    # band and the noses print in one colour, the lower body in another; the
+    # halves overlap 0.2 mm each side of the split so no face is shared.
     floor = d.tape_h - d.recess_depth
     body = pad(0, 0, 0, d.tape_w, d.tape_d, d.tape_r, d.tape_h)
     body = fillet(level(body, 0), 1.6)
     body = fillet(level(body, d.tape_h), d.tape_round)
     body -= pin(0, 0, d.sticker_skin, d.sticker_d + 2 * d.sticker_clearance, d.sticker_depth)
-    shoe = pad(0, d.shoe_y, -d.shoe, d.shoe_w, d.shoe_d, 3, d.shoe)
-    body += fillet(level(shoe, -d.shoe), 1.4)
-    for s in (-1, 1):
-        body -= pad(s * 40, -32, -1, 8, 10, 1, 6)
-        # Extend the cutter past the side. The two lips meet the wall 2.3 mm
-        # above and below the cam centre, clear of the lower corner round.
-        profile = Plane.XZ * Polygon((1, -4.4), (-1, -0.2), (-1, 0.2), (1, 4.4), align=None)
-        notch = Pos(d.tape_w / 2, d.detent_y, d.detent_z) * extrude(profile, 7, both=True)
-        body -= _hand(s, notch)
+    # The separate shoe sinks shoe_tenon mm into a matching pocket.
+    body -= pad(0, d.shoe_y, -0.5, d.shoe_w, d.shoe_d, 3, d.shoe_tenon + 0.5)
     # The thick edge also reads as the cassette's head block from above. Only
     # the 1.2 mm skin is cut now; the frame that made it a port is gone.
     body -= pad(0, -22.5, d.tape_h - 1.2, 69, 11, 3, 1.2)
     for s in (-1, 1):
         body -= pin(s * 42, -22.5, d.tape_h - 1.6, 5.2, 1.6)
+    # Clearance pockets for the surround's registration teeth at the front.
+    for s in (-1, 1):
+        body -= pad(s * 40, -32, -1, 8, 10, 1, 6)
     # Top-loaded well for the picture and its film, open at the deck face.
     body -= pad(0, d.window_y, floor, d.window_w, d.window_d, 0.3, d.recess_depth + 1)
-    # One fingernail relief above every nose, cut across the wall it sits on.
-    for y_wall, _ in _nose_walls(d):
-        for x in _nose_centres(d):
-            body -= pad(
-                x,
-                y_wall + (3.6 if y_wall < d.window_y else -3.6),
-                floor - 0.8,
-                d.nose_relief,
-                8.4,
-                0.6,
-                d.recess_depth + 1.8,
-            )
     noses = []
     for y_wall, inboard in _nose_walls(d):
-        z0 = floor + d.card + 0.1
+        # A 45-degree wedge rooted at the recess floor: the ramp rises from
+        # the wall to a top flush with the deck, so every layer is carried by
+        # the wall or the solid floor below and nothing needs support.
+        # The inner edge sinks 0.2 mm into the wall to fuse.
         profile = Plane.YZ * Polygon(
-            (y_wall - 0.2 * inboard, z0),
-            (y_wall + inboard * d.nose_reach, z0),
-            (y_wall + inboard * d.nose_reach, d.tape_h - 0.5),
-            (y_wall + inboard * (d.nose_reach - 0.5), d.tape_h),
+            (y_wall - 0.2 * inboard, floor),
+            (y_wall, floor),
+            (y_wall + inboard * d.recess_depth, d.tape_h),
             (y_wall - 0.2 * inboard, d.tape_h),
             align=None,
         )
         for x in _nose_centres(d):
-            noses.append(Pos(x - d.nose_len / 2, 0, 0) * extrude(profile, d.nose_len))
+            # Symmetric extrusion: the profile's winding flips with the inboard
+            # direction, so a one-sided extrude would run opposite on the two
+            # walls and stagger the noses by nose_len.
+            noses.append(Pos(x, 0, 0) * extrude(profile, d.nose_len / 2, both=True))
     pose = Pos(0, d.tape_y, d.seat)
-    return pose * body, [pose * nose for nose in noses]
+    big = Box(4 * d.tape_w, 4 * d.tape_d, 4 * d.tape_h)
+    # Split exactly at the fillet tangent: the seam line lies on a tangent
+    # surface, so neither colour band grows a ledge on the outer wall.
+    split = d.tape_h - d.tape_round
+    upper = body & (Pos(0, 0, split + 2 * d.tape_h) * big)
+    lower = body & (Pos(0, 0, split - 2 * d.tape_h) * big)
+    return pose * lower, pose * upper, [pose * nose for nose in noses]
 
 
 def cassette(d: Deck):
-    body, noses = cassette_layers(d)
-    return body.fuse(*noses).clean()
+    lower, upper, noses = cassette_layers(d)
+    return lower.fuse(upper, *noses).clean()
+
+
+def shoe_part(d: Deck):
+    # A separate part printed flat beside the cassette, tenon up. The top
+    # 2 mm sink into the cassette's bottom pocket; the rest keys the cassette
+    # into the player's trench.
+    a = pad(0, 0, 0, d.shoe_w, d.shoe_d, 3, d.shoe + d.shoe_tenon)
+    return chamfer(level(a, d.shoe + d.shoe_tenon), 0.5)
 
 
 def label_parts(d):

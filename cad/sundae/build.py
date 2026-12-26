@@ -30,6 +30,7 @@ def printed(d: Deck):
         "surround": tape.surround(d),
         "floor": tape.floor(d),
         "cassette": tape.cassette(d),
+        "shoe": Pos(0, d.tape_y + d.shoe_y, d.seat - d.shoe) * tape.shoe_part(d),
         "esp_clamp": hardware.esp_clamp(d),
         "jack_bridge": hardware.jack_bridge(d),
     }
@@ -96,19 +97,19 @@ def _volumes(name):
         contrast = "#FFEFCF" if name == "play_pause" else "#153644"
         cap, mark = player.key_layers(SIZE, SIZE.keys[name])
         return ([cap], [mark]), (COLOURS[name], contrast), ("Cap", "Symbol")
-    body, noses = tape.cassette_layers(SIZE)
+    lower, upper, noses = tape.cassette_layers(SIZE)
     return (
         (
-            [body],
-            list(noses),
+            [upper, *noses],
+            [lower],
         ),
         (
             COLOURS[name],
             FILAMENTS[PRINTS[name].tools[1]][1],
         ),
         (
-            "Cassette",
-            "Noses",
+            "Top",
+            "Body",
         ),
     )
 
@@ -157,16 +158,16 @@ def build(out: Path):
         alternative.with_suffix(".step"),
         models / "variants",
     )
-    # The noses may print in another tool; the body keeps its colour.
-    layers, (body_colour, _nose), labels = _volumes("cassette")
-    for variant, nose_tool in NOSE_VARIANTS.items():
+    # The accent (top band plus noses) may print in another tool; the body stays black.
+    layers, (top_colour, bottom_colour), labels = _volumes("cassette")
+    for variant, accent_tool in NOSE_VARIANTS.items():
         export_key_3mf_xml(
             models / "variants",
             SIZE,
             variant,
-            (body_colour, FILAMENTS[nose_tool][1]),
+            (FILAMENTS[accent_tool][1], bottom_colour),
             layers,
-            (PRINTS["cassette"].tools[0], nose_tool),
+            (accent_tool, PRINTS["cassette"].tools[1]),
             labels,
         )
     shutil.copyfile(Path(__file__).with_name("printing.md"), models / "README.md")
