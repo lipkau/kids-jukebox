@@ -29,14 +29,13 @@ def printed(d: Deck):
         "cover": player.cover(d),
         "surround": tape.surround(d),
         "floor": tape.floor(d),
+        "seat_shoe_plate": seat.plate(d),
+        "seat_shoe_button": seat.button(d),
         "cassette": tape.cassette(d),
         "shoe": Pos(0, d.tape_y + d.shoe_y, d.seat - d.shoe) * tape.shoe_part(d),
         "esp_clamp": hardware.esp_clamp(d),
         "jack_bridge": hardware.jack_bridge(d),
     }
-    for name, contact in d.contacts.items():
-        items[f"seat_{name}_plate"] = seat.plate(d, *contact)
-        items[f"seat_{name}_button"] = seat.button(d, *contact)
     for name, x in d.keys.items():
         items[name] = player.key(d, x)
         items[name + "_plate"] = transport.plate(d, x)
@@ -58,7 +57,7 @@ def hardware_parts(d: Deck):
         "jack": hardware.jack(d),
         "plug": hardware.plug(d),
         **tape.label_parts(d),
-        **{f"mx_seat_{name}": seat.switch(d, *contact) for name, contact in d.contacts.items()},
+        "mx_seat_shoe": seat.switch(d),
     }
     for name, x in d.keys.items():
         items[f"connector_{name}"] = transport.connector(d, x)

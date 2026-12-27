@@ -62,7 +62,8 @@ class Deck:
     reader_d: float = 40.4
     reader_hole_d: float = 5
     reader_pin_d: float = 4.4
-    reader_shift: float = 5
+    reader_shift: float = 18
+    sticker_shift: float = 15
     reader_clear: float = 0.6
     # Face-up cassette and its drop pocket.
     tape_y: float = 24
@@ -106,10 +107,13 @@ class Deck:
     groove_depth: float = 2.8
     tongue_clear: float = 0.2
     tongue_h: float = 2.4
-    shoe: float = 3.2
-    shoe_y: float = -25
-    shoe_w: float = 68
-    shoe_d: float = 11
+    shoe: float = 9
+    shoe_y: float = -13.5
+    shoe_w: float = 78
+    shoe_d: float = 16
+    shoe_lead: float = 2
+    shoe_clear: float = 0.5
+    trench_lead: float = 1.4
     # The separate shoe sinks this far into a matching pocket in the bottom.
     shoe_tenon: float = 2.0
     relief: float = 0.6
@@ -170,22 +174,17 @@ class Deck:
     screw_y: float = 13
     button_d: float = 6
     button_flange: float = 1.6
-    seat_stroke: float = 2.6
+    seat_stroke: float = 2.2
     trench_gap: float = 0.4
 
     @property
-    def contacts(self):
-        # The shoe stops above the trench floor. Its button needs that extra reach.
-        return {
-            "left": (-38, self.tape_y + 11, self.seat, self.seat_stroke),
-            "right": (38, self.tape_y + 11, self.seat, self.seat_stroke),
-            "shoe": (
-                0,
-                self.tape_y + self.shoe_y,
-                self.seat - self.shoe - self.trench_gap,
-                self.seat_stroke,
-            ),
-        }
+    def contact_y(self):
+        # Keep the button on the flat sole, close to the cassette centre.
+        return self.tape_y + self.shoe_y + 1.5
+
+    @property
+    def trench_z(self):
+        return self.seat - self.shoe - self.trench_gap
 
     # Optional Play/Pause bench trial. Keep the four contact pads and outer flange.
     strip_length: float = 14
@@ -251,7 +250,7 @@ class Deck:
         return [
             (side * (self.pier_x + 1 - self.pier_arm), self.tape_y + offset, end)
             for side in (-1, 1)
-            for end, offset in ((-1, -13), (1, 25))
+            for end, offset in ((-1, 4), (1, 25))
         ]
 
     @property

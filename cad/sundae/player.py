@@ -135,9 +135,8 @@ def tray(d: Deck):
     for x in d.keys.values():
         part += plinth(d, x)
         part += connector_cradle(d, x)
-    for contact in d.contacts.values():
-        for rail in seat.support(d, *contact):
-            part += rail
+    for rail in seat.support(d):
+        part += rail
     return part.cut(*mat_recesses(d))
 
 

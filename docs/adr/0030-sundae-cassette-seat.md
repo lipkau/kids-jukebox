@@ -3,6 +3,8 @@
 Status: Concept B bench prototype.
 Extends [explicit Play](0011-explicit-play.md) and [the cassette guides](0017-sundae-service.md).
 
+Superseded by [ADR 0031](0031-sundae-guided-shoe.md).
+
 ## Decision
 
 Use the keyed shoe at the front and two separated points near the back to press three captive plungers.

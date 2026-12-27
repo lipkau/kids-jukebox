@@ -45,8 +45,9 @@ The suggested Prusament colour and amount for every part are in the guide's
 
 ## Mounts and flexible parts
 
-- Print the three `seat_*_button` parts flange down and the three single-hole seating plates flat, all solid PETG.
-  Keep the longer shoe button separate and verify each flange stays behind the floor.
+- Print `seat_shoe_button` flange down and `seat_shoe_plate` flat in solid PETG.
+  Check the 17 mm bridge and the plunger hole in the floor.
+  The flange must stay captive under the floor and the button must return freely.
 - Keep the four square holes in each transport plate clear. They take snap-in **CHERRY MX2A-11NN** switches.
   No crossbars, glue or Omron sockets. Print a plate and its matching stop first and verify all four clips seat.
 - Check the six tray tongues at the case seam, both braced reader supports,
@@ -65,8 +66,9 @@ clear and stick a nominal Ø25 mm NFC tag, up to 0.4 mm thick, flat into the
 tag in. Check in Preview that there is **no support material inside the
 pocket** and that the ceiling over it bridges cleanly. Test the tag after
 cooling. Press the shoe's tenon into the matching pocket in the body's bottom
-until flush; the friction fit holds, no glue. The shoe keys the cassette into
-the player's trench.
+until flush and reject a loose fit.
+The 78 × 16 mm shoe projects 9 mm below the body.
+Use the matching tray, floor, button and cassette with the rearward NFC pocket.
 
 The cassette is two volumes like a key: the upper band and the six noses in
 Lipstick Red, the lower body in Jet Black. White and yellow accent variants

@@ -22,7 +22,7 @@ neu zuordnen. Vor dem Druck die Vorschau nach Werkzeug prüfen.
 1 · Prusament PETG Mango Yellow
     Kappen für Zurück und Weiter
     previous_plate, play_pause_plate, next_plate
-    Je drei seat_*_plate und seat_*_button für die Kassettenerkennung
+    seat_shoe_plate und seat_shoe_button für die Kassettenerkennung
     https://www.prusa3d.com/de/produkt/prusament-petg-mango-yellow-1kg/
 
 2 · Prusament PETG Ocean Blue
@@ -90,7 +90,7 @@ Genau eine Bodenwanne passend zur PN532-Platine auswählen. Lochabstände
 prüfen (27,8 × 25,2 mm). Bei Ø5-mm-Bohrungen 02_Teile/PETG/tray.3mf
 verwenden, bei Ø3 mm stattdessen 03_Alternativen/tray-for-3mm-reader-holes.3mf
 in PETG. Alle übrigen Dateien in 02_Teile einmal drucken, einschließlich
-aller sechs Platten, drei Taster und drei Anschläge. Bodenwanne und Kassettenauflage
+aller vier Platten, des Tasters und der drei Anschläge. Bodenwanne und Kassettenauflage
 aus demselben Paket verwenden. Unter der Bodenwanne liegen vier 1,2 mm
 tiefe Mulden für selbstklebende Gummistreifen. Sie müssen flach drucken
 und rundum geschlossen sein. Ihre 16 mm breiten Decken sind Brücken.
@@ -100,8 +100,8 @@ Startwerte für den Probedruck
   100 % Maßstab, 0,20 mm Schichthöhe ab der ersten Schicht, vier Perimeter,
   fünf geschlossene Schichten oben und unten. Für die großen PETG-Teile
   zunächst 20 % Infill testen, *_plate und *_stop massiv drucken.
-  seat_*_button massiv mit Flansch nach unten drucken. Der längere
-  Taster gehört in die Nut für den Schuh. Alle drei MX-Schalter in Reihe
+  seat_shoe_button massiv mit Flansch nach unten drucken. Die 17-mm-Brücke
+  und die Bohrung in der Auflage prüfen. Einen MX-Schalter für den Schuh
   zwischen GPIO33 und GND schalten. Rückstellung und Halt prüfen.
   Kassettenschacht-Einsatz separat in TPU 95A mit passendem
   Flex-Profil. Er bleibt austauschbar. Größtes Teil 196 × 166 mm.
@@ -129,7 +129,9 @@ Nach dem Abkühlen NFC testen.
 Den Schuh (shoe.3mf) flach neben die Cassette legen, Zapfen nach oben.
 Nach dem Druck den Zapfen mit leichtem Druck in die passende Tasche im
 Korpusboden einpressen, bis er bündig sitzt — Presssitz ohne Kleber.
-Der Schuh arretiert die Cassette zugleich in der Nut des Players.
+Der Schuh (78 × 16 mm) steht 9 mm vor. Cassette, Schuh, Auflage,
+Taster und Wanne nur aus demselben Paket verwenden. Die Positionen
+von NFC-Aufkleber und Lesegerät haben sich geändert.
 
 Nach dem Druck den Ausdruck in eine Laminierfolie 86 × 54 mm (2 × 125 µm)
 einsiegeln — den Ausdruck auf das innere Fenster der Folie zuschneiden,

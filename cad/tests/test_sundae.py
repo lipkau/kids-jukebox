@@ -10,7 +10,7 @@ from zipfile import ZipFile
 
 import lib3mf
 import pytest
-from build123d import Box, Pos, Rot, export_stl
+from build123d import Axis, Box, Pos, Rot, export_stl
 
 from sundae import led, seat
 from sundae.build import export_part, hardware_parts, on_bed, printed
@@ -105,29 +105,51 @@ def test_key_separation(parts):
             assert overlap(gap, parts[name]) < 1e-5
 
 
-def test_three_captive_contacts_reach_the_cassette(parts):
+def test_single_shoe_switch_and_captive_button(parts):
     d = SIZE
-    assert set(d.contacts) == {"left", "right", "shoe"}
-    for name, (x, y, surface, stroke) in d.contacts.items():
-        button = parts[f"seat_{name}_button"]
-        plate = parts[f"seat_{name}_plate"]
-        target = parts["shoe" if name == "shoe" else "cassette"]
-        assert button.distance_to(target) < 1e-5
-        assert d.actuation < stroke < d.mx_rest - d.mx_housing
-        assert stroke - d.actuation < 1
-        for lift in (0, stroke - d.actuation, stroke):
-            raised = Pos(0, 0, lift) * button
-            switch = seat.switch(d, x, y, surface, stroke - lift)
-            assert overlap(raised, parts["floor"]) < 1e-5
-            assert overlap(raised, switch) < 1e-5
-            assert raised.distance_to(switch) < 1e-5
-        assert overlap(Pos(0, 0, stroke + 0.2) * button, parts["floor"]) > 1
-        assert overlap(Pos(0, 0, -0.2) * plate, parts["tray"]) > 1
-        assert overlap(Pos(0, 0, 0.4) * plate, parts["floor"]) > 1
-        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-            assert overlap(Pos(dx * 0.6, dy * 0.6, 0) * plate, parts["tray"]) > 0.1
-    # Without the keyed shoe even a flat bottom cannot press the front button.
-    assert parts["seat_shoe_button"].bounding_box().max.Z + d.seat_stroke < d.seat
+    assert {name for name in parts if name.startswith("mx_seat_")} == {"mx_seat_shoe"}
+    button = parts["seat_shoe_button"]
+    plate = parts["seat_shoe_plate"]
+    assert button.distance_to(parts["shoe"]) < 1e-5
+    assert d.actuation < d.seat_stroke < d.mx_rest - d.mx_housing
+    for lift in (0, d.seat_stroke - d.actuation, d.seat_stroke):
+        raised = Pos(0, 0, lift) * button
+        switch = seat.switch(d, lift)
+        assert overlap(raised, parts["floor"]) < 1e-5
+        assert overlap(raised, switch) < 1e-5
+        assert raised.distance_to(switch) < 1e-5
+    assert overlap(Pos(0, 0, d.seat_stroke + 0.2) * button, parts["floor"]) > 1
+    assert overlap(Pos(0, 0, -0.2) * plate, parts["tray"]) > 1
+    assert overlap(Pos(0, 0, 0.4) * plate, parts["floor"]) > 1
+    for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        assert overlap(Pos(dx * 0.6, dy * 0.6, 0) * plate, parts["tray"]) > 0.1
+    assert button.bounding_box().max.Z + d.seat_stroke < d.seat
+
+
+def test_shoe_lead_in_and_straight_guides(parts):
+    d = SIZE
+    shoe, floor = parts["shoe"], parts["floor"]
+    for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        for lift, offset, blocked in ((d.shoe - 0.5, 2.5, False), (3, 0.6, True), (0, 0.45, False)):
+            shift = Pos(dx * offset, dy * offset, lift)
+            assert (overlap(shift * shoe, floor) > 1e-5) == blocked
+    assert d.shoe - d.shoe_lead - d.trench_lead > 5
+    assert d.shoe_w > math.hypot(31.7, 57)
+
+
+def test_one_mm_edge_or_corner_lift_cannot_make_nominal_contact(parts):
+    d = SIZE
+    # Rotate the rigid shoe about the opposite edge of the cassette's flat underside.
+    # The 1.6 mm bottom round keeps the pivot inboard of the outside wall.
+    button = Pos(0, 0, d.seat_stroke - d.actuation) * parts["seat_shoe_button"]
+    for dx, dy in ((1, 0), (0, 1), (1, 1), (1, -1)):
+        for sign in (-1, 1):
+            x = sign * dx * (d.tape_w / 2 - 1.6)
+            y = sign * dy * (d.tape_d / 2 - 1.6)
+            axis = Axis((-x, d.tape_y - y, d.seat), (y, -x, 0))
+            angle = math.degrees(math.asin(1 / (2 * math.hypot(x, y))))
+            tilted = parts["shoe"].rotate(axis, angle)
+            assert tilted.distance_to(button) > 0.01, (x, y)
 
 
 def test_empty_floor_registration(parts):
@@ -217,7 +239,8 @@ def test_reader_pedestals_are_braced(parts):
         side = 1 if x > 0 else -1
         # A broad foot under the shoulder and a continuous web into the nearest pier.
         base = Pos(x, y, d.floor + 7) * Box(12, 12, 14)
-        web = Pos(side * 22, 49 if side > 0 else 11, d.floor + 7) * Box(14, 3, 14)
+        brace_y = min(d.pier_ends, key=lambda p: abs(p[1] - y))[1]
+        web = Pos(side * 22, brace_y, d.floor + 7) * Box(14, 3, 14)
         for probe in (base, web):
             assert overlap(probe, parts["tray"]) == pytest.approx(probe.volume)
 
@@ -383,7 +406,10 @@ def test_boards_and_jack_are_trapped(parts):
             assert overlap(Pos(x, y, 0) * parts[name], parts["tray"]) > 0.01
     tag = parts["sticker"].bounding_box()
     assert tag.max.Z - parts["reader"].bounding_box().max.Z <= 5.61
-    assert d.reader_shift + d.sticker_d / 2 < d.reader_d / 2
+    assert (
+        abs(tag.center().Y - parts["reader"].bounding_box().center().Y) + d.sticker_d / 2
+        < d.reader_d / 2
+    )
     assert d.plug_length - 0.5 > d.insertion
     assert overlap(Pos(0, 0.3, 0) * parts["jack"], parts["tray"]) > 1
     assert overlap(Pos(0, -0.6, 0) * parts["jack"], parts["jack_bridge"]) > 1

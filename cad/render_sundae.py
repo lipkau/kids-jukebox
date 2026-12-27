@@ -172,11 +172,10 @@ shoot("loaded", 22, 51, 288, (0, -4, 20), 1.23)
 # Look straight down with the cassette removed so both slot openings are visible.
 for name in tape | {"plug"}:
     parts[name].hide_render = True
-for name in SIZE.contacts:
-    parts[f"seat_{name}_button"].location.z = SIZE.seat_stroke * 0.01
+parts["seat_shoe_button"].location.z = SIZE.seat_stroke * 0.01
 shoot("springs", 0, 89.99, 150, (0, 24, 46), 1.28)
 
-# Lift the floor off the captive flanges and separate each switch from its plate.
+# Lift the floor off the captive flange and separate the switch from its plate.
 for name, obj in parts.items():
     obj.hide_render = name != "floor" and not name.startswith(("seat_", "mx_seat_"))
     if name == "floor":
@@ -185,7 +184,7 @@ for name, obj in parts.items():
         obj.location.z = 0.24
     elif name.startswith("mx_seat_"):
         obj.location.z = 0.10
-shoot("interlock", 18, 19, 170, (0, SIZE.tape_y, 51), 1.36)
+shoot("interlock", 20, 15, 162, (0, SIZE.tape_y, 46), 1.38)
 
 hidden = tape | {"cover", "surround", "floor", "previous", "play_pause", "previous_stop"}
 for name, obj in parts.items():
@@ -199,13 +198,15 @@ parts["label_pouch"].location.y = 0.65
 shoot("label", -25, 43, 187, (24, 23, 11), 1.52)
 
 for name, obj in parts.items():
-    obj.hide_render = name not in tape | {"floor", "surround"}
+    obj.hide_render = name not in tape | {"floor", "surround", "seat_shoe_button"}
     if name in tape:
         obj.rotation_euler.y = pi
         obj.location = (0.02, -0.67, 0.512)
+    elif name == "seat_shoe_button":
+        obj.location = (0, 0.36, -0.15 + SIZE.seat_stroke * 0.01)
     elif name in {"floor", "surround"}:
-        obj.location = (0, 0.36, -0.336)
-shoot("fit", 26, 52, 224, (0, 13, 6), 1.10)
+        obj.location = (0, 0.36, -0.15)
+shoot("fit", 26, 52, 242, (0, 13, 15), 1.10)
 
 # The mounting plate, snap-in switches, travel stop and key are distinct parts.
 for name, obj in parts.items():

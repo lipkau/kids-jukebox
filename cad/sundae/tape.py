@@ -53,7 +53,9 @@ def cassette_layers(d: Deck):
     body = pad(0, 0, 0, d.tape_w, d.tape_d, d.tape_r, d.tape_h)
     body = fillet(level(body, 0), 1.6)
     body = fillet(level(body, d.tape_h), d.tape_round)
-    body -= pin(0, 0, d.sticker_skin, d.sticker_d + 2 * d.sticker_clearance, d.sticker_depth)
+    body -= pin(
+        0, d.sticker_shift, d.sticker_skin, d.sticker_d + 2 * d.sticker_clearance, d.sticker_depth
+    )
     # The separate shoe sinks shoe_tenon mm into a matching pocket.
     body -= pad(0, d.shoe_y, -0.5, d.shoe_w, d.shoe_d, 3, d.shoe_tenon + 0.5)
     for s in (-1, 1):
@@ -106,6 +108,7 @@ def shoe_part(d: Deck):
     # 2 mm sink into the cassette's bottom pocket; the rest keys the cassette
     # into the player's trench.
     a = pad(0, 0, 0, d.shoe_w, d.shoe_d, 3, d.shoe + d.shoe_tenon)
+    a = chamfer(level(a, 0), d.shoe_lead)
     return chamfer(level(a, d.shoe + d.shoe_tenon), 0.5)
 
 
@@ -125,7 +128,7 @@ def label_parts(d):
         ),
         "sticker": pin(
             0,
-            d.tape_y,
+            d.tape_y + d.sticker_shift,
             d.seat + d.sticker_skin + d.sticker_depth - d.sticker_thickness,
             d.sticker_d,
             d.sticker_thickness,
@@ -140,12 +143,25 @@ def floor(d: Deck):
     a += pad(
         0, y, base - d.shoe - d.trench_gap, d.shoe_w + 6, d.shoe_d + 5, 4, d.shoe + d.trench_gap
     )
-    a -= pad(0, y, d.seat - d.shoe - d.trench_gap, d.shoe_w + 1.6, d.shoe_d + 1.6, 3.8, d.shoe + 1)
-    for contact in d.contacts.values():
-        x, cy, surface, _ = contact
-        a -= pin(x, cy, surface - d.liner_floor - 1, d.button_d + 0.6, d.liner_floor + 2)
-        for keeper in seat.guide(d, *contact):
-            a += keeper
+    gap = d.shoe_clear
+
+    def opening(z, extra):
+        g = gap + extra
+        return Pos(0, y, z) * RectangleRounded(d.shoe_w + 2 * g, d.shoe_d + 2 * g, 3 + g)
+
+    # Flare only the mouth. The lower walls stay parallel so the shoe cannot wedge.
+    trench = loft(
+        [
+            opening(d.trench_z, 0),
+            opening(d.seat - d.trench_lead, 0),
+            opening(d.seat, d.trench_lead),
+        ],
+        ruled=True,
+    )
+    a -= trench
+    a -= pin(0, d.contact_y, d.trench_z - d.liner_floor - 1, d.button_d + 0.6, d.liner_floor + 2)
+    for keeper in seat.guide(d):
+        a += keeper
     # Four short L-shaped fences register the floor even with the cassette removed.
     for tip, cy, end in d.pier_ends:
         side = 1 if tip > 0 else -1

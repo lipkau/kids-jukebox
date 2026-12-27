@@ -6,6 +6,8 @@ notch-seated detents and its body-versus-noses colour split. ADR 0027's
 top-load decision — a recess whose stack is clamped from above by noses —
 stands.
 
+The shoe dimensions are superseded by [ADR 0031](0031-sundae-guided-shoe.md).
+
 ## Decision
 
 Print the cassette body **bottom-down, without its shoe**. With the shoe
