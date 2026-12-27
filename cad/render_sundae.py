@@ -86,8 +86,6 @@ ink = material("Ink", "153644")
 cream = material("Cream", "FFEFCF")
 metal = material("Steel", "BCC2C4", 0.27)
 metal.node_tree.nodes["Principled BSDF"].inputs["Metallic"].default_value = 0.82
-pane = material("Polycarbonate", "C1EAFF", 0.2)
-pane.node_tree.nodes["Principled BSDF"].inputs["Alpha"].default_value = 0.088
 paper = material("Rainbow", "FFF2D7", 0.55)
 texture = paper.node_tree.nodes.new("ShaderNodeTexImage")
 art = Path(__file__).parent / "sundae" / "label.svg"
@@ -101,7 +99,7 @@ paper.node_tree.links.new(
 
 def finish(name, obj, code):
     mesh = obj.data
-    if name == "paper_label":
+    if name == "label_pouch":
         mesh.materials.append(paper)
         uv = mesh.uv_layers.new()
         bounds = [Vector(v) for v in obj.bound_box]
@@ -112,8 +110,6 @@ def finish(name, obj, code):
                 (point.x - lo.x) / (hi.x - lo.x),
                 (point.y - lo.y) / (hi.y - lo.y),
             )
-    elif name == "clear_lens":
-        mesh.materials.append(pane)
     elif name.startswith("bolt_") or name == "jack":
         mesh.materials.append(metal)
     else:
@@ -149,7 +145,7 @@ for name, code in colours.items():
     parts[name] = obj
     finish(name, obj, code)
 
-tape = {"cassette", "frame", "paper_label", "clear_lens", "card_wiper", "sticker"}
+tape = {"cassette", "shoe", "label_pouch", "sticker"}
 
 
 def shoot(view, angle, elevation, span, target, ratio):
@@ -184,7 +180,7 @@ shoot("inside", 11, 63, 264, (0, 7, 17), 1.08)
 for name, obj in parts.items():
     obj.hide_render = name not in tape
     obj.location.z = -0.36
-parts["paper_label"].location.x = 0.49
+parts["label_pouch"].location.y = 0.65
 shoot("label", -25, 43, 187, (24, 23, 11), 1.52)
 
 for name, obj in parts.items():

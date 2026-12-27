@@ -28,7 +28,7 @@
 Things the conversation implies but no single task's happy path exercises — each line gets a test in the owning task:
 
 1. **The real strip differs from nominal.** Manufacturer tolerance is unknown (user's explicit concern). → Task 4 pins a generous envelope (18 × 14 × 5 mm vs nominal 13.9 × 12 × ~3.6 mm with blobs); Task 8 mandates measuring the delivered part in the German sheet. Tests use the envelope, never nominal numbers.
-2. **Wire crushed at full press.** The cap lip meets the stop top at 3 mm travel; anything outside the aligned inlet/slot voids gets pinched. → Task 4 tests the bundle envelope clear of shell, liner and stop at rest *and* pressed; Task 3 tests the slot void is continuous and its mouth sits under the inlet.
+2. **Wire crushed at full press.** The cap lip meets the stop top at 3 mm travel; anything outside the aligned inlet/slot voids gets pinched. → Task 4 tests the bundle envelope clear of shell, liner and stop at rest _and_ pressed; Task 3 tests the slot void is continuous and its mouth sits under the inlet.
 3. **Service-loop space runs out.** 3 mm of travel slack must stow below the cradle (2.5 mm funnel region) or push the LED away from the diffuser. → Task 4 asserts the loop zone stays free; Task 8 adds the bench check "wire never touches the diffuser underside at full press".
 4. **Liner/Shell split is not watertight or the liner detaches.** The three volumes must stay disjoint, connected, and tile the cap without swallowing the cradle ribs. → Task 2 tests disjointness, single-solid union, volume bounds and ±0.2 mm diffuser capture (port of the owner's test).
 5. **N-volume generalisation regresses the standard keys.** → Task 5 keeps `test_key_colours.py` green untouched and adds a 3-volume read-back test.
@@ -39,11 +39,13 @@ Things the conversation implies but no single task's happy path exercises — ea
 ### Task 1: Decision record + v2 dimensions
 
 **Files:**
+
 - Create: `docs/adr/0022-sundae-play-light-v2.md`
 - Modify: `cad/sundae/dims.py` (replace the owner's `light_*` block, lines ~139–147)
 - Test: `cad/tests/test_led.py` (new test functions; adapt the owner's pocket-dependent ones minimally so the suite stays importable)
 
 **Interfaces:**
+
 - Consumes: existing `Deck` fields `height=46`, `skin=4`, `key_proud=5`, `play_extra=1.6`, `key_bottom` (39.6), `diffuser_inset=1.2`, `diffuser_thickness=1.0`, `travel=3`, `plate_z` (29.6), `module_w(0)=46`.
 - Produces (used by Tasks 2–4):
   - `Deck` fields: `light_gap: float = 2.0`, `light_section_l: float = 18.0`, `light_section_w: float = 14.0`, `light_section_h: float = 5.0`, `light_rib_x: float = 8.0`, `light_rib_w: float = 3.0`, `light_rib_h: float = 1.5`, `light_rib_span: float = 20.0`, `light_well_in: tuple = (22.0, 16.0)`, `light_well_out: tuple = (25.6, 16.8)`, `liner_t: float = 1.2`, `light_slot_x: float = 5.25`
@@ -52,6 +54,7 @@ Things the conversation implies but no single task's happy path exercises — ea
   - Removed fields: `light_pocket`, `light_depth`, `light_port`, `light_taper` (the v2 stop has no LED pocket)
 
 **ADR 0022 content (write as its own document, superseding 0021):**
+
 - Status: bench trial, replaces the fixed-LED trial of ADR 0021.
 - Decision: one moving 2-pixel section cut from a 144 LED/m WS2812B strip (BTF-LIGHTING B01CDTEJR0), cut half a pitch (6.94 mm) between LEDs on both sides so the two complete pixels keep intact pads; mounted emitter-up on two cradle ribs ~2 mm under the white co-printed diffuser; black PETG liner (tool 6) lines the light well for daylight contrast; wires (3 × silicone-insulated, ~1.2 mm OD) soldered to the +X end pads run down through the well inlet into a vertical slot in the stop, feeding the 4.5 × 2.8 mm bottom channel to the plate; a JST disconnect at the plate keeps the cap removable.
 - Why: daylight visibility demands proximity (0021's LED sits ~10 mm plus an air well below the symbol; v2: ~2 mm). Wire flexing is accepted because silicone measurement wire is rated for millions of cycles at 3 mm travel. Tool 6 exists because the CORE One L+ INDX has 8 tools and the design plan used 5.
@@ -107,10 +110,12 @@ git commit -m "led: define Lichtprobe v2 parameters and ADR 0022"
 ### Task 2: Cap v2 — well, Shell/Liner split, cradle ribs (additive)
 
 **Files:**
+
 - Modify: `cad/sundae/led.py` (add `key_layers_v2`, `well`, `well_expanded`, `cradle_ribs`; leave `key_layers`, `stop`, `assembly`, `build` untouched until Tasks 3–4 and 7)
 - Test: `cad/tests/test_led.py`
 
 **Interfaces:**
+
 - Consumes: Task 1 `Deck` fields/properties; `player.key_layers(d, 0)` → `(body, glyph)`; `player.pad`; the owner's flange/neck construction from `led.key_layers` (flange = `player.pad(0, d.key_y, light_diffuser_z, 30, 21, 3, d.diffuser_thickness)`; neck = glyph section at `light_face_z + 0.1` extruded down by `d.diffuser_inset + 0.1`).
 - Produces (assembly coordinates, play key x=0):
   - `led.well(d) -> Part` — single ruled loft: inlet `RectangleRounded(*d.light_well_in, 2)` at `d.key_bottom - 0.2`, outlet `RectangleRounded(*d.light_well_out, 2)` at `d.light_diffuser_z`
@@ -182,10 +187,12 @@ git commit -m "led: split Play/Pause cap into shell, black liner and diffuser vo
 ### Task 3: Stop v2 — vertical slot + widened channel, no pocket
 
 **Files:**
+
 - Modify: `cad/sundae/led.py` (rewrite `stop(d)`)
 - Test: `cad/tests/test_led.py`
 
 **Interfaces:**
+
 - Consumes: `transport.stop(d, 0)` (the standard stop — `transport.py` stays untouched); Task 1 dims.
 - Produces: `led.stop(d) -> Part` — the standard stop minus:
   - **vertical slot**: `Box(d.wire_width, d.wire_height, height)` centred at `(d.light_slot_x, d.key_y)`, z from `d.plate_z + d.wire_height - 1` up through the stop top (`d.key_bottom - d.travel` = 36.6) with 1 mm overshoot both ends. Slot spans x 3.0…7.5, y ±1.4.
@@ -260,10 +267,12 @@ git commit -m "led: route wires through protected slot and channel in the v2 sto
 ### Task 4: LED strip envelope, wire bundle, placement contract
 
 **Files:**
+
 - Modify: `cad/sundae/led.py` (add `strip_envelope`, `wire_bundle`)
 - Test: `cad/tests/test_led.py`
 
 **Interfaces:**
+
 - Consumes: Task 2 `key_layers_v2`; Task 3 `stop`; Task 1 dims; `build123d.Box/Pos`.
 - Produces:
   - `led.strip_envelope(d) -> Part` — `Box(d.light_section_l, d.light_section_w, d.light_section_h)` centred at `(0, d.key_y)`, bottom at `d.light_cradle_top_z`. Emitter faces +Z; the **+X end is the wire/solder side** (blobs on that side only). Envelope is deliberately generous: nominal 2-pixel section ≈ 13.9 × 12 × ~3.6 mm with blobs.
@@ -334,10 +343,12 @@ git commit -m "led: place 2-pixel strip envelope and protected wire bundle"
 ### Task 5: N-volume key export in `printing.py`
 
 **Files:**
+
 - Modify: `cad/sundae/printing.py:51-107` (`_assign_volumes`, `export_key_3mf`)
 - Test: `cad/tests/test_led.py` (new); `cad/tests/test_key_colours.py` must stay green **unchanged**
 
 **Interfaces:**
+
 - Consumes: lib3mf mesh API as used today.
 - Produces:
   - `export_key_3mf(destination, d, name, colours, layers)` — `colours`/`layers` are length-N sequences (N ≥ 2); layers export in order, triangles concatenate in that order, extruder numbers stay positional (1..N) in the intermediate file; the two-layer path behaves exactly as before.
@@ -398,10 +409,12 @@ git commit -m "printing: export N colour volumes for the Lichtprobe key"
 ### Task 6: INDX tool 6 + Lichtprobe tool mapping
 
 **Files:**
+
 - Modify: `cad/sundae/indx.py` (`FILAMENTS`, `export_single_key`, `_plate`)
 - Test: `cad/tests/test_led.py` (new); `cad/tests/test_key_colours.py` regression, untouched
 
 **Interfaces:**
+
 - Consumes: Task 5's 3-volume intermediate `play_pause.3mf`.
 - Produces:
   - `FILAMENTS[6] = ("Prusament PETG Jet Black", "#292B2B")`
@@ -455,10 +468,12 @@ git commit -m "indx: add Jet Black tool 6 and Lichtprobe volume mapping"
 ### Task 7: `led.build` v2 — assembly STEP + trial kit export
 
 **Files:**
+
 - Modify: `cad/sundae/led.py` (`assembly`, `build`); re-enable/replace the owner's skipped tests with v2 assembly-level equivalents
 - Test: `cad/tests/test_led.py`
 
 **Interfaces:**
+
 - Consumes: Tasks 2–6.
 - Produces:
   - `led.assembly(d) -> dict[str, Part]` with keys `"Shell"`, `"Liner"`, `"Diffuser"`, `"Travel stop"`, `"Strip envelope"`, `"Wire bundle"`, `"Switch plate"`, `"MX 1"`…`"MX 4"` — **11 solids**. Colours: Shell `FILAMENTS[3][1]`, Liner `FILAMENTS[6][1]`, Diffuser `FILAMENTS[4][1]`, Travel stop `FILAMENTS[2][1]`, Strip envelope `"#113849"`, Wire bundle `"#C46B20"`, others `"#25272B"`.
@@ -506,10 +521,12 @@ git commit -m "led: export the v2 Lichtprobe trial kit"
 ### Task 8: German instructions + doc updates
 
 **Files:**
+
 - Modify: `cad/sundae/led-de.txt` (full v2 rewrite), `cad/sundae/printing.md` (LED trial paragraph), `docs/concept-b-sundae.md` ("Play/Pause light trial" section), `CONTRIBUTING.md` (light-trial section); `README.md` only if a sentence becomes wrong (file names are unchanged)
 - Test: `npm run lint` + full pytest
 
 **led-de.txt v2 must contain (German, terse, imperative, v1's house style):**
+
 1. Header: LICHTPROBE 02, "Prusa CORE One L+ INDX · 0,4 mm · 1,75 mm PETG · Optischer Versuch", adult bench warning, keep parts separate from the regular print set (v1 posture).
 2. **Toleranzregel**: measure the delivered strip, solder blobs and wires before fitting; every cavity number is an envelope with ≥ 1 mm margin per side (owner's precedent: "Vor dem Einbau das gelieferte Teil … messen").
 3. **Zuschnitt**: cut the 144 LEDs/m strip half a pitch (6,94 mm) between two LEDs on both sides so both neighbouring pixels keep intact pads → a section of two complete pixels, ~13,9 mm between cuts. Solder 3 × silicone wire (~1,2 mm OD) to the +X end pads; blobs on one side only.
@@ -521,6 +538,7 @@ git commit -m "led: export the v2 Lichtprobe trial kit"
 9. Supplier links (Amazon B01CDTEJR0; berrybase for the Adafruit 1612 alternative), `{revision}` placeholder kept, © line updated: "Änderungen für die Lichtprobe v2: wandernde 2-Pixel-LED, schwarzer Kavitäts-Liner, geschützter Kabelkanal."
 
 **Doc updates:**
+
 - `printing.md`: LED trial paragraph — moving LED, three volumes/tools (3/6/4), pause at 4,0 mm, tool 6 only needed for this trial.
 - `concept-b-sundae.md`: rewrite the "Play/Pause light trial" section for v2 (keep the SVG link and the "keep this trial out of the player" + failed-command-feedback intent; replace Adafruit-centric text with the strip section; numbered procedure: cut section → pause-and-place → service loop → channel probe → ESPHome note).
 - `CONTRIBUTING.md`: light-trial section — three volumes, tools 3/6/4, pause Z, `test_led.py` coverage.
