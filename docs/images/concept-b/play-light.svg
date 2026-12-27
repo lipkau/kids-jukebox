@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 366" role="img" aria-labelledby="title description">
   <title id="title">Sundae Play/Pause light trial</title>
-  <desc id="description">The LED board sits at the centre of the travel stop, between the four switches. The red key moves three millimetres. A light well opens onto a single flange behind all three marks. A black liner wraps the well and the flange, so only the marks carry light.</desc>
+  <desc id="description">Two pixels ride inside the cap. Three wires descend through the fixed stop and run right between the switches toward the ESP32.</desc>
   <rect width="760" height="366" fill="#eef3f1"/>
   <defs>
     <g id="switch">
@@ -26,24 +26,21 @@
       <use href="#switch" x="-16" y="-10.5"/><use href="#switch" x="-16" y="10.5"/>
       <use href="#switch" x="16" y="-10.5"/><use href="#switch" x="16" y="10.5"/>
       <use href="#screw" y="-13"/><use href="#screw" y="13"/>
-      <path d="M0 0H32" stroke="#0d4047" stroke-width="3"/>
-      <path d="M4 -.85H32M4 0H32M4 .85H32" stroke-width=".46" stroke="#fed492" stroke-dasharray="1 .6"/>
-      <rect x="-5.3" y="-5.3" width="10.6" height="10.6" rx=".5" stroke="#a6dddc" fill="#002c36" stroke-dasharray=".8 .65" stroke-width=".22"/>
-      <rect x="-3.6" y="-3.6" width="7.2" height="7.2" rx=".5" fill="#172c34"/>
-      <rect x="-2.5" y="-2.5" width="5" height="5" fill="#fff3cd" rx=".38"/>
-      <circle r="1.93" fill="#ffb430"/>
+      <path d="M4.5 0H32" stroke="#0d4047" stroke-width="4.5"/>
+      <path d="M4.5 -1.2H32M4.5 0H32M4.5 1.2H32" stroke-width=".58" stroke="#fed492" stroke-dasharray="1 .6"/>
+      <rect x="3.1" y="-2.25" width="2.8" height="4.5" rx=".5" stroke="#fed492" fill="#002c36" stroke-width=".32"/>
     </g>
     <!-- Section at Y = -51.6 mm. Vertical coordinates measured down from the cap base. -->
     <g transform="translate(555 193) scale(6.3)">
-      <path fill="#c93728" d="M-27 0V-2.4H-24V-9.6Q-24 -13 -20.6 -13H20.6Q24 -13 24 -9.6V-2.4H27V0H8.4L13.19 -9.4H15.8V-11.8H-15.8V-9.4H-13.19L-8.4 0Z"/>
-      <path fill="#292b2b" d="M-8.4 0L-13.19 -9.4H-15.8V-11.8H15.8V-9.4H13.19L8.4 0H7.6L12.8 -10.2H15V-11.2H-15V-10.2H-12.8L-7.6 0Z"/>
+      <path fill="#c93728" d="M-27 0V-2.4H-24V-9.6Q-24 -13 -20.6 -13H20.6Q24 -13 24 -9.6V-2.4H27V0H11.8L13.19 -9.4H15.8V-11.8H-15.8V-9.4H-13.19L-11.8 0Z"/>
+      <path fill="#292b2b" d="M-11.8 0L-13.19 -9.4H-15.8V-11.8H15.8V-9.4H13.19L11.8 0H11L12.8 -10.2H15V-11.2H-15V-10.2H-12.8L-11 0Z"/>
       <path d="M-15 -10.2V-11.2H-11V-13.6H.1V-11.2H1.7V-13.6H5.3V-11.2H8.2V-13.6H11.8V-11.2H15V-10.2Z" fill="#fff5bf" stroke="#875637" stroke-width=".14"/>
-      <path d="M-28 3.2H-24.5V3H-3.6V5L-5.3 6.6V10H-28Z M3.6 3H24.5V3.2H28V7.2H5.3V6.6L3.6 5Z" fill="#196068"/>
+      <path fill="#196068" d="M-28 3.2H-24.5V3H3.1V7.2H0V10H-28Z M5.9 3H24.5V3.2H28V7.2H5.9Z"/>
       <rect x="-28" y="10" width="56" height="1.6" fill="#db9f18"/>
-      <path d="M1 8.9H30.1" stroke="#ad6334" stroke-width=".55"/>
-      <rect x="-4.55" y="6.8" width="9.1" height="1.4" fill="#214539"/>
-      <rect x="-2.5" y="5" width="5" height="1.8" fill="#ffb430"/>
-      <path d="M-2.5 5L-3.5 3L-12.8 -10.2H12.8L3.5 3L2.5 5Z" fill="#ffcb64" opacity=".55"/>
+      <path d="M4.5 -3.2C4.5 0 -3 0 2 1.5Q4.5 2 4.5 4V7Q4.5 8.6 6 8.6H30" fill="none" stroke="#ad6334" stroke-width="1.1"/>
+      <path d="M-8.2 -1.8V-3.2H-5.8V-1.8Z M5.8 -1.8V-3.2H8.2V-1.8Z" fill="#292b2b"/>
+      <rect x="-7" y="-4.2" width="14" height="1" fill="#214539"/>
+      <path d="M-6 -4.2V-8.2H-1V-4.2Z M1 -4.2V-8.2H6V-4.2Z" fill="#ffb430"/>
     </g>
     <g font-size="15" font-weight="bold">
       <text x="555" y="74" text-anchor="middle">One printed diffuser</text>
@@ -54,13 +51,13 @@
       <text x="415" y="239" fill="white">Fixed stop</text>
       <text x="653" y="207" font-size="13">3 mm</text>
       <path d="M645 193V212M641 193H649M641 212H649" stroke="#193742" stroke-width="1.6"/>
-      <path d="M555 229H597L612 269V294" fill="none" stroke="#193742" stroke-width="1.4"/>
-      <text x="612" y="310" text-anchor="middle">Stationary LED</text>
+      <path d="M583 247L612 276V294" fill="none" stroke="#193742" stroke-width="1.4"/>
+      <text x="612" y="310" text-anchor="middle">Leads to ESP32</text>
     </g>
     <g font-size="14">
-      <text x="24" y="313">Four MX switches surround the LED.</text>
-      <text x="24" y="336">The leads exit to the right.</text>
-      <text x="378" y="336">Light path shown for illustration only.</text>
+      <text x="24" y="313">Slot through the fixed stop</text>
+      <text x="24" y="336">4.5 × 2.8 mm channel to the right</text>
+      <text x="378" y="336">Moving strip and slack loop shown schematically.</text>
     </g>
   </g>
 </svg>

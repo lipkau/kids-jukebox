@@ -2,6 +2,7 @@
 
 Status: bench trial for Concept B. Extends [ADR 0016](0016-sundae-keys.md)
 and [ADR 0018](0018-sundae-key-colours.md). Extended by [ADR 0024](0024-sundae-play-liner.md).
+[ADR 0029](0029-sundae-strip-route.md) supersedes the stationary LED trial.
 
 ## Decision
 

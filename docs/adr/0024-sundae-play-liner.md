@@ -2,6 +2,7 @@
 
 Status: bench trial for Concept B, 2026-12-23. Extends
 [ADR 0021](0021-sundae-play-light.md) and [ADR 0020](0020-sundae-tool-assignments.md).
+[ADR 0029](0029-sundae-strip-route.md) supersedes the stationary LED trial.
 
 ## Decision
 

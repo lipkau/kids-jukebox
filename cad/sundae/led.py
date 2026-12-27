@@ -1,4 +1,4 @@
-"""Optical and clearance trial for one stationary RGB pixel beneath Play/Pause."""
+"""Optical and clearance trial for a two-pixel strip inside Play/Pause."""
 
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -41,33 +41,40 @@ def key_layers(d: Deck):
     height = w + d.diffuser_thickness + d.liner_top
     wrap = shapes.pad(0, d.key_y, z - w, 30 + 2 * w, 21 + 2 * w, 3 + w, height)
     liner = (body & (_well(d, z, w) + wrap)).cut(well, flange, neck)
-    return body.cut(well, flange, neck, liner), diffuser, liner
+    shell = body.cut(well, flange, neck, liner)
+    # Bridge the well into the liner without cutting the switch contact pads.
+    for sign in (-1, 1):
+        rail = shapes.pad(
+            sign * d.rail_x,
+            d.key_y,
+            _strip_base(d) - d.rail_height,
+            d.rail_width,
+            20,
+            0.4,
+            d.rail_height,
+        )
+        liner += rail & well
+    return shell, diffuser, liner
+
+
+def _strip_base(d):
+    face = d.height + d.key_proud + d.play_extra
+    return face - d.diffuser_inset - d.diffuser_thickness - d.strip_gap - d.strip_height
 
 
 def _well(d, z, grow):
     inlet = Pos(0, d.key_y, d.key_bottom - 0.2) * RectangleRounded(
-        15 + 2 * grow, 11 + 2 * grow, 2 + grow
+        22 + 2 * grow, 16 + 2 * grow, 2 + grow
     )
     outlet = Pos(0, d.key_y, z) * RectangleRounded(25.6 + 2 * grow, 16.8 + 2 * grow, 2 + grow)
     return loft([inlet, outlet], ruled=True)
 
 
 def stop(d: Deck):
-    """The existing stop still takes the load. The pocket opens onto the switch plate."""
+    """The existing stop still takes the load. Thread the leads down before seating the stop."""
     y, z = d.key_y, d.plate_z
-    width, opening = d.light_pocket, d.light_port
-    shoulder = z + d.light_depth
-    throat = shoulder + d.light_taper
-    pocket = shapes.pad(0, y, z - 1, width, width, 0.5, d.light_depth + 1)
-    port = shapes.pad(0, y, throat, opening, opening, 0.5, d.key_bottom - throat)
-    # A flat ledge starts a floating perimeter in the slicer.
-    taper = loft(
-        [
-            Pos(0, y, shoulder) * RectangleRounded(width, width, 0.5),
-            Pos(0, y, throat) * RectangleRounded(opening, opening, 0.5),
-        ],
-        ruled=True,
-    )
+    h = d.key_bottom - d.travel - z
+    inlet = shapes.pad(d.wire_x, y, z - 1, d.wire_height, d.wire_width, 0.5, h + 2)
 
     # Exit between switch rows. Slope the roof so the slicer bridges across
     # the channel instead of along the entire run to the edge of the module.
@@ -84,27 +91,50 @@ def stop(d: Deck):
         ],
         ruled=True,
     )
-    return transport.stop(d, 0).cut(pocket, taper, port, slot, vault)
+    return transport.stop(d, 0).cut(inlet, slot, vault)
+
+
+def leads(d: Deck, travel=0):
+    """Clearance for three leads laid flat. Only the upper end moves with the strip."""
+    y, x = d.key_y, d.wire_x
+    t = d.lead_diameter
+    z = d.plate_z + d.wire_height / 2
+    top = _strip_base(d) - travel
+    exit_x = d.module_w(0) / 2 + 4
+    drop = Pos(x, y, (z + top) / 2) * Box(t, 3 * t, top - z)
+    run = Pos((x + exit_x) / 2, y, z) * Box(exit_x - x + t, 3 * t, t)
+    return drop + run
+
+
+def board_route(d: Deck):
+    """Turn down between Play and Next, past the plug and into the USB-end groove."""
+    x = d.module_w(0) / 2 + 4
+    row = d.esp_x - d.esp_row_pitch / 2
+    y = d.harness_y
+    z = d.floor + 3
+    top = d.plate_z + d.wire_height / 2 - d.lead_diameter / 2
+    end = d.esp_y - d.esp_l / 2 + 3
+    # Regroup the three leads in a triangle before entering the narrow groove.
+    w = 2 * d.lead_diameter
+    return (
+        Pos(x, d.key_y, (top + z) / 2) * Box(w, w, top - z)
+        + Pos(x, (d.key_y + y) / 2, z) * Box(w, y - d.key_y + w, w)
+        + Pos((x + row) / 2, y, z) * Box(row - x + w, w, w)
+        + Pos(row, (y + end) / 2, z) * Box(w, end - y, w)
+    )
 
 
 def assembly(d: Deck):
     cap, diffuser, liner = key_layers(d)
-    y, z = d.key_y, d.plate_z
-
-    def box(x, bottom, width, depth, height):
-        return Pos(x, y, z + bottom + height / 2) * Box(width, depth, height)
-
-    # A 10 mm round WS2812B mini board with a 5050 LED, 3 mm in total. The 1.4/1.6 mm
-    # split, solder joints and lead bundle are envelopes to check on the supplied board.
     return {
         "Key": cap,
         "Diffuser": diffuser,
         "Liner": liner,
         "Travel stop": stop(d),
-        "PCB envelope": shapes.pin(0, y, z + 1.8, 10, 1.4),
-        "Emitter envelope": box(0, 3.2, 5, 5, 1.6),
-        "Solder envelope": box(2.6, 0.2, 2.4, 6, 1.6),
-        "Lead exit": box(18, 0.2, 29, 2.6, 1.2),
+        "Strip": Pos(0, d.key_y, _strip_base(d) + d.strip_height / 2)
+        * Box(d.strip_length, d.strip_width, d.strip_height),
+        "Lead exit": leads(d),
+        "Board route": board_route(d),
         "Switch plate": transport.plate(d, 0),
         **{f"MX {i}": switch for i, switch in enumerate(transport.switches(d, 0), 1)},
     }
@@ -118,9 +148,8 @@ def build(out: Path, d: Deck):
         "Diffuser": indx.FILAMENTS[4][1],
         "Liner": indx.FILAMENTS[6][1],
         "Travel stop": indx.FILAMENTS[2][1],
-        "PCB envelope": "#113849",
-        "Emitter envelope": "#FFB53E",
-        "Solder envelope": "#666666",
+        "Strip": "#FFB53E",
+        "Board route": "#C46B20",
         "Lead exit": "#C46B20",
         "Switch plate": indx.FILAMENTS[1][1],
     }

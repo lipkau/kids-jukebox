@@ -12,6 +12,7 @@ import lib3mf
 import pytest
 from build123d import Box, Pos, Rot, export_stl
 
+from sundae import led
 from sundae.build import export_part, hardware_parts, on_bed, printed
 from sundae.dims import SIZE, SMALL_HOLES
 from sundae.hardware import reader
@@ -69,6 +70,15 @@ def test_solids_and_assembly(parts):
             if vol > 1e-5:
                 conflicts.append((first, second, vol))
     assert not conflicts
+
+
+def test_led_route_to_controller(parts):
+    d = SIZE
+    route = led.board_route(d)
+    assert len(route.solids()) == 1
+    assert d.esp_y - d.esp_l / 2 < route.bounding_box().max.Y
+    for name, part in parts.items():
+        assert overlap(route, part) < 1e-5, name
 
 
 def test_retention_and_stops(parts):

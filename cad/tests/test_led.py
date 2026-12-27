@@ -24,7 +24,7 @@ def kit(tmp_path_factory):
 @pytest.fixture(scope="module")
 def parts(kit):
     module = import_step(kit / "Lichtprobe.step")
-    assert module.is_valid and len(module.solids()) == 13
+    assert module.is_valid and len(module.solids()) == 12
     return {shape.label: shape for shape in module.children}
 
 
@@ -33,20 +33,23 @@ def overlap(a, b):
     return sum(s.volume for s in common.solids()) if common else 0
 
 
-def test_pixel_and_wiring_clear_the_four_switches(parts):
+def test_strip_and_wiring_through_travel(parts):
     d = SIZE
     fixed = [parts["Travel stop"], parts["Switch plate"], *(parts[f"MX {i}"] for i in range(1, 5))]
-    # Check both published footprints. The 10 mm square also covers 8 x 10 either way.
-    board = Pos(0, d.key_y, d.plate_z + 2.5) * Box(10, 10, 1.4)
-    for envelope in [
-        board,
-        parts["Emitter envelope"],
-        parts["Lead exit"],
-        parts["Solder envelope"],
-    ]:
-        for solid in fixed:
-            assert overlap(solid, envelope) < 1e-5
-    assert d.module_w(0) / 2 < parts["Lead exit"].bounding_box().max.X
+    strip = parts["Strip"]
+    assert pytest.approx(2) == parts["Diffuser"].bounding_box().min.Z - strip.bounding_box().max.Z
+    assert overlap(Pos(0, 0, -0.1) * strip, parts["Liner"]) > 1
+    assert 3 * d.lead_diameter + 0.8 <= d.wire_width
+    for travel in (0, d.travel / 2, d.travel):
+        move = Pos(0, 0, -travel)
+        wires = led.leads(d, travel)
+        assert len(wires.solids()) == 1
+        assert wires.distance_to(move * strip) < 1e-5
+        assert wires.distance_to(parts["Board route"]) < 1e-5
+        for obstacle in [*fixed, *(move * parts[k] for k in ("Key", "Liner", "Diffuser"))]:
+            assert overlap(obstacle, wires) < 1e-5
+            assert overlap(obstacle, move * strip) < 1e-5
+    assert overlap(parts["Lead exit"], led.leads(d)) == pytest.approx(parts["Lead exit"].volume)
 
 
 def test_contact_pads_and_travel(parts):
@@ -58,7 +61,7 @@ def test_contact_pads_and_travel(parts):
     down = Pos(0, 0, -d.travel) * cap
     assert overlap(down, stop) < 1e-5
     assert overlap(Pos(0, 0, -0.1) * down, stop) > 1
-    assert down.bounding_box().min.Z - parts["Emitter envelope"].bounding_box().max.Z >= 1.99
+    assert overlap(Pos(0, 0, -d.travel) * parts["Liner"], stop) < 1e-5
 
 
 def test_diffuser_capture_and_light_path(parts):
@@ -71,8 +74,8 @@ def test_diffuser_capture_and_light_path(parts):
         moved = Pos(0, 0, shift) * diffuser
         assert overlap(cap, moved) + overlap(liner, moved) > 1
     # Trace straight paths to the back of the common flange, not a brightness prediction.
-    start = Vector(0, d.key_y, parts["Emitter envelope"].bounding_box().max.Z)
     for travel in (0, d.travel):
+        start = Vector(0, d.key_y, parts["Strip"].bounding_box().max.Z - travel)
         down = Pos(0, 0, -travel) * cap
         z = diffuser.bounding_box().min.Z - travel
         for x, offset in [(-9, 6), (-9, -6), (-0.6, 0), (3.5, 6), (10, -6)]:

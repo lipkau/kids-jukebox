@@ -185,43 +185,34 @@ is an optional optical and fit test for adults. The same four files are
 in `03_Alternativen/Lichtprobe/` in `concept-b-indx` and `Lichtprobe/` in
 `concept-b`. Keep these parts off the standard build list.
 
-![Play/Pause section with a stationary LED between the four switches and a moving diffuser](images/concept-b/play-light.svg)
+![Play/Pause strip, wire slot and exit toward the ESP32](images/concept-b/play-light.svg)
 
-A 10 mm round [WS2812B mini board](https://www.roboter-bausatz.de/p/10x-ws2812b-mini-board-led-rgb-smd-5050)
-(pack of ten) sits in the travel stop between the four MX Black switches.
-It uses the same NeoPixel protocol as the Adafruit 1612 the trial started with,
-which is out of stock at Adafruit and BerryBase. Only the cap
-and its co-printed diffuser move. A black liner inside the cap keeps the
-light in the symbol, because the first print lit the red surface as well.
-The existing switch plate, switches and cover stay unchanged. See
-[the trial](adr/0021-sundae-play-light.md) and [the liner](adr/0024-sundae-play-liner.md).
-The black liner uses a 25 g [PETG Jet Black](https://www.prusa3d.com/de/produkt/prusament-petg-jet-black-25g-sample/) sample.
+The [moving strip trial](adr/0029-sundae-strip-route.md) keeps two WS2812B pixels inside the black liner, facing the white symbol.
+The standard lid, four switches and plate stay unchanged.
 
-1. Read `00-Liesmich.txt` for the German instructions. Print
-   `01-Lichttaste.3mf` flange down with Lipstick Red on tool 3,
-   Signal White on tool 4 and PETG Jet Black on tool 6. Keep the three
-   volumes together and use a wipe tower. **All three colours share
-   layers.** A single manual swap at 13.2 mm won't work here.
-   Inspect the first white bridge at Z = 10.4 mm with 0.2 mm layers.
-   PrusaSlicer flags a long bridge across the 16.8 mm opening.
-2. Hold a small light under the centre at 5 mm from the bottom of the
-   cap, then at 2 mm to mimic a full press. Check contrast with the
-   light off, brightness in daylight, glare and light leaking through
-   the red surface. If necessary try translucent PETG for the Symbol
-   volume on tool 7. Reject a sagging bridge or separating diffuser.
-3. Print `02-LED-Passprobe.3mf` in solid Ocean Blue PETG on tool 2
-   with the large pocket against the bed. Compare `Lichtprobe.step`
-   with the actual board, solder joints and insulated wires. The shop
-   lists Ø10 mm and 3 mm in total. The model assumes a 1.4 mm PCB and
-   a 1.6 mm 5050 emitter. The pocket is 10.6 mm square with
-   a 7.2 mm light opening. The target clearance below the stop is 2 mm.
-   Verify the full 3 mm travel and repeat corner presses on the bench.
+1. Print `01-Lichttaste.3mf` flange down with Lipstick Red on tool 3, Signal White on 4 and Jet Black on 6.
+   Use a wipe tower and inspect the black rail bridges and the first white bridge at Z = 10.4 mm with 0.2 mm layers.
+   Reject sagging bridges or a separating diffuser.
+2. Print `02-LED-Passprobe.3mf` in solid Ocean Blue PETG on tool 2 with the channel against the bed.
+   Check the slot and channel for strings and sharp edges.
+3. Compare the insulated strip and joints with the 14 × 12 × 5 mm envelope in `Lichtprobe.step`.
+   Use two adjacent pixels from a 144 LED/m strip with cut marks between pixels.
+   With power disconnected, attach three flexible leads (up to 1.2 mm outside diameter each) to +5 V, GND and DIN at the right end.
+   Insulate the joints and tuck the strip onto the two rails from underneath, emitters up.
+   Check the nominal 2 mm gap to the diffuser and daylight contrast.
+4. Feed the free ends through the rounded slot before fitting a connector.
+   Lay them side by side in the 4.5 mm wide, 2.8 mm high underside channel.
+   Leave a loose bend under the strip for the full 3 mm stroke.
+   Turn down between Play and Next, pass in front of the Next connector and enter the left ESP32 solder channel from the USB end.
+   The orange STEP solids show space for the bundle up to the board entry, excluding slack, connectors and terminations.
+5. Check centre and corner presses, return and repeated cycling with the actual leads.
+   Stop if the strip shifts, the leads tighten, rub or pinch, or the solder joints move.
+   Check the unlit symbol, glare, red light leakage and two gentle pulses after release.
 
-**Keep this trial out of the player.** A secure board mount, insulation
-and cable restraint still need design and testing. The proposed feedback
-is a soft invitation to play and two gentle amber pulses after release
-when a command fails. The ESPHome configuration has no LED output or
-playback acknowledgement yet.
+**Keep this trial out of the player.**
+The rails support the strip but cannot lock it in place.
+Retention, strain relief, bend life and electrical operation still need bench validation.
+ESPHome has no LED output or playback acknowledgement yet.
 
 ### Individual keys and colour
 

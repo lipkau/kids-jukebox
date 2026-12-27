@@ -169,12 +169,18 @@ class Deck:
     module_r: float = 4.4
     screw_y: float = 13
     # Optional Play/Pause bench trial. Keep the four contact pads and outer flange.
-    light_pocket: float = 10.6
-    light_depth: float = 3.4
-    light_port: float = 7.2
-    light_taper: float = 1.6
-    wire_width: float = 3
-    wire_height: float = 1.6
+    strip_length: float = 14
+    strip_width: float = 12
+    strip_height: float = 5  # Includes solder and insulation.
+    strip_gap: float = 2
+    rail_x: float = 7
+    rail_width: float = 2.4
+    rail_height: float = 1.4
+    wire_width: float = 4.5
+    wire_height: float = 2.8
+    wire_x: float = 4.5
+    lead_diameter: float = 1.2
+    harness_y: float = -29
     diffuser_thickness: float = 1
     # 1.2 mm of red over a 0.6 mm black layer. Black also lines the well and the flange edge.
     diffuser_inset: float = 1.8
