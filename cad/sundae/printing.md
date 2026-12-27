@@ -17,7 +17,7 @@ filament change below applies only to the standard keys in this package.
 
 Keep each key together as **one object with two parts**. Expand the object in the sidebar to see
 `Cap` and `Symbol`. Do not split them into separate objects or move the symbol down to the bed.
-The raised symbol prints directly onto the cap. The three plates and stops are separate parts.
+The raised symbol prints directly onto the cap. Each transport key has a separate plate and stop.
 
 - **Two filaments** — Select a printer profile with at least two filaments before importing.
   Assign filament 1 to Cap and 2 to Symbol. Match the loaded spools to the colours below.
@@ -37,7 +37,7 @@ your filament presets even when the file contains the design colours.
 
 ### Filament
 
-Choose one tray. Each set of plates or stops includes `previous`, `next` and `play_pause`.
+Choose one tray. Each set of transport plates or stops includes `previous`, `next` and `play_pause`.
 These general files leave tool selection to the slicer. Print `surround`
 in TPU, separately from PETG and with the correct profile, and everything else in PETG.
 The suggested Prusament colour and amount for every part are in the guide's
@@ -45,7 +45,9 @@ The suggested Prusament colour and amount for every part are in the guide's
 
 ## Mounts and flexible parts
 
-- Keep the four square holes in each `*_plate` clear. They take snap-in **CHERRY MX2A-11NN** switches.
+- Print the three `seat_*_button` parts flange down and the three single-hole seating plates flat, all solid PETG.
+  Keep the longer shoe button separate and verify each flange stays behind the floor.
+- Keep the four square holes in each transport plate clear. They take snap-in **CHERRY MX2A-11NN** switches.
   No crossbars, glue or Omron sockets. Print a plate and its matching stop first and verify all four clips seat.
 - Check the six tray tongues at the case seam, both braced reader supports,
   the floor bridges and the label channel. Keep supports out of enclosed spaces and moving fits.

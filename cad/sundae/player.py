@@ -13,6 +13,7 @@ from build123d import (
     offset,
 )
 
+from . import seat
 from .dims import Deck
 from .hardware import esp_support, jack_support, reader_support
 from .shapes import level, pad, pin
@@ -134,6 +135,9 @@ def tray(d: Deck):
     for x in d.keys.values():
         part += plinth(d, x)
         part += connector_cradle(d, x)
+    for contact in d.contacts.values():
+        for rail in seat.support(d, *contact):
+            part += rail
     return part.cut(*mat_recesses(d))
 
 

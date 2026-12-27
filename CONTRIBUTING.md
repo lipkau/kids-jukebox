@@ -76,16 +76,19 @@ uv run --python 3.13 --script render_sundae.py
 The script uses its own Python environment for Blender and CairoSVG. On a minimal
 Debian installation it also needs `libsm6`, `libice6` and `libcairo2`. For a quicker
 preview append `--width 640 --samples 3`. Inspect the loaded deck, the empty well and spring slots,
-the open tray, the cassette underside, the label change, the exploded switch assembly and the tray underside with its grip strips.
+the open tray, the exploded cassette interlock, the cassette underside, the label change, the exploded switch assembly and the tray underside with its grip strips.
 The script also writes `Sundae.glb`.
 Keep the small illustrations in `docs/images/concept-b/` in sync when a visible part changes.
 CI attaches the models, renders and label sheets to each run as the `concept-b` artifact.
 
 ## ESPHome
 
-Use ESPHome 2026.12 or newer. Copy [sundae.yaml](sundae.yaml) into your ESPHome
-configuration directory. Set `wifi_ssid`, `wifi_password` and `sundae_api_key` in
-the local `secrets.yaml`. Generate a unique API key with `openssl rand -base64 32`.
+Run `g++ -std=c++17 -Wall -Wextra -Werror tests/cassette_gate.cpp -o /tmp/cassette-gate && /tmp/cassette-gate` to test seating and UID transitions without hardware.
+
+Use ESPHome 2026.12 or newer.
+Copy [sundae.yaml](sundae.yaml) and [cassette_gate.h](cassette_gate.h) together into your ESPHome configuration directory.
+Set `wifi_ssid`, `wifi_password` and `sundae_api_key` in the local `secrets.yaml`.
+Generate a unique API key with `openssl rand -base64 32`.
 OTA encryption inherits that key.
 
 ```sh

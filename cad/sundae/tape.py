@@ -16,6 +16,7 @@ from build123d import (
     loft,
 )
 
+from . import seat
 from .dims import Deck
 from .player import mouth
 from .shapes import level, pad, pin
@@ -136,8 +137,15 @@ def floor(d: Deck):
     base = d.seat - d.liner_floor
     a = Pos(0, 0, base) * extrude(mouth(d, d.border + d.flange), d.liner_floor)
     y = d.tape_y + d.shoe_y
-    a += pad(0, y, base - d.shoe - 0.4, d.shoe_w + 6, d.shoe_d + 5, 4, d.shoe + 0.4)
-    a -= pad(0, y, d.seat - d.shoe - 0.4, d.shoe_w + 1.6, d.shoe_d + 1.6, 3.8, d.shoe + 1)
+    a += pad(
+        0, y, base - d.shoe - d.trench_gap, d.shoe_w + 6, d.shoe_d + 5, 4, d.shoe + d.trench_gap
+    )
+    a -= pad(0, y, d.seat - d.shoe - d.trench_gap, d.shoe_w + 1.6, d.shoe_d + 1.6, 3.8, d.shoe + 1)
+    for contact in d.contacts.values():
+        x, cy, surface, _ = contact
+        a -= pin(x, cy, surface - d.liner_floor - 1, d.button_d + 0.6, d.liner_floor + 2)
+        for keeper in seat.guide(d, *contact):
+            a += keeper
     # Four short L-shaped fences register the floor even with the cassette removed.
     for tip, cy, end in d.pier_ends:
         side = 1 if tip > 0 else -1

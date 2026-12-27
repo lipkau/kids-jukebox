@@ -13,6 +13,8 @@ import bpy
 import cairosvg
 from mathutils import Vector
 
+from sundae.dims import SIZE
+
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("out", nargs="?", type=Path, default=Path("out/sundae2"))
 parser.add_argument("--width", type=int, default=1024)
@@ -170,11 +172,24 @@ shoot("loaded", 22, 51, 288, (0, -4, 20), 1.23)
 # Look straight down with the cassette removed so both slot openings are visible.
 for name in tape | {"plug"}:
     parts[name].hide_render = True
+for name in SIZE.contacts:
+    parts[f"seat_{name}_button"].location.z = SIZE.seat_stroke * 0.01
 shoot("springs", 0, 89.99, 150, (0, 24, 46), 1.28)
+
+# Lift the floor off the captive flanges and separate each switch from its plate.
+for name, obj in parts.items():
+    obj.hide_render = name != "floor" and not name.startswith(("seat_", "mx_seat_"))
+    if name == "floor":
+        obj.location.z = 0.48
+    elif name.endswith("_button"):
+        obj.location.z = 0.24
+    elif name.startswith("mx_seat_"):
+        obj.location.z = 0.10
+shoot("interlock", 18, 19, 170, (0, SIZE.tape_y, 51), 1.36)
 
 hidden = tape | {"cover", "surround", "floor", "previous", "play_pause", "previous_stop"}
 for name, obj in parts.items():
-    obj.hide_render = name in hidden or name.startswith("bolt_previous")
+    obj.hide_render = name in hidden or name.startswith("bolt_previous") or name.endswith("_button")
 shoot("inside", 11, 63, 264, (0, 7, 17), 1.08)
 
 for name, obj in parts.items():

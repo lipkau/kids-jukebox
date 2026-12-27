@@ -16,7 +16,7 @@ from build123d import (
     export_stl,
 )
 
-from . import hardware, led, player, shapes, tape, transport
+from . import hardware, led, player, seat, shapes, tape, transport
 from .dims import SIZE, SMALL_HOLES, Deck
 from .indx import FILAMENTS
 from .parts import COLOURS, NOSE_VARIANTS, PRINTS, SMALL_HOLE_TRAY
@@ -34,6 +34,9 @@ def printed(d: Deck):
         "esp_clamp": hardware.esp_clamp(d),
         "jack_bridge": hardware.jack_bridge(d),
     }
+    for name, contact in d.contacts.items():
+        items[f"seat_{name}_plate"] = seat.plate(d, *contact)
+        items[f"seat_{name}_button"] = seat.button(d, *contact)
     for name, x in d.keys.items():
         items[name] = player.key(d, x)
         items[name + "_plate"] = transport.plate(d, x)
@@ -55,6 +58,7 @@ def hardware_parts(d: Deck):
         "jack": hardware.jack(d),
         "plug": hardware.plug(d),
         **tape.label_parts(d),
+        **{f"mx_seat_{name}": seat.switch(d, *contact) for name, contact in d.contacts.items()},
     }
     for name, x in d.keys.items():
         items[f"connector_{name}"] = transport.connector(d, x)

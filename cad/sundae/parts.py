@@ -29,6 +29,8 @@ PRINTS = {
     "next": Print("#FBB633", (1, 2)),
     "cassette": Print("#EF5035", (3, 6)),
     "shoe": Print("#292B2B", (6,)),
+    **{f"seat_{name}_plate": Print("#E1B059", (1,)) for name in SIZE.contacts},
+    **{f"seat_{name}_button": Print("#FBB633", (1,)) for name in SIZE.contacts},
     "floor": Print("#14434A", (2,), flipped=True),
     "esp_clamp": Print("#92A5A9", (4,)),
     "jack_bridge": Print("#92A5A9", (4,), flipped=True),

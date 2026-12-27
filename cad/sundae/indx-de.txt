@@ -22,6 +22,7 @@ neu zuordnen. Vor dem Druck die Vorschau nach Werkzeug prüfen.
 1 · Prusament PETG Mango Yellow
     Kappen für Zurück und Weiter
     previous_plate, play_pause_plate, next_plate
+    Je drei seat_*_plate und seat_*_button für die Kassettenerkennung
     https://www.prusa3d.com/de/produkt/prusament-petg-mango-yellow-1kg/
 
 2 · Prusament PETG Ocean Blue
@@ -89,7 +90,7 @@ Genau eine Bodenwanne passend zur PN532-Platine auswählen. Lochabstände
 prüfen (27,8 × 25,2 mm). Bei Ø5-mm-Bohrungen 02_Teile/PETG/tray.3mf
 verwenden, bei Ø3 mm stattdessen 03_Alternativen/tray-for-3mm-reader-holes.3mf
 in PETG. Alle übrigen Dateien in 02_Teile einmal drucken, einschließlich
-aller drei *_plate und *_stop. Bodenwanne und Kassettenauflage
+aller sechs Platten, drei Taster und drei Anschläge. Bodenwanne und Kassettenauflage
 aus demselben Paket verwenden. Unter der Bodenwanne liegen vier 1,2 mm
 tiefe Mulden für selbstklebende Gummistreifen. Sie müssen flach drucken
 und rundum geschlossen sein. Ihre 16 mm breiten Decken sind Brücken.
@@ -99,6 +100,9 @@ Startwerte für den Probedruck
   100 % Maßstab, 0,20 mm Schichthöhe ab der ersten Schicht, vier Perimeter,
   fünf geschlossene Schichten oben und unten. Für die großen PETG-Teile
   zunächst 20 % Infill testen, *_plate und *_stop massiv drucken.
+  seat_*_button massiv mit Flansch nach unten drucken. Der längere
+  Taster gehört in die Nut für den Schuh. Alle drei MX-Schalter in Reihe
+  zwischen GPIO33 und GND schalten. Rückstellung und Halt prüfen.
   Kassettenschacht-Einsatz separat in TPU 95A mit passendem
   Flex-Profil. Er bleibt austauschbar. Größtes Teil 196 × 166 mm.
   Lange Brücken in der Vorschau prüfen, vor allem bei cover, cassette,

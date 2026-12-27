@@ -168,6 +168,25 @@ class Deck:
     module_depth: float = 40
     module_r: float = 4.4
     screw_y: float = 13
+    button_d: float = 6
+    button_flange: float = 1.6
+    seat_stroke: float = 2.6
+    trench_gap: float = 0.4
+
+    @property
+    def contacts(self):
+        # The shoe stops above the trench floor. Its button needs that extra reach.
+        return {
+            "left": (-38, self.tape_y + 11, self.seat, self.seat_stroke),
+            "right": (38, self.tape_y + 11, self.seat, self.seat_stroke),
+            "shoe": (
+                0,
+                self.tape_y + self.shoe_y,
+                self.seat - self.shoe - self.trench_gap,
+                self.seat_stroke,
+            ),
+        }
+
     # Optional Play/Pause bench trial. Keep the four contact pads and outer flange.
     strip_length: float = 14
     strip_width: float = 12

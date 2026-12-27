@@ -12,7 +12,7 @@ import lib3mf
 import pytest
 from build123d import Box, Pos, Rot, export_stl
 
-from sundae import led
+from sundae import led, seat
 from sundae.build import export_part, hardware_parts, on_bed, printed
 from sundae.dims import SIZE, SMALL_HOLES
 from sundae.hardware import reader
@@ -103,6 +103,31 @@ def test_key_separation(parts):
         gap = Pos(centre, d.key_y, d.height + 4) * Box(16, d.key_d, 8)
         for name in (key, "play_pause"):
             assert overlap(gap, parts[name]) < 1e-5
+
+
+def test_three_captive_contacts_reach_the_cassette(parts):
+    d = SIZE
+    assert set(d.contacts) == {"left", "right", "shoe"}
+    for name, (x, y, surface, stroke) in d.contacts.items():
+        button = parts[f"seat_{name}_button"]
+        plate = parts[f"seat_{name}_plate"]
+        target = parts["shoe" if name == "shoe" else "cassette"]
+        assert button.distance_to(target) < 1e-5
+        assert d.actuation < stroke < d.mx_rest - d.mx_housing
+        assert stroke - d.actuation < 1
+        for lift in (0, stroke - d.actuation, stroke):
+            raised = Pos(0, 0, lift) * button
+            switch = seat.switch(d, x, y, surface, stroke - lift)
+            assert overlap(raised, parts["floor"]) < 1e-5
+            assert overlap(raised, switch) < 1e-5
+            assert raised.distance_to(switch) < 1e-5
+        assert overlap(Pos(0, 0, stroke + 0.2) * button, parts["floor"]) > 1
+        assert overlap(Pos(0, 0, -0.2) * plate, parts["tray"]) > 1
+        assert overlap(Pos(0, 0, 0.4) * plate, parts["floor"]) > 1
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            assert overlap(Pos(dx * 0.6, dy * 0.6, 0) * plate, parts["tray"]) > 0.1
+    # Without the keyed shoe even a flat bottom cannot press the front button.
+    assert parts["seat_shoe_button"].bounding_box().max.Z + d.seat_stroke < d.seat
 
 
 def test_empty_floor_registration(parts):

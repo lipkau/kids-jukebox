@@ -27,6 +27,8 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      - name: Test the cassette interlock
+        run: g++ -std=c++17 -Wall -Wextra -Werror tests/cassette_gate.cpp -o /tmp/cassette-gate && /tmp/cassette-gate
       - run: npx biome ci --reporter=github
 
   cad:

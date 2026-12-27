@@ -81,17 +81,20 @@ def stop(d: Deck, x):
     return a
 
 
+def mx_switch(d, sx, sy, z, stroke):
+    """Housing, stem and lead clearance relative to the top of the mounting plate."""
+    housing = Pos(sx, sy, z - 2.5) * Box(14, 14, 5)
+    housing += pad(sx, sy, z, 15.6, 15.6, 0.6, 1)
+    housing += pad(sx, sy, z + 1, 13, 13, 1, d.mx_housing - 1)
+    housing += pin(sx, sy, z - 9, 4, 4)
+    for dx, dy in ((-3.81, 2.54), (2.54, 5.08)):
+        housing += pin(sx + dx, sy + dy, z - 8.3, 1.2, 3.3)
+    stem_z = z + d.mx_housing
+    height = d.mx_rest - d.mx_housing - stroke
+    stem = Pos(sx, sy, stem_z + height / 2) * (Box(4, 1.25, height) + Box(1.25, 4, height))
+    return housing + stem
+
+
 def switches(d: Deck, x):
-    """Housing, stem at rest under the cap, and lead clearance below plate."""
-    z = d.plate_z
     for sx, sy in positions(d, x):
-        housing = Pos(sx, sy, z - 2.5) * Box(14, 14, 5)
-        housing += pad(sx, sy, z, 15.6, 15.6, 0.6, 1)
-        housing += pad(sx, sy, z + 1, 13, 13, 1, d.mx_housing - 1)
-        housing += pin(sx, sy, z - 9, 4, 4)
-        for dx, dy in ((-3.81, 2.54), (2.54, 5.08)):
-            housing += pin(sx + dx, sy + dy, z - 8.3, 1.2, 3.3)
-        stem_z = z + d.mx_housing
-        height = d.key_bottom - stem_z
-        stem = Pos(sx, sy, stem_z + height / 2) * (Box(4, 1.25, height) + Box(1.25, 4, height))
-        yield housing + stem
+        yield mx_switch(d, sx, sy, d.plate_z, d.preload)
