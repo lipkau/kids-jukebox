@@ -139,6 +139,19 @@ def test_single_shoe_switch_and_captive_button(parts):
     assert rest_top + d.seat_stroke < d.seat
 
 
+def test_floor_collar_is_stiff_and_buttressed(parts):
+    d = SIZE
+    floor = parts["floor"]
+    z0 = d.seat - d.liner_floor - d.shoe - d.trench_gap
+    # Collar walls: 5 mm at the ends, 4 mm at the front (tray relieved),
+    # 2 mm at the rear (reader board behind).
+    assert overlap(Pos(42, d.tape_y + d.shoe_y, z0 + 4) * Box(1, 1, 1), floor) > 0.9
+    assert overlap(Pos(0, d.tape_y + d.shoe_y - 9.5, z0 + 4) * Box(1, 1, 1), floor) > 0.9
+    # End-face wedges: full at the bottom, tapering to zero near the top.
+    assert overlap(Pos(46.5, d.contact_y + 6, z0 + 1) * Box(1, 1, 1), floor) > 0.9
+    assert overlap(Pos(46.5, d.contact_y + 6, z0 + 8) * Box(1, 1, 1), floor) < 1e-5
+
+
 def test_shoe_lead_in_and_straight_guides(parts):
     d = SIZE
     shoe, floor = parts["shoe"], parts["floor"]

@@ -153,6 +153,9 @@ def tray(d: Deck):
         part += post
     for rail in seat.support(d):
         part += rail
+    # Relief pockets so the doubled collar front clears the well wall.
+    for sx in (-1, 1):
+        part -= pad(sx * 39, d.tape_y + d.shoe_y - 12.3, 25.4, 11, 1.2, 0.1, 9.8)
     return part.cut(*mat_recesses(d))
 
 
