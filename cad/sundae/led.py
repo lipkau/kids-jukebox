@@ -1,4 +1,4 @@
-"""Optical and clearance trial for a two-pixel strip inside Play/Pause."""
+"""3-LED moving-strip Lichttaste: pocket cap, black liner and routing trial."""
 
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -9,10 +9,9 @@ from build123d import (
     Compound,
     Plane,
     Pos,
-    RectangleRounded,
     export_step,
     extrude,
-    loft,
+    offset,
     section,
 )
 
@@ -20,53 +19,87 @@ from . import indx, player, printing, shapes, transport
 from .dims import Deck
 
 
-def key_layers(d: Deck):
-    """Red cap, light-carrying symbol and the black liner that keeps light out of the red."""
+def _pocket_3led(d, grow=0.0):
+    """Strip-negative pocket for the 3-LED section; top flush with the diffuser."""
+    w = d.led_strip_w + d.pocket_clear + 2 * grow
+    dp = d.led_strip_d + d.pocket_clear + 2 * grow
+    face = d.height + d.key_proud + d.play_extra
+    z = face - d.diffuser_inset - d.diffuser_thickness
+    depth = d.led_strip_t + d.led_h + 0.6
+    return shapes.pad(0, d.key_y, z - depth, w, dp, 1 + grow, depth)
+
+
+def _channel_3led(d):
+    """Insertion/wire channel from the cap underside up to the pocket."""
+    face = d.height + d.key_proud + d.play_extra
+    z = face - d.diffuser_inset - d.diffuser_thickness
+    depth = d.led_strip_t + d.led_h + 0.6
+    top = z - depth
+    return shapes.pad(
+        0,
+        d.key_y,
+        d.key_bottom,
+        d.led_strip_w + d.pocket_clear,
+        d.led_strip_d + d.pocket_clear,
+        1,
+        top - d.key_bottom,
+    )
+
+
+def _strip_base(d):
+    """Bottom of the strip proxy; its LED tops sit strip_gap under the diffuser."""
+    face = d.height + d.key_proud + d.play_extra
+    z = face - d.diffuser_inset - d.diffuser_thickness
+    return z - d.strip_gap - (d.led_strip_t + d.led_h)
+
+
+def key_layers_3led(d, variant="A"):
+    """Cap, diffuser and liner for the 3-LED moving-LED design.
+
+    variant "A": light window (breakthrough) under the symbols.
+    variant "B": LED seat (shallow recess) under the symbols.
+    """
     body, glyph = player.key_layers(d, 0)
     face = d.height + d.key_proud + d.play_extra
     depth = d.diffuser_inset + d.diffuser_thickness
     z = face - depth
-
-    # Take the unrounded section just above the face. All three marks share
-    # a single flange trapped between the roof and the narrower light well.
     flange = shapes.pad(0, d.key_y, z, 30, 21, 3, d.diffuser_thickness)
     profile = section(glyph, section_by=Plane.XY.offset(face + 0.1))
     neck = Pos(0, 0, -d.diffuser_inset - 0.1) * extrude(profile, amount=d.diffuser_inset)
     diffuser = flange.fuse(neck, glyph)
-    well = _well(d, z, 0)
-    # Wrap the well, the flange edge and its upper face so the pigmented
-    # cap never sees the LED. Only the necks pass through the black layer.
-    w = d.liner_wall
-    height = w + d.diffuser_thickness + d.liner_top
-    wrap = shapes.pad(0, d.key_y, z - w, 30 + 2 * w, 21 + 2 * w, 3 + w, height)
-    liner = (body & (_well(d, z, w) + wrap)).cut(well, flange, neck)
-    shell = body.cut(well, flange, neck, liner)
-    # Bridge the well into the liner without cutting the switch contact pads.
-    for sign in (-1, 1):
-        rail = shapes.pad(
-            sign * d.rail_x,
-            d.key_y,
-            _strip_base(d) - d.rail_height,
-            d.rail_width,
-            20,
-            0.4,
-            d.rail_height,
+    pocket = _pocket_3led(d)
+    channel = _channel_3led(d)
+    if variant == "A":
+        aperture = shapes.pad(
+            0, d.key_y, z - d.seat_depth, d.aperture_w, d.aperture_d, 1, d.seat_depth + 0.2
         )
-        liner += rail & well
-    return shell, diffuser, liner
-
-
-def _strip_base(d):
-    face = d.height + d.key_proud + d.play_extra
-    return face - d.diffuser_inset - d.diffuser_thickness - d.strip_gap - d.strip_height
-
-
-def _well(d, z, grow):
-    inlet = Pos(0, d.key_y, d.key_bottom - 0.2) * RectangleRounded(
-        22 + 2 * grow, 16 + 2 * grow, 2 + grow
+    else:
+        aperture = shapes.pad(
+            0, d.key_y, z - d.seat_depth, d.aperture_w, d.aperture_d, 1, d.seat_depth
+        )
+    cavity = pocket.fuse(channel, aperture)
+    w = d.liner_wall
+    stack = d.led_strip_t + d.led_h + 0.6
+    wrap = shapes.pad(
+        0,
+        d.key_y,
+        z - w - stack,
+        30 + 2 * w,
+        21 + 2 * w,
+        3 + w,
+        stack + w + d.diffuser_thickness + d.liner_top,
     )
-    outlet = Pos(0, d.key_y, z) * RectangleRounded(25.6 + 2 * grow, 16.8 + 2 * grow, 2 + grow)
-    return loft([inlet, outlet], ruled=True)
+    liner = (body & (cavity + wrap)).cut(cavity, flange, neck)
+    # Black masking layer on top of the diffuser flange, except at the symbols,
+    # so light escapes only through the white symbol marks. Small gaps keep the
+    # mask off the flange top and the neck faces so slicers segment the three
+    # volumes cleanly instead of merging the mask into the white diffuser.
+    hole = Pos(0, 0, -d.diffuser_inset - 0.2) * extrude(
+        offset(profile, 0.15), amount=d.diffuser_inset + 0.5
+    )
+    mask = shapes.pad(0, d.key_y, z + d.diffuser_thickness + 0.05, 30, 21, 3, 0.6).cut(hole)
+    liner = liner.fuse(mask)
+    return body.cut(cavity, flange, neck, liner), diffuser, liner
 
 
 def leads(d: Deck, travel=0):
@@ -100,14 +133,23 @@ def board_route(d: Deck):
 
 
 def assembly(d: Deck):
-    cap, diffuser, liner = key_layers(d)
+    cap, diffuser, liner = key_layers_3led(d)
     return {
         "Key": cap,
         "Diffuser": diffuser,
         "Liner": liner,
         "Key deck": transport.deck(d),
-        "Strip": Pos(0, d.key_y, _strip_base(d) + d.strip_height / 2)
-        * Box(d.strip_length, d.strip_width, d.strip_height),
+        # Rounded envelope of the inserted strip: square strip corners bear on
+        # the pocket corner rounds, the envelope follows the free sweep.
+        "Strip": shapes.pad(
+            0,
+            d.key_y,
+            _strip_base(d),
+            d.led_strip_w + d.pocket_clear,
+            d.led_strip_d + d.pocket_clear,
+            1,
+            d.led_strip_t + d.led_h,
+        ),
         "Lead exit": leads(d),
         "Board route": board_route(d),
         **{f"MX {i}": switch for i, switch in enumerate(transport.switches(d, 0), 1)},
@@ -134,16 +176,20 @@ def build(out: Path, d: Deck):
     export_step(Compound(children=list(parts.values())), out / "Lichtprobe.step")
 
     # Only the key differs from the standard player. Its deck already carries the wire path.
-    with TemporaryDirectory() as tmp:
-        src = Path(tmp)
-        printing.export_key_3mf(
-            src,
-            d,
-            "play_pause",
-            (colours["Key"], colours["Diffuser"], colours["Liner"]),
-            (parts["Key"], parts["Diffuser"], parts["Liner"]),
-        )
-        key = src / "play_pause.3mf"
-        indx.export_single_key(key, out / "01-Lichttaste.3mf", tools=(3, 4, 6))
+    tools = (3, 4, 6)
+    key_colours = (indx.FILAMENTS[3][1], indx.FILAMENTS[4][1], indx.FILAMENTS[6][1])
+    labels = (indx.FILAMENTS[3][0], indx.FILAMENTS[4][0], indx.FILAMENTS[6][0])
+    for variant in ("A", "B"):
+        cap, diffuser, liner = key_layers_3led(d, variant)
+        for name, part in (("Key", cap), ("Diffuser", diffuser), ("Liner", liner)):
+            if len(part.solids()) != 1 or not part.is_valid:
+                raise ValueError(f"{name} {variant} must be a single valid solid")
+        with TemporaryDirectory() as tmp:
+            src = Path(tmp)
+            printing.export_key_3mf_xml(
+                src, d, "play_pause", key_colours, ([cap], [diffuser], [liner]), tools, labels
+            )
+            key = src / "play_pause.3mf"
+            indx.export_single_key(key, out / f"01-Lichttaste-3LED-{variant}.3mf", tools=tools)
     notes = Path(__file__).with_name("led-de.txt").read_text(encoding="utf-8")
     (out / "00-Liesmich.txt").write_text(notes, encoding="utf-8-sig")

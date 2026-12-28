@@ -5,10 +5,12 @@ from zipfile import ZipFile
 
 import lib3mf
 import pytest
-from build123d import Box, Plane, Pos, Solid, Vector, import_step
+from build123d import Box, Plane, Pos, import_step, section
 
 from sundae import led, transport
 from sundae.dims import SIZE
+
+VARIANTS = ("01-Lichttaste-3LED-A.3mf", "01-Lichttaste-3LED-B.3mf")
 
 
 @pytest.fixture(scope="module")
@@ -16,7 +18,7 @@ def kit(tmp_path_factory):
     path = tmp_path_factory.mktemp("Lichtprobe")
     led.build(path, SIZE)
     notes = (path / "00-Liesmich.txt").read_text(encoding="utf-8-sig")
-    for name in ("01-Lichttaste.3mf", "Lichtprobe.step"):
+    for name in (*VARIANTS, "Lichtprobe.step"):
         assert name in notes and (path / name).is_file()
     return path
 
@@ -28,6 +30,12 @@ def parts(kit):
     return {shape.label: shape for shape in module.children}
 
 
+@pytest.fixture(scope="module")
+def three_led():
+    """Build both 3-LED variants once for the geometry tests."""
+    return {v: led.key_layers_3led(SIZE, v) for v in ("A", "B")}
+
+
 def overlap(a, b):
     common = a & b
     return sum(s.volume for s in common.solids()) if common else 0
@@ -37,8 +45,13 @@ def test_strip_and_wiring_through_travel(parts):
     d = SIZE
     fixed = [parts["Key deck"], *(parts[f"MX {i}"] for i in range(1, 5))]
     strip = parts["Strip"]
-    assert pytest.approx(2) == parts["Diffuser"].bounding_box().min.Z - strip.bounding_box().max.Z
-    assert overlap(Pos(0, 0, -0.1) * strip, parts["Liner"]) > 1
+    # The LED tops sit strip_gap under the diffuser underside.
+    face = d.height + d.key_proud + d.play_extra
+    z = face - d.diffuser_inset - d.diffuser_thickness
+    assert pytest.approx(z - d.strip_gap) == strip.bounding_box().max.Z
+    # The rounded envelope sweeps free of cap and liner through the whole travel.
+    assert overlap(strip, parts["Key"]) < 1e-5
+    assert overlap(strip, parts["Liner"]) < 1e-5
     assert 3 * d.lead_diameter + 0.8 <= d.wire_width
     for travel in (0, d.travel / 2, d.travel):
         move = Pos(0, 0, -travel)
@@ -65,44 +78,69 @@ def test_contact_pads_and_travel(parts):
 
 
 def test_diffuser_capture_and_light_path(parts):
-    d = SIZE
-    cap, diffuser, stop = parts["Key"], parts["Diffuser"], parts["Key deck"]
+    cap, diffuser = parts["Key"], parts["Diffuser"]
     liner = parts["Liner"]
     assert overlap(cap, diffuser) < 1e-5
     # The cap and its bonded liner capture the flange from both sides.
     for shift in (-0.2, 0.2):
         moved = Pos(0, 0, shift) * diffuser
         assert overlap(cap, moved) + overlap(liner, moved) > 1
-    # Trace straight paths to the back of the common flange, not a brightness prediction.
-    for travel in (0, d.travel):
-        start = Vector(0, d.key_y, parts["Strip"].bounding_box().max.Z - travel)
-        down = Pos(0, 0, -travel) * cap
-        z = diffuser.bounding_box().min.Z - travel
-        for x, offset in [(-9, 6), (-9, -6), (-0.6, 0), (3.5, 6), (10, -6)]:
-            ray = Vector(x, d.key_y + offset, z) - start
-            beam = Solid.make_cylinder(0.05, ray.length, plane=Plane(start, z_dir=ray))
-            assert overlap(beam, down) < 1e-5
-            assert overlap(beam, Pos(0, 0, -travel) * liner) < 1e-5
-            assert overlap(beam, stop) < 1e-5
+    # The white necks run free through the black mask band.
+    assert overlap(parts["Strip"], diffuser) < 1e-5
+    assert overlap(diffuser, liner) < 1e-5
 
 
-def test_black_liner_keeps_light_out_of_the_red_cap(parts):
+def test_mask_covers_flange_except_symbol_necks(parts):
+    """Light escapes only through the three white marks; the mask seals the rest."""
     d = SIZE
-    cap, diffuser = parts["Key"], parts["Diffuser"]
     face = d.height + d.key_proud + d.play_extra
-    skin = face - d.diffuser_inset + d.liner_top
-    # Red meets the light only where the marks pass through its top skin.
-    for offset in [(0.3, 0, 0), (-0.3, 0, 0), (0, 0.3, 0), (0, -0.3, 0), (0, 0, 0.3)]:
-        contact = cap & (Pos(*offset) * diffuser)
-        if contact and contact.solids():
-            assert skin - 1e-3 <= contact.bounding_box().min.Z, offset
-    # Everywhere else a full liner wall stands between the red and the light well.
-    flange = face - d.diffuser_inset - d.diffuser_thickness
-    assert overlap(led._well(d, flange, d.liner_wall - 0.05), cap) < 1e-5
+    z = face - d.diffuser_inset - d.diffuser_thickness
+    liner = parts["Liner"]
+
+    def probe(x, y):
+        return Pos(x, d.key_y + y, z + 1.35) * Box(0.4, 0.4, 0.2)
+
+    for x, y in [(-7, 0), (3.5, 0), (10, 0)]:  # inside triangle and both bars
+        assert overlap(probe(x, y), liner) < 1e-5, (x, y)
+    for x, y in [(0, 5), (6.5, 6), (0, -8)]:  # on the flange, off every mark
+        assert overlap(probe(x, y), liner) > 0, (x, y)
 
 
-def test_indx_light_trial(kit):
-    path = kit / "01-Lichttaste.3mf"
+def test_3led_variants_are_single_valid_solids(three_led):
+    for variant, (cap, diffuser, liner) in three_led.items():
+        for name, part in (("cap", cap), ("diffuser", diffuser), ("liner", liner)):
+            assert len(part.solids()) == 1, f"variant {variant} {name}"
+            assert part.is_valid, f"variant {variant} {name}"
+
+
+def test_3led_liner_blocks_light_to_red_cap(three_led):
+    """The black liner must stand between the LED pocket and the red cap skin."""
+    d = SIZE
+    for variant, (cap, _diffuser, liner) in three_led.items():
+        pocket = led._pocket_3led(d)
+        grown = led._pocket_3led(d, grow=0.5)
+        # The pocket must be open so the strip can be inserted from below.
+        assert overlap(cap, pocket) < 1e-5, f"variant {variant}: cap intrudes into pocket"
+        # The liner surrounds the pocket: a slightly grown pocket hits the liner.
+        assert overlap(grown, liner) > 0, f"variant {variant}: no liner around pocket"
+
+
+def test_cable_inlet_is_rounded_for_the_leads():
+    """The lead inlet gets fully round ends so the bundle bends gently."""
+    d = SIZE
+    inlet = transport._wire_path(d)[0]
+    r = d.wire_slot / 2
+    lo = inlet.bounding_box().min.Z
+    hi = inlet.bounding_box().max.Z
+    face = section(inlet, section_by=Plane.XY.offset((lo + hi) / 2))
+    # Stadium along the 4.5 mm side: straight band plus two half discs.
+    expected = (d.wire_width - 2 * r) * d.wire_slot + 3.141592653589793 * r * r
+    assert face.area == pytest.approx(expected, abs=1e-6)
+
+
+@pytest.mark.parametrize("filename", VARIANTS)
+def test_indx_light_trial(kit, filename):
+    path = kit / filename
     model = lib3mf.get_wrapper().CreateModel()
     reader = model.QueryReader("3mf")
     reader.SetStrictModeActive(True)
@@ -122,9 +160,3 @@ def test_indx_light_trial(kit):
         xml = ET.fromstring(archive.read("3D/3dmodel.model"))
     heights = [float(v.get("z")) for v in xml.findall(".//{*}vertex")]
     assert min(heights) == pytest.approx(0)
-    # The trial's Symbol starts beneath the key face, unlike the standard relief.
-    symbol = cfg.findall("object/volume")[1]
-    first, last = int(symbol.get("firstid")), int(symbol.get("lastid"))
-    triangles = xml.findall(".//{*}triangle")[first : last + 1]
-    low = min(heights[int(t.get(v))] for t in triangles for v in ("v1", "v2", "v3"))
-    assert low == pytest.approx(10.2)

@@ -198,13 +198,18 @@ class Deck:
         return self.seat - self.shoe - self.trench_gap
 
     # Optional Play/Pause bench trial. Keep the four contact pads and outer flange.
-    strip_length: float = 14
-    strip_width: float = 12
-    strip_height: float = 5  # Includes solder and insulation.
-    strip_gap: float = 2
-    rail_x: float = 7
-    rail_width: float = 2.4
-    rail_height: float = 1.4
+    # 3-LED Lichttaste (spec 2026-12-24): the LEDs move with the cap in a
+    # strip-negative pocket and are inserted from below after the print.
+    led_strip_w: float = 22
+    led_strip_d: float = 12
+    led_strip_t: float = 0.3
+    led_h: float = 1.5
+    led_pitch: float = 7
+    pocket_clear: float = 0.4
+    aperture_w: float = 20
+    aperture_d: float = 6
+    seat_depth: float = 1
+    strip_gap: float = 2  # Optical gap: LED tops under the diffuser underside.
     wire_width: float = 4.5
     # Height below the sloping roof. The channel is open towards the bed.
     wire_height: float = 1.6

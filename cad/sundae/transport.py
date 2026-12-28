@@ -1,6 +1,6 @@
 """One key deck holds all twelve switches and stops the caps. It lifts out as a unit."""
 
-from build123d import Box, Pos, Rectangle, extrude, loft
+from build123d import Box, Cylinder, Pos, Rectangle, extrude, loft
 
 from .dims import Deck
 from .shapes import pad, pin
@@ -52,7 +52,15 @@ def connector(d, cx, cy):
 def _wire_path(d):
     """Slot and channel for the leads of the optional Play light, clear of the switches."""
     y, z = d.key_y, d.plate_z - d.plate
-    inlet = pad(d.wire_x, y, z - 1, d.wire_slot, d.wire_width, 0.5, d.key_bottom - z)
+    # Round ends (stadium section): the lead bundle bends into the slot
+    # around smooth corners instead of square hole edges. RectangleRounded
+    # rejects r = half the width, so the stadium is band plus two cylinders.
+    r = d.wire_slot / 2
+    h = d.key_bottom - (z - 1)
+    zc = z - 1 + h / 2
+    inlet = Pos(d.wire_x, y, zc) * Box(d.wire_slot, d.wire_width - 2 * r, h)
+    for sy in (-1, 1):
+        inlet += Pos(d.wire_x, y + sy * (d.wire_width / 2 - r), zc) * Cylinder(r, h)
     # Run between the switch rows to the gap between the Play and Next plinths. The
     # sloping roof makes the slicer bridge across the channel, not along it.
     length = d.module_w(0) / 2 + 6

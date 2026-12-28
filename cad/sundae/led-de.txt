@@ -1,62 +1,71 @@
-SUNDAE   /   KONZEPT B   /   LICHTPROBE 02
+SUNDAE   /   KONZEPT B   /   LICHTTASTE 3-LED
 Prusa CORE One L+ INDX · 0,4 mm · 1,75 mm PETG · Optischer Versuch
 
-Nur für Erwachsene auf dem Werktisch. Keine Freigabe für
-Kinder. Die Platine und ihre Leitungen sind noch nicht gesichert.
+Nur für Erwachsene auf dem Werktisch. Keine Freigabe für Kinder.
+Die LEDs, ihr Kabel und die Klebestellen sind noch nicht gesichert.
 Bitte die Teile getrennt vom regulären Drucksatz aufbewahren.
 
 WAS SOLL LEUCHTEN?
-Nur das Play/Pause-Zeichen der mittleren Taste. Zwei WS2812B auf einem kurzen
-Streifen fahren mit der Taste mit. Das Licht fällt aus etwa 2 mm Abstand
-auf die Unterseite des Symbols. Die schwarze Auskleidung hält das Licht
-von der roten Fläche fern.
+Nur das Play/Pause-Zeichen der mittleren Taste. Drei einzeln
+adressierbare 5050-LEDs auf einem 22 × 12 mm Streifenabschnitt
+wandern mit der Taste. Der Streifen wird nach dem Druck von unten
+in die Tasche geschoben und mit Sekundenkleber (Cyanacrylat) an
+den weißen Symbolen fixiert — auf PLA+ geprüft, nicht auf PETG.
+Eine schwarze Auskleidung umschließt Tasche und Lichtleiter und
+deckt die Grundplatte mit einer 0,6 mm starken Schicht ab, außer
+unter Dreieck und Doppelstrich. So leuchtet nur das Zeichen,
+die rote Fläche nicht mit.
 
-ZUERST DIE LICHTPROBE
-01-Lichttaste.3mf · Werkzeug 3 Lipstick Red, Werkzeug 4 Signal White,
-Werkzeug 6 PETG Jet Black
-Als ein Objekt mit drei Volumenkörpern öffnen. Flansch unten, Symbol oben.
-Alle drei Farben kommen in denselben Schichten vor. Reinigungsturm nutzen. Ein einzelner Farbwechsel
-wie bei der normalen Taste reicht nicht. Vorschau nach Werkzeug prüfen.
-Vier Perimeter, 0,20 mm ab der ersten Schicht, fünf Deck- und Bodenschichten,
-20 % Infill. In der Vorschau am Schichtende Z = 10,4 mm die erste weiße
-Brücke ansehen. Freie Spannweite etwa 17 mm. PrusaSlicer 2.9.2 meldet
-lange Brücken. Durchhang und Ablösung am Farbwechsel prüfen. Die Brücke
-muss an beiden Seiten haften. Stützen dürfen den Lichtweg nicht blockieren.
+ZWEI VARIANTEN ZUM VERGLEICH
+01-Lichttaste-3LED-A.3mf · Lichtfenster: Durchbruch unter den
+  Symbolen, die LEDs liegen direkt hinter dem weißen Hals.
+01-Lichttaste-3LED-B.3mf · LED-Sitz: flache Aussparung, die LEDs
+  sitzen bündig in der Tasche.
+Beide als ein Objekt mit drei Volumenkörpern öffnen. Werkzeug 3
+Lipstick Red (Kappe), Werkzeug 4 Signal White (Symbol, s. Material-
+hinweis), Werkzeug 6 PETG Jet Black (Auskleidung + Deckschicht).
 
-Beide schwarzen Auflagen auf Durchhang prüfen. Bei Tageslicht und wenig
-Raumlicht prüfen.
-  • Sind Dreieck und beide Balken aus flachem Blickwinkel gut erkennbar?
-  • Bleibt das Zeichen auch bei ausgeschaltetem Licht gut lesbar?
-  • Leuchtet die rote Fläche störend mit? Gibt es einen hellen Punkt?
-  • Sind zwei sanfte, langsame Impulse nach dem Loslassen erkennbar?
-Bei zu wenig Licht nur das Volumen „Symbol“ in PrusaSlicer einem
-lichtdurchlässigen PETG auf Platz 7 zuweisen und die Taste erneut testen.
-Zuerst vorhandene Reste verwenden. Keine neue Spule auf Verdacht bestellen.
+DRUCKHINWESE
+Vier Perimeter, 0,20 mm Schichthöhe ab der ersten Schicht, fünf
+Deck- und Bodenschichten. Wichtig: Die 0,6 mm schwarze Deckschicht
+ist eine dünne innere Platte. Bei niedriger Füllrate kombiniert
+PrusaSlicer innere Volumina beim Segmentieren und ändert die
+Farbe (bekanntes Verhalten, PrusaSlicer-Doku Multi-Material).
+Entweder für dieses Teil 100 % Füllung drucken — probiert und
+geprüft — oder „Detect thin walls" aktivieren. In der Schicht-
+vorschau bei Z = 11,6 mm prüfen: über der weißen Grundplatte nur
+schwarz, unter den Symbolen weiß.
 
-DANN DIE PASSUNG
-Den normalen Schalterträger key_deck aus dem Drucksatz verwenden. Schlitz
-und Kabelkanal sind schon enthalten. Beide auf scharfe Kanten und Fäden prüfen.
+MATERIAL-HINWEIS SYMBOL
+Die CA-Prüfung lief auf SUNLU PLA+ IVORY WHITE. Sekundenkleber
+haftet auf PETG deutlich schwächer. Das Symbol-Volumen deshalb
+mit SUNLU PLA+ IVORY WHITE drucken; die Werkzeug-Zuweisung 4 im
+Paket ist nur ein Farbplatzhalter. Vorhandene PLA+-Spule oder
+einen Drucktest nutzen, keine neue Spule auf Verdacht bestellen.
 
-Lichtprobe.step zeigt den Platzbedarf bis zum Eingang der ESP32-Halterung.
-Zwei benachbarte Pixel (144 LED/m) an den Schnittmarken abtrennen.
-Mit Lötstellen und Isolierung prüfen: 14 × 12 × 5 mm im Modell.
-Stromlos drei flexible Adern bis je 1,2 mm Außendurchmesser rechts an
-+5 V, GND und DIN anlöten und isolieren. Streifen von unten auf die
-Auflagen setzen, LEDs nach oben. Die Auflagen sichern ihn nicht gegen
-Verrutschen. Unter dem Streifen einen lockeren Bogen lassen.
+EINBAU
+Stützen aus dem Ausschnitt von unten entfernen. Den Streifen-
+abschnitt (3 LEDs, ~7 mm Raster, Kondensator an einer Kante)
+mit dem Silikonkabel (28–30 AWG, 3 Adern: +5 V, GND, Daten) von
+unten durch den Kanal in die Tasche schieben, Richtung weiße
+Symbole, mit Sekundenkleber auf den Symbolen fixieren. Keine
+Kraft auf LED oder Lötstellen übertragen. Das Kabel bleibt als
+Schlaufe locker, damit der Hub der Taste frei ist.
 
-Freie Enden vor dem Anbringen des Steckers durch den Schlitz führen.
-Im Kanal (4,5 mm breit, 1,6 mm hoch) nebeneinander nach rechts führen.
-Zwischen Play und Weiter nach unten, hinter der Weiter-Taste
-entlang und von der USB-Seite in die linke Nut unter dem ESP32 führen.
-Die orange Hülle zeigt weder Biegeradien noch Schlaufe oder Zugentlastung.
-Mitte und Ecken wiederholt 3 mm drücken und Rückstellung prüfen.
-Bei Scheuern, Einklemmen, Zug an Lötstellen oder Verrutschen abbrechen.
-Nur auf dem Werktisch prüfen. Kein Einbau ohne sichere Befestigung,
-Zugentlastung und Dauertest.
+ERSTER OPTISCHER VERSUCH
+Vor dem Einbau der Elektronik mit einer kleinen Lichtquelle am
+Einbauort prüfen: Bei Tageslicht und wenig Raumlicht prüfen, ob
+Dreieck und beide Balken aus flachem Blickwinkel gut erkennbar
+sind, ob die rote Fläche störend mitleuchtet, ob es einen hellen
+Punkt gibt. Nicht direkt in die Lichtquelle schauen.
 
-Ausgangsmodell der Lichtprobe (ohne LED)
-https://github.com/lipkau/kids-jukebox/tree/107fba8e6c3c48d381dbce8875f215aeacc8d0c8/cad/sundae
+BEGLEITDATEIEN
+01-Lichttaste-3LED-A.3mf · 01-Lichttaste-3LED-B.3mf · Lichtprobe.step
+Beide 3-LED-Varianten (Lichtfenster und LED-Sitz) plus das
+Probe-Modell der gesamten Fuehrung. Keine G-Code-, Maschinenprofile-
+und Firmware-Dateien im Paket.
+
 © 2026 Oliver Lipkau | CC BY-SA 4.0 | https://creativecommons.org/licenses/by-sa/4.0/
-Änderungen für die Lichtprobe: Lichtschacht und gemeinsame Symbolplatte
-in der Play/Pause-Taste und schwarze Auskleidung.
+Änderungen für die Lichttaste: dreier LED-Streifenabschnitt mit
+Tasche und Einführkanal in der Kappe, schwarze Auskleidung mit
+Deckschicht, Licht nur durch die weißen Symbole.
