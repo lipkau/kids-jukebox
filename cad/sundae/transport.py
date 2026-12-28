@@ -1,6 +1,6 @@
-"""The switch plates and the clamped stop masks can be serviced one key at a time."""
+"""One key deck holds all twelve switches and stops the caps. It lifts out as a unit."""
 
-from build123d import Box, Pos, Rectangle, extrude
+from build123d import Box, Pos, Rectangle, extrude, loft
 
 from .dims import Deck
 from .shapes import pad, pin
@@ -10,8 +10,8 @@ def positions(d, x):
     return [(x + sx * d.switch_x(x), d.key_y + sy * d.mx_y) for sx in (-1, 1) for sy in (-1, 1)]
 
 
-def screws(d, x):
-    return [(x, d.key_y + s * d.screw_y) for s in (-1, 1)]
+def screws(d):
+    return [(x, d.key_y + s * d.screw_y) for x in d.keys.values() if x for s in (-1, 1)]
 
 
 def plinth(d: Deck, x):
@@ -24,61 +24,73 @@ def plinth(d: Deck, x):
     for sign in (-1, 1):
         cx = x + sign * d.switch_x(x)
         a -= pad(cx, d.key_y, z - 1, 17, 36.8, 1, h + 2)
-        # The pre-wired plate must lift out with both branches of its harness.
+        # The pre-wired deck must lift out with every branch of its harness.
         a -= pad(cx, d.key_y + 18, z - 1, 10, 9, 1, h + 2)
-    for sx, sy in screws(d, x):
-        a -= pin(sx, sy, d.plate_z - 14, d.pilot, 15)
+    if x:
+        for sx, sy in screws(d):
+            a -= pin(sx, sy, d.plate_z - 14, d.pilot, 15)
     return a
 
 
-def _connector_centre(d, x):
-    # Stagger the right cradle away from the ESP32's forward mounting post.
-    return (x - 13 if x > 0 else x, d.key_y + 29)
+def connectors(d):
+    """Two two-pole pairs carry the three signals and their shared ground."""
+    return [(x, d.key_y + 29) for x in (-d.key_step, 0)]
 
 
-def connector_cradle(d, x):
-    cx, cy = _connector_centre(d, x)
+def connector_cradle(d, cx, cy):
     # Thread a 2.5 mm cable tie under the bridge before laying in the connector.
     cradle = pad(cx, cy, d.floor, 22, 8, 1, 4)
     cradle -= Pos(cx, cy, d.floor + 0.6) * Box(3.6, 10, 3.2)
     return cradle
 
 
-def connector(d, x):
+def connector(d, cx, cy):
     """Clearance envelope for a mated JST RCY pair, with room for the housing ribs."""
-    cx, cy = _connector_centre(d, x)
     return Pos(cx, cy, d.floor + 4 + 2.5) * Box(24, 7, 5)
 
 
-def plate_outline(d, x):
-    from build123d import Circle, RectangleRounded
+def _wire_path(d):
+    """Slot and channel for the leads of the optional Play light, clear of the switches."""
+    y, z = d.key_y, d.plate_z - d.plate
+    inlet = pad(d.wire_x, y, z - 1, d.wire_slot, d.wire_width, 0.5, d.key_bottom - z)
+    # Run between the switch rows to the gap between the Play and Next plinths. The
+    # sloping roof makes the slicer bridge across the channel, not along it.
+    length = d.module_w(0) / 2 + 6
+    slot = Pos(length / 2, y, z + (d.wire_height - 1) / 2) * Box(
+        length, d.wire_width, d.wire_height + 1
+    )
+    roof = z + d.wire_height
+    vault = loft(
+        [
+            Pos(length / 2, y, roof) * Rectangle(length, d.wire_width),
+            Pos(length / 2, y, roof + 1.2) * Rectangle(length, 0.6),
+        ],
+        ruled=True,
+    )
+    return inlet, slot, vault
 
-    profile = Pos(x, d.key_y) * RectangleRounded(d.module_w(x), d.module_depth, d.module_r)
-    for sx, sy in positions(d, x):
-        profile -= Pos(sx, sy) * Rectangle(d.mx_square, d.mx_square)
-    for sx, sy in screws(d, x):
-        profile -= Pos(sx, sy) * Circle(d.screw_clearance / 2)
-    return profile
 
-
-def plate(d: Deck, x):
-    return Pos(0, 0, d.plate_z - d.plate) * extrude(plate_outline(d, x), d.plate)
-
-
-def stop(d: Deck, x):
-    z = d.plate_z
-    h = d.key_bottom - d.travel - z
-    # Inset first contact by one layer. A tilted cap can move a little farther at
-    # its outer edge before the full perimeter catches it.
-    a = pad(x, d.key_y, z, d.module_w(x), d.module_depth, d.module_r, h - d.stop_step)
-    a += pad(x, d.key_y, z + h - d.stop_step, d.module_w(x) - 7, 35, 10, d.stop_step)
-    for sx, sy in positions(d, x):
-        a -= pad(sx, sy, z - 1, 16.4, 16.4, 0.6, 2.4)
-        a -= pad(sx, sy, z, 14.8, 14.8, 0.4, h + 1)
-    for sx, sy in screws(d, x):
-        a -= pin(sx, sy, z - 1, d.screw_clearance, h + 2)
-        a -= pin(sx, sy, z + h - 3, d.head, 4)
-    return a
+def deck(d: Deck):
+    """Switch plate and travel stop for all three keys, printed flat with open pockets."""
+    z = d.plate_z - d.plate
+    top = d.key_bottom - d.travel
+    width = 2 * d.key_step + d.module_w(d.key_step)
+    a = pad(0, d.key_y, z, width, d.module_depth, d.module_r, top - d.stop_step - z)
+    for x in d.keys.values():
+        # Inset first contact by one layer. A tilted cap can move a little farther at
+        # its outer edge before the full perimeter catches it.
+        a += pad(x, d.key_y, top - d.stop_step, d.module_w(x) - 7, 35, 10, d.stop_step)
+        for sx, sy in positions(d, x):
+            a -= Pos(sx, sy, z - 1) * extrude(Rectangle(d.mx_square, d.mx_square), 3)
+            a -= pad(sx, sy, d.plate_z, 16.4, 16.4, 0.6, top)
+    for x, y in d.screw_xys:
+        # Clear the front shell posts and their webs.
+        if abs(x) < d.width / 3 and y < 0:
+            a -= pin(x, y, z - 1, d.boss + 1.2, top) + pad(x, y * 1.045, z - 1, 8.2, 9.2, 1, top)
+    for x, y in screws(d):
+        a -= pin(x, y, z - 1, d.screw_clearance, top)
+        a -= pin(x, y, top - 3, d.head, 4)
+    return a.cut(*_wire_path(d))
 
 
 def mx_switch(d, sx, sy, z, stroke):

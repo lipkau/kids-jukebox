@@ -7,6 +7,7 @@ top-load decision — a recess whose stack is clamped from above by noses —
 stands.
 
 The shoe dimensions are superseded by [ADR 0031](0031-sundae-guided-shoe.md).
+The pause height is superseded by [ADR 0033](0033-sundae-tag-pause.md).
 
 ## Decision
 

@@ -2,6 +2,7 @@
 
 Status: adult bench trial only.
 Supersedes the fixed light source in [0021](0021-sundae-play-light.md), [0024](0024-sundae-play-liner.md) and [0025](0025-sundae-sourced-parts.md).
+[ADR 0032](0032-sundae-fewer-parts.md) moves the slot and channel into the standard key deck.
 
 Two pixels move with the diffuser so the nominal 2 mm optical gap stays constant through a press.
 Two black rails support the ends of the strip while the centre stays clear for insulated leads.

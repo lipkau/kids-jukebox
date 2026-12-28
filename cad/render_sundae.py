@@ -117,8 +117,6 @@ def finish(name, obj, code):
     else:
         if name.endswith("_plate"):
             code = "E1B059"
-        elif name.endswith("_stop"):
-            code = "66B9B0"
         elif name.startswith("connector_"):
             code = "D95439"
         elif name.startswith("mx_"):
@@ -186,9 +184,9 @@ for name, obj in parts.items():
         obj.location.z = 0.10
 shoot("interlock", 20, 15, 162, (0, SIZE.tape_y, 46), 1.38)
 
-hidden = tape | {"cover", "surround", "floor", "previous", "play_pause", "previous_stop"}
+hidden = tape | {"cover", "surround", "floor", "previous", "play_pause"}
 for name, obj in parts.items():
-    obj.hide_render = name in hidden or name.startswith("bolt_previous") or name.endswith("_button")
+    obj.hide_render = name in hidden or name.endswith("_button")
 shoot("inside", 11, 63, 264, (0, 7, 17), 1.08)
 
 for name, obj in parts.items():
@@ -208,20 +206,19 @@ for name, obj in parts.items():
         obj.location = (0, 0.36, -0.15)
 shoot("fit", 26, 52, 242, (0, 13, 15), 1.10)
 
-# The mounting plate, snap-in switches, travel stop and key are distinct parts.
+# The key deck, its twelve snap-in switches, four screws and the three caps.
+switches = tuple(f"mx_{name}_" for name in SIZE.keys)
 for name, obj in parts.items():
-    obj.hide_render = not name.startswith(("play_pause", "mx_play_pause_", "bolt_play_pause_"))
-    if name == "play_pause_plate":
-        obj.location.z = -0.26
-    elif name.startswith("mx_play_pause_"):
-        obj.location.z = -0.10
-    elif name == "play_pause_stop":
-        obj.location.z = 0.06
-    elif name.startswith("bolt_play_pause_"):
-        obj.location.z = 0.24
-    elif name == "play_pause":
-        obj.location.z = 0.48
-shoot("switches", 22, 23, 128, (0, -51.6, 48), 0.83)
+    obj.hide_render = name not in {"key_deck", *SIZE.keys} and not name.startswith(
+        ("bolt_deck_", *switches)
+    )
+    if name.startswith(switches):
+        obj.location.z = 0.22
+    elif name.startswith("bolt_deck_"):
+        obj.location.z = 0.42
+    elif name in SIZE.keys:
+        obj.location.z = 0.74
+shoot("switches", 18, 24, 235, (0, SIZE.key_y, 68), 1.35)
 
 # The underside: two strips in their recesses, two moved aside from the screws they cover.
 aside = {"grip_mat_1": (-0.3, 0), "grip_mat_3": (0, 0.3)}

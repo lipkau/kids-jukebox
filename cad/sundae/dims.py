@@ -38,9 +38,8 @@ class Deck:
     pilot_depth: float = 15
     shell_screw: float = 30
     jack_z: float = 14
-    # The jack bridge sits on bosses this high. Each insert then ends above a
-    # 1 mm roof over the back grip-strip recess instead of opening into it.
-    jack_seat: float = 8.8
+    # The well floor's fork reaches down past the jack body to this height.
+    fork_tip: float = 8.8
     jack_thread: float = 7.94
     jack_shoulder: float = 10.8
     jack_length: float = 5.7
@@ -58,11 +57,16 @@ class Deck:
     esp_l: float = 48.26
     esp_row_pitch: float = 25.4
     board: float = 1.6
+    # The cover's ribs stop just above the PCB so that they never hold the seam open.
+    esp_gap: float = 0.2
     reader_w: float = 42.7
     reader_d: float = 40.4
     reader_hole_d: float = 5
-    reader_pin_d: float = 4.4
-    reader_shift: float = 18
+    # Some PN532 V3 sellers specify 3 mm holes on the same outline, so the pins fit
+    # those. A board with 5 mm holes can shift and turn on them. The reader shift keeps
+    # it clear of the shoe trench even then, so the floor always seats.
+    reader_pin_d: float = 2.5
+    reader_shift: float = 19
     sticker_shift: float = 15
     reader_clear: float = 0.6
     # Face-up cassette and its drop pocket.
@@ -116,6 +120,13 @@ class Deck:
     trench_lead: float = 1.4
     # The separate shoe sinks this far into a matching pocket in the bottom.
     shoe_tenon: float = 2.0
+    # Rigid posts on the tray stop an upside-down cassette. They pass through the
+    # floor and sit in two notches in the cassette's front edge.
+    stop_x: float = 40
+    stop_y: float = -30.8
+    stop_w: float = 6.8
+    stop_d: float = 5.4
+    stop_h: float = 4.2
     relief: float = 0.6
     sink: float = 8.8
     gap: float = 0.8
@@ -147,7 +158,7 @@ class Deck:
     flute_width: float = 3.2
     flute_pitch: float = 5.6
     flute_lengths: tuple = (12, 19, 23, 25, 26, 26, 26, 25, 23, 19, 12)
-    # Four MX switches support each loose cap. A mask bypasses overload into the plinth.
+    # Four MX switches support each loose cap. The deck takes overload into the plinths.
     key_y: float = -51.6
     key_step: float = 58
     skip_w: float = 36
@@ -195,7 +206,9 @@ class Deck:
     rail_width: float = 2.4
     rail_height: float = 1.4
     wire_width: float = 4.5
-    wire_height: float = 2.8
+    # Height below the sloping roof. The channel is open towards the bed.
+    wire_height: float = 1.6
+    wire_slot: float = 2.8
     wire_x: float = 4.5
     lead_diameter: float = 1.2
     harness_y: float = -29
@@ -267,11 +280,10 @@ class Deck:
 
     @property
     def pause(self):
-        # The cassette prints bottom-down without its shoe; the sticker lies
-        # on the floor skin, so the pause sits just above the skin top.
-        return self.sticker_skin + 0.05
+        # The cassette prints bottom-down without its shoe. Pause once the pocket
+        # walls are complete: a tag laid on the bare skin would stand proud of the
+        # next layer, in the path of the nozzle.
+        return self.sticker_skin + self.sticker_depth + 0.05
 
 
 SIZE = Deck()
-# Some PN532 V3 sellers specify smaller mounting holes on the same board outline.
-SMALL_HOLES = Deck(reader_hole_d=3, reader_pin_d=2.5)

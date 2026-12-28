@@ -2,8 +2,6 @@
 
 from dataclasses import dataclass
 
-from .dims import SIZE
-
 TPU_TOOL = 5
 
 
@@ -32,16 +30,11 @@ PRINTS = {
     "seat_shoe_plate": Print("#E1B059", (1,)),
     "seat_shoe_button": Print("#FBB633", (1,)),
     "floor": Print("#14434A", (2,), flipped=True),
-    "esp_clamp": Print("#92A5A9", (4,)),
-    "jack_bridge": Print("#92A5A9", (4,), flipped=True),
-    **{f"{name}_plate": Print("#E1B059", (1,)) for name in SIZE.keys},
-    **{f"{name}_stop": Print("#66B9B0", (2,)) for name in SIZE.keys},
+    "key_deck": Print("#66B9B0", (2,)),
 }
-# Alternatives print in place of the part they are named after.
-SMALL_HOLE_TRAY = "tray-for-3mm-reader-holes"
 # The accent (top band plus noses) may print in another tool; the body stays black.
 NOSE_VARIANTS = {"cassette-white": 4, "cassette-yellow": 1}
-VARIANTS = {SMALL_HOLE_TRAY: "tray", **dict.fromkeys(NOSE_VARIANTS, "cassette")}
+VARIANTS = dict.fromkeys(NOSE_VARIANTS, "cassette")
 KEY_TOOLS = {name: p.tools for name, p in PRINTS.items() if len(p.tools) > 1}
 COLOURS = {
     **{name: p.colour for name, p in PRINTS.items()},

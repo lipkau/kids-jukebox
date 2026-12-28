@@ -9,7 +9,6 @@ from build123d import (
     Compound,
     Plane,
     Pos,
-    Rectangle,
     RectangleRounded,
     export_step,
     extrude,
@@ -70,35 +69,11 @@ def _well(d, z, grow):
     return loft([inlet, outlet], ruled=True)
 
 
-def stop(d: Deck):
-    """The existing stop still takes the load. Thread the leads down before seating the stop."""
-    y, z = d.key_y, d.plate_z
-    h = d.key_bottom - d.travel - z
-    inlet = shapes.pad(d.wire_x, y, z - 1, d.wire_height, d.wire_width, 0.5, h + 2)
-
-    # Exit between switch rows. Slope the roof so the slicer bridges across
-    # the channel instead of along the entire run to the edge of the module.
-    length = d.module_w(0) / 2 + 2
-    centre = length / 2
-    slot = Pos(centre, y, z + (d.wire_height - 1) / 2) * Box(
-        length, d.wire_width, d.wire_height + 1
-    )
-    roof = z + d.wire_height
-    vault = loft(
-        [
-            Pos(centre, y, roof) * Rectangle(length, d.wire_width),
-            Pos(centre, y, roof + 1.2) * Rectangle(length, 0.6),
-        ],
-        ruled=True,
-    )
-    return transport.stop(d, 0).cut(inlet, slot, vault)
-
-
 def leads(d: Deck, travel=0):
     """Clearance for three leads laid flat. Only the upper end moves with the strip."""
     y, x = d.key_y, d.wire_x
     t = d.lead_diameter
-    z = d.plate_z + d.wire_height / 2
+    z = d.plate_z - d.plate + d.wire_height / 2
     top = _strip_base(d) - travel
     exit_x = d.module_w(0) / 2 + 4
     drop = Pos(x, y, (z + top) / 2) * Box(t, 3 * t, top - z)
@@ -112,7 +87,7 @@ def board_route(d: Deck):
     row = d.esp_x - d.esp_row_pitch / 2
     y = d.harness_y
     z = d.floor + 3
-    top = d.plate_z + d.wire_height / 2 - d.lead_diameter / 2
+    top = d.plate_z - d.plate + d.wire_height / 2 - d.lead_diameter / 2
     end = d.esp_y - d.esp_l / 2 + 3
     # Regroup the three leads in a triangle before entering the narrow groove.
     w = 2 * d.lead_diameter
@@ -130,12 +105,11 @@ def assembly(d: Deck):
         "Key": cap,
         "Diffuser": diffuser,
         "Liner": liner,
-        "Travel stop": stop(d),
+        "Key deck": transport.deck(d),
         "Strip": Pos(0, d.key_y, _strip_base(d) + d.strip_height / 2)
         * Box(d.strip_length, d.strip_width, d.strip_height),
         "Lead exit": leads(d),
         "Board route": board_route(d),
-        "Switch plate": transport.plate(d, 0),
         **{f"MX {i}": switch for i, switch in enumerate(transport.switches(d, 0), 1)},
     }
 
@@ -147,11 +121,10 @@ def build(out: Path, d: Deck):
         "Key": indx.FILAMENTS[3][1],
         "Diffuser": indx.FILAMENTS[4][1],
         "Liner": indx.FILAMENTS[6][1],
-        "Travel stop": indx.FILAMENTS[2][1],
+        "Key deck": indx.FILAMENTS[2][1],
         "Strip": "#FFB53E",
         "Board route": "#C46B20",
         "Lead exit": "#C46B20",
-        "Switch plate": indx.FILAMENTS[1][1],
     }
     for name, part in parts.items():
         if len(part.solids()) != 1 or not part.is_valid:
@@ -160,7 +133,7 @@ def build(out: Path, d: Deck):
         part.color = Color(colours.get(name, "#25272B"))
     export_step(Compound(children=list(parts.values())), out / "Lichtprobe.step")
 
-    # Use the standard Play tool assignments in isolation from the normal keys.
+    # Only the key differs from the standard player. Its deck already carries the wire path.
     with TemporaryDirectory() as tmp:
         src = Path(tmp)
         printing.export_key_3mf(
@@ -172,10 +145,5 @@ def build(out: Path, d: Deck):
         )
         key = src / "play_pause.3mf"
         indx.export_single_key(key, out / "01-Lichttaste.3mf", tools=(3, 4, 6))
-        path = src / "play_pause_stop.stl"
-        mask = Pos(0, -d.key_y, -d.plate_z) * parts["Travel stop"]
-        printing.export_print_stl(mask, path)
-        printing.export_3mf(path, src, d, colours["Travel stop"])
-        indx.export_single_part(path.with_suffix(".3mf"), out / "02-LED-Passprobe.3mf", key)
     notes = Path(__file__).with_name("led-de.txt").read_text(encoding="utf-8")
     (out / "00-Liesmich.txt").write_text(notes, encoding="utf-8-sig")

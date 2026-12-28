@@ -3,6 +3,7 @@
 Status: prototype decision for Concept B, 2026-12-17. Extends
 [ADR 0014](0014-sundae-cassette.md) and [ADR 0016](0016-sundae-keys.md). Extended by [ADR 0025](0025-sundae-sourced-parts.md)
 and [ADR 0026](0026-sundae-grip-strips.md).
+[ADR 0032](0032-sundae-fewer-parts.md) supersedes the separate switch modules.
 
 ## Decision
 

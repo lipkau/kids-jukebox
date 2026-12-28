@@ -16,7 +16,7 @@ def kit(tmp_path_factory):
     path = tmp_path_factory.mktemp("Lichtprobe")
     led.build(path, SIZE)
     notes = (path / "00-Liesmich.txt").read_text(encoding="utf-8-sig")
-    for name in ("01-Lichttaste.3mf", "02-LED-Passprobe.3mf", "Lichtprobe.step"):
+    for name in ("01-Lichttaste.3mf", "Lichtprobe.step"):
         assert name in notes and (path / name).is_file()
     return path
 
@@ -24,7 +24,7 @@ def kit(tmp_path_factory):
 @pytest.fixture(scope="module")
 def parts(kit):
     module = import_step(kit / "Lichtprobe.step")
-    assert module.is_valid and len(module.solids()) == 12
+    assert module.is_valid and len(module.solids()) == 11
     return {shape.label: shape for shape in module.children}
 
 
@@ -35,7 +35,7 @@ def overlap(a, b):
 
 def test_strip_and_wiring_through_travel(parts):
     d = SIZE
-    fixed = [parts["Travel stop"], parts["Switch plate"], *(parts[f"MX {i}"] for i in range(1, 5))]
+    fixed = [parts["Key deck"], *(parts[f"MX {i}"] for i in range(1, 5))]
     strip = parts["Strip"]
     assert pytest.approx(2) == parts["Diffuser"].bounding_box().min.Z - strip.bounding_box().max.Z
     assert overlap(Pos(0, 0, -0.1) * strip, parts["Liner"]) > 1
@@ -54,7 +54,7 @@ def test_strip_and_wiring_through_travel(parts):
 
 def test_contact_pads_and_travel(parts):
     d = SIZE
-    cap, stop = parts["Key"], parts["Travel stop"]
+    cap, stop = parts["Key"], parts["Key deck"]
     for x, y in transport.positions(d, 0):
         pad = Pos(x, y, d.key_bottom + 1) * Box(4.8, 4.8, 2)
         assert overlap(cap, pad) == pytest.approx(pad.volume)
@@ -66,7 +66,7 @@ def test_contact_pads_and_travel(parts):
 
 def test_diffuser_capture_and_light_path(parts):
     d = SIZE
-    cap, diffuser, stop = parts["Key"], parts["Diffuser"], parts["Travel stop"]
+    cap, diffuser, stop = parts["Key"], parts["Diffuser"], parts["Key deck"]
     liner = parts["Liner"]
     assert overlap(cap, diffuser) < 1e-5
     # The cap and its bonded liner capture the flange from both sides.
@@ -101,11 +101,8 @@ def test_black_liner_keeps_light_out_of_the_red_cap(parts):
     assert overlap(led._well(d, flange, d.liner_wall - 0.05), cap) < 1e-5
 
 
-@pytest.mark.parametrize(
-    ("filename", "tools"), [("01-Lichttaste.3mf", [3, 4, 6]), ("02-LED-Passprobe.3mf", [2])]
-)
-def test_indx_light_trial(kit, filename, tools):
-    path = kit / filename
+def test_indx_light_trial(kit):
+    path = kit / "01-Lichttaste.3mf"
     model = lib3mf.get_wrapper().CreateModel()
     reader = model.QueryReader("3mf")
     reader.SetStrictModeActive(True)
@@ -117,14 +114,17 @@ def test_indx_light_trial(kit, filename, tools):
     assert mesh.IsManifoldAndOriented()
     with ZipFile(path) as archive:
         cfg = ET.fromstring(archive.read("Metadata/Slic3r_PE_model.config"))
-        assert [int(m.get("value")) for m in cfg.findall(".//metadata[@key='extruder']")] == tools
+        assert [int(m.get("value")) for m in cfg.findall(".//metadata[@key='extruder']")] == [
+            3,
+            4,
+            6,
+        ]
         xml = ET.fromstring(archive.read("3D/3dmodel.model"))
     heights = [float(v.get("z")) for v in xml.findall(".//{*}vertex")]
     assert min(heights) == pytest.approx(0)
-    if len(tools) == 3:
-        # The trial's Symbol starts beneath the key face, unlike the standard relief.
-        symbol = cfg.findall("object/volume")[1]
-        first, last = int(symbol.get("firstid")), int(symbol.get("lastid"))
-        triangles = xml.findall(".//{*}triangle")[first : last + 1]
-        low = min(heights[int(t.get(v))] for t in triangles for v in ("v1", "v2", "v3"))
-        assert low == pytest.approx(10.2)
+    # The trial's Symbol starts beneath the key face, unlike the standard relief.
+    symbol = cfg.findall("object/volume")[1]
+    first, last = int(symbol.get("firstid")), int(symbol.get("lastid"))
+    triangles = xml.findall(".//{*}triangle")[first : last + 1]
+    low = min(heights[int(t.get(v))] for t in triangles for v in ("v1", "v2", "v3"))
+    assert low == pytest.approx(10.2)

@@ -15,9 +15,9 @@ from build123d import (
 
 from . import seat
 from .dims import Deck
-from .hardware import esp_support, jack_support, reader_support
+from .hardware import esp_ribs, esp_support, jack_support, reader_support
 from .shapes import level, pad, pin
-from .transport import connector_cradle, plinth
+from .transport import connector_cradle, connectors, plinth
 
 
 def _shell(d, upper):
@@ -97,7 +97,10 @@ def cover(d: Deck):
         for e in level(part, d.height)
         if abs(abs(e.center().X) - d.flute_x) < 0.1 and abs(e.center().Y - d.tape_y) < 32
     ]
-    return fillet(edges, 0.6)
+    part = fillet(edges, 0.6)
+    for rib in esp_ribs(d):
+        part += rib
+    return part
 
 
 def _register(d, length, side):
@@ -107,6 +110,16 @@ def _register(d, length, side):
     backing = pad(side * (1 - inside) / 2, 0, d.floor, inside + 1, length, 0.8, d.split - d.floor)
     tab = pad(-side * (d.seam_clearance + width / 2), 0, d.split, width, length, 0.8, d.rim)
     return backing + chamfer(level(tab, d.split + d.rim), 0.6)
+
+
+def _cassette_stops(d):
+    # Only the tip fits through the floor. The wide body below keeps the post captive.
+    shoulder = d.seat - d.liner_floor - 0.4
+    top = d.seat + d.stop_h
+    for side in (-1, 1):
+        x, y = side * d.stop_x, d.tape_y + d.stop_y
+        tip = pad(x, y, d.floor, d.stop_w, d.stop_d, 1.2, top - d.floor)
+        yield chamfer(level(tip, top), 0.9) + pad(x, y, d.floor, 11, 11, 2, shoulder - d.floor)
 
 
 def tray(d: Deck):
@@ -134,7 +147,10 @@ def tray(d: Deck):
 
     for x in d.keys.values():
         part += plinth(d, x)
-        part += connector_cradle(d, x)
+    for x, y in connectors(d):
+        part += connector_cradle(d, x, y)
+    for post in _cassette_stops(d):
+        part += post
     for rail in seat.support(d):
         part += rail
     return part.cut(*mat_recesses(d))

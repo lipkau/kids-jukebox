@@ -134,13 +134,9 @@ def test_indx_preserves_registered_keys(indx_plates, key_files, filename, centre
 @pytest.mark.parametrize(
     ("tool", "spool", "parts"),
     [
-        (1, "PETG Mango Yellow", "previous_plate next_plate play_pause_plate"),
-        (
-            2,
-            "PETG Ocean Blue",
-            "tray tray-for-3mm-reader-holes floor previous_stop next_stop play_pause_stop",
-        ),
-        (4, "PETG Signal White", "cover jack_bridge esp_clamp"),
+        (1, "PETG Mango Yellow", "seat_shoe_plate seat_shoe_button"),
+        (2, "PETG Ocean Blue", "tray floor key_deck"),
+        (4, "PETG Signal White", "cover"),
         (5, "TPU 95A Jet Black", "surround"),
     ],
 )

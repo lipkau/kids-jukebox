@@ -18,6 +18,7 @@ from build123d import (
 
 from . import seat
 from .dims import Deck
+from .hardware import jack_fork
 from .player import mouth
 from .shapes import level, pad, pin
 
@@ -60,9 +61,9 @@ def cassette_layers(d: Deck):
     body -= pad(0, d.shoe_y, -0.5, d.shoe_w, d.shoe_d, 3, d.shoe_tenon + 0.5)
     for s in (-1, 1):
         body -= pin(s * 42, -22.5, d.tape_h - 1.6, 5.2, 1.6)
-    # Clearance pockets for the surround's registration teeth at the front.
+    # Clearance pockets for the tray's rigid stops at the front.
     for s in (-1, 1):
-        body -= pad(s * 40, -32, -1, 8, 10, 1, 6)
+        body -= pad(s * d.stop_x, -32, -1, 8, 10, 1, 6)
         # Extend the cutter past the side. The two lips meet the wall 2.3 mm
         # above and below the cam centre, clear of the lower corner round.
         profile = Plane.XZ * Polygon((1, -4.4), (-1, -0.2), (-1, 0.2), (1, 4.4), align=None)
@@ -182,7 +183,17 @@ def floor(d: Deck):
     for x, cy in d.reader_holes:
         keeper = d.reader_clear - 0.2
         a += pin(x, cy, base - keeper, 7.2, keeper) - pin(x, cy, base - 1, 5.4, 2)
-    return a
+    for side in (-1, 1):
+        a -= pad(
+            side * d.stop_x,
+            d.tape_y + d.stop_y,
+            base - 1,
+            d.stop_w + 0.8,
+            d.stop_d + 0.8,
+            1.6,
+            d.liner_floor + 2,
+        )
+    return a + jack_fork(d)
 
 
 def _guide(d, offset, length):
@@ -223,8 +234,6 @@ def surround(d: Deck):
         slot = s * (x + d.bow_wall + d.bow_slot / 2)
         a -= pad(slot, y, d.seat - 1, d.bow_slot, d.bow_span, 0.8, d.sink + 2)
         a += _hand(s, _bump(x + 0.8, y, d.seat + d.detent_z, d.bulge, 10, d.cam_half))
-        tooth = pad(s * 40, d.tape_y - 32, d.seat, 5.6, 7, 1.2, 4.2)
-        a += chamfer(level(tooth, d.seat + 4.2), 0.9)
     # Centre on short lands outside the moving springs. Narrowing the entire
     # pocket would increase drag and change the preload at both cams.
     guides = [_guide(d, y, length) for y, length in d.guides]

@@ -34,10 +34,8 @@ lichtdurchlässigen PETG auf Platz 7 zuweisen und die Taste erneut testen.
 Zuerst vorhandene Reste verwenden. Keine neue Spule auf Verdacht bestellen.
 
 DANN DIE PASSUNG
-02-LED-Passprobe.3mf · Werkzeug 2 Ocean Blue
-Anschlag mit Kabelkanal nach unten drucken. Vier Perimeter, 0,20 mm
-ab der ersten Schicht, 100 % geradlinige Füllung. Schalterplatte beibehalten.
-Schlitz und Kanal auf scharfe Kanten und Fäden prüfen.
+Den normalen Schalterträger key_deck aus dem Drucksatz verwenden. Schlitz
+und Kabelkanal sind schon enthalten. Beide auf scharfe Kanten und Fäden prüfen.
 
 Lichtprobe.step zeigt den Platzbedarf bis zum Eingang der ESP32-Halterung.
 Zwei benachbarte Pixel (144 LED/m) an den Schnittmarken abtrennen.
@@ -48,8 +46,8 @@ Auflagen setzen, LEDs nach oben. Die Auflagen sichern ihn nicht gegen
 Verrutschen. Unter dem Streifen einen lockeren Bogen lassen.
 
 Freie Enden vor dem Anbringen des Steckers durch den Schlitz führen.
-Im Kanal (4,5 mm breit, 2,8 mm hoch) nebeneinander nach rechts führen.
-Zwischen Play und Weiter nach unten, vor dem Stecker der Weiter-Taste
+Im Kanal (4,5 mm breit, 1,6 mm hoch) nebeneinander nach rechts führen.
+Zwischen Play und Weiter nach unten, hinter der Weiter-Taste
 entlang und von der USB-Seite in die linke Nut unter dem ESP32 führen.
 Die orange Hülle zeigt weder Biegeradien noch Schlaufe oder Zugentlastung.
 Mitte und Ecken wiederholt 3 mm drücken und Rückstellung prüfen.
@@ -61,5 +59,4 @@ Ausgangsmodell der Lichtprobe (ohne LED)
 https://github.com/lipkau/kids-jukebox/tree/107fba8e6c3c48d381dbce8875f215aeacc8d0c8/cad/sundae
 © 2026 Oliver Lipkau | CC BY-SA 4.0 | https://creativecommons.org/licenses/by-sa/4.0/
 Änderungen für die Lichtprobe: Lichtschacht und gemeinsame Symbolplatte
-in der Play/Pause-Taste, schwarze Auskleidung, Kabeldurchführung und Kabelkanal
-im Anschlag.
+in der Play/Pause-Taste und schwarze Auskleidung.

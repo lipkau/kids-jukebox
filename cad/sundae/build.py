@@ -17,9 +17,9 @@ from build123d import (
 )
 
 from . import hardware, led, player, seat, shapes, tape, transport
-from .dims import SIZE, SMALL_HOLES, Deck
+from .dims import SIZE, Deck
 from .indx import FILAMENTS
-from .parts import COLOURS, NOSE_VARIANTS, PRINTS, SMALL_HOLE_TRAY
+from .parts import COLOURS, NOSE_VARIANTS, PRINTS
 from .printing import export_3mf, export_key_3mf_xml, export_print_stl
 
 
@@ -33,13 +33,10 @@ def printed(d: Deck):
         "seat_shoe_button": seat.button(d),
         "cassette": tape.cassette(d),
         "shoe": Pos(0, d.tape_y + d.shoe_y, d.seat - d.shoe) * tape.shoe_part(d),
-        "esp_clamp": hardware.esp_clamp(d),
-        "jack_bridge": hardware.jack_bridge(d),
+        "key_deck": transport.deck(d),
     }
     for name, x in d.keys.items():
         items[name] = player.key(d, x)
-        items[name + "_plate"] = transport.plate(d, x)
-        items[name + "_stop"] = transport.stop(d, x)
     return items
 
 
@@ -60,19 +57,16 @@ def hardware_parts(d: Deck):
         "mx_seat_shoe": seat.switch(d),
     }
     for name, x in d.keys.items():
-        items[f"connector_{name}"] = transport.connector(d, x)
         for i, s in enumerate(transport.switches(d, x)):
             items[f"mx_{name}_{i}"] = s
-        for i, (a, b) in enumerate(transport.screws(d, x)):
-            items[f"bolt_{name}_{i}"] = _screw(a, b, d.key_bottom - d.travel - 3, 16)
+    for i, (x, y) in enumerate(transport.connectors(d)):
+        items[f"connector_{i}"] = transport.connector(d, x, y)
+    for i, (x, y) in enumerate(transport.screws(d)):
+        items[f"bolt_deck_{i}"] = _screw(x, y, d.key_bottom - d.travel - 3, 16)
     for i, mat in enumerate(hardware.grip_mats(d)):
         items[f"grip_mat_{i}"] = mat
     for i, (x, y) in enumerate(d.screw_xys):
         items[f"bolt_shell_{i}"] = _screw(x, y, d.head_depth, d.shell_screw, True)
-    for i, (x, y) in enumerate(hardware.esp_holes(d)):
-        items[f"bolt_esp_{i}"] = _screw(x, y, d.esp_z + d.board + 3.2, 10)
-    for i, (x, y) in enumerate(hardware.jack_holes(d)):
-        items[f"bolt_jack_{i}"] = _screw(x, y, 19, 16)
     return items
 
 
@@ -85,8 +79,6 @@ def on_bed(name, part):
 
 def drawings(out, d):
     for name, profile in {
-        "skip_plate": Pos(-d.key_step, -d.key_y) * transport.plate_outline(d, d.key_step),
-        "play_plate": Pos(0, -d.key_y) * transport.plate_outline(d, 0),
         "label_pouch": Rectangle(d.window_w - 2 * d.pouch_clear, d.window_d - 2 * d.pouch_clear),
     }.items():
         doc = ExportDXF()
@@ -151,16 +143,6 @@ def build(out: Path):
                 models / PRINTS[name].material,
             )
         export_stl(part, out / "display" / f"{name}.stl", tolerance=0.04, angular_tolerance=0.20)
-    # Keep mutually exclusive trays off the same print list.
-    alternative = out / "variants" / SMALL_HOLE_TRAY
-    alternative.parent.mkdir(exist_ok=True)
-    export_part(
-        player.tray(SMALL_HOLES),
-        "tray",
-        alternative.with_suffix(".stl"),
-        alternative.with_suffix(".step"),
-        models / "variants",
-    )
     # The accent (top band plus noses) may print in another tool; the body stays black.
     layers, (top_colour, bottom_colour), labels = _volumes("cassette")
     for variant, accent_tool in NOSE_VARIANTS.items():

@@ -6,10 +6,6 @@ from .dims import Deck
 from .shapes import level, pad, pin
 
 
-def esp_holes(d):
-    return [(d.esp_x, d.esp_y - 31), (d.esp_x, d.esp_y + 39)]
-
-
 def esp_support(d: Deck):
     x, y, z = d.esp_x, d.esp_y, d.esp_z
     # Leave the two rows of solder joints clear underneath. Walls at both
@@ -21,26 +17,20 @@ def esp_support(d: Deck):
         shelf -= pad(x + s * d.esp_row_pitch / 2, y, d.floor - 1, 3.7, 51, 0.5, z - d.floor + 1)
         # Lead exits through the end wall.
         shelf -= pad(x + s * d.esp_row_pitch / 2, y - d.esp_l / 2, d.floor - 1, 3.7, 9, 0.5, 6)
-    shelf -= pad(x, y - 24, z, 11, 8, 1, 5)
-    shelf += pad(x, y + 30, d.floor, 7, 12, 1, 5)
-    for a, b in esp_holes(d):
-        shelf += pin(a, b, d.floor, 11, z + d.board - d.floor)
-        shelf -= pin(a, b, d.floor + 1, d.pilot, 12)
-    return shelf
+    return shelf - pad(x, y - 24, z, 11, 8, 1, 5)
 
 
-def esp_clamp(d: Deck):
-    x, y, z = d.esp_x, d.esp_y, d.esp_z + d.board
-    clamp = pad(x, y, z, 31, 71, 6, 3.2)
-    clamp += pad(x, y + 38, z, 13, 13, 3, 3.2)
-    clamp -= pad(x, y + 3, z - 1, 20, 59, 1.8, 6)
-    # Solder can wick through both header rows. Bear on the strips inboard of them.
-    for side in (-1, 1):
-        row = x + side * d.esp_row_pitch / 2
-        clamp -= Pos(row, y, z) * Box(2.6, d.esp_l + 2, 1.6)
-    for a, b in esp_holes(d):
-        clamp -= pin(a, b, z - 1, d.screw_clearance, 6)
-    return clamp
+def esp_ribs(d: Deck):
+    """Two ribs under the lid keep the PCB in its cradle once the shell is closed."""
+    x, z = d.esp_x, d.esp_z + d.board + d.esp_gap
+    lid = d.height - d.skin + 0.5
+    for y in (d.esp_y - 17, d.esp_y + 13):
+        # The bridge clears the radio module. Only the feet reach the PCB, on the
+        # bare strips inboard of the solder rows, where solder can wick through.
+        rib = pad(x, y, z + 4.4, 25, 2.4, 0.6, lid - z - 4.4)
+        for side in (-1, 1):
+            rib += pad(x + side * 10.7, y, z, 1.6, 7, 0.4, lid - z)
+        yield rib
 
 
 def controller(d: Deck):
@@ -85,10 +75,6 @@ def reader_support(d: Deck):
         )
 
 
-def jack_holes(d):
-    return [(s * 11, d.depth / 2 - 12) for s in (-1, 1)]
-
-
 def _axial(d, y, dia, length):
     return Pos(0, y, d.jack_z) * Rot(-90, 0, 0) * pin(0, 0, 0, dia, length)
 
@@ -97,25 +83,30 @@ def jack_face(d):
     return d.depth / 2 - d.jack_length + 0.5
 
 
+def _fork_front(d):
+    return jack_face(d) - d.jack_collar - 0.3
+
+
 def jack_support(d: Deck, part):
     seat = jack_face(d)
     part += pad(0, (seat + d.depth / 2) / 2, d.floor, 18, d.depth / 2 - seat, 1, d.split - d.floor)
     part -= _axial(d, seat - 1, d.jack_thread + 0.4, d.jack_length + 2)
-    for x, y in jack_holes(d):
-        part += pin(x, y, d.floor, 9, d.jack_seat - d.floor)
-        part += pad(x, y + 3, d.floor, 7, 13, 1, d.jack_seat - d.floor)
-        part -= pin(x, y, d.mat_recess + 1, d.pilot, d.jack_seat)
+    # Two posts back the fork, so plugging in never bends it away from the floor.
+    # Leave them a little more room than the floor's own locating tabs.
+    y = _fork_front(d) - 8 - d.floor_clearance - 0.05 - 2
+    for side in (-1, 1):
+        part += pad(side * 8.5, y, d.floor, 6, 4, 1, 16)
     return part
 
 
-def jack_bridge(d: Deck):
-    # This fork drops over the body after the barrel has entered the rear wall.
-    # Its two cheeks take plug insertion loads against the back of the collar.
-    back = jack_face(d) - d.jack_collar - 0.3
-    a = pad(0, back - 4, d.jack_seat, 31, 8, 2, 22 - d.jack_seat)
+def jack_fork(d: Deck):
+    """Hangs from the well floor and drops over the body behind the jack's collar."""
+    back = _fork_front(d)
+    under = d.seat - d.liner_floor
+    a = pad(0, back - 4, d.fork_tip, 24, 8, 2, under - d.fork_tip + 0.5)
     a -= Pos(0, back - 4, d.jack_z - 5) * Box(d.jack_body + 0.4, 10, 10)
     a -= _axial(d, back - 9, d.jack_body + 0.4, 10)
-    # Crush ribs take up the 0.3 mm drop-in clearance as the fork is pressed down,
+    # Crush ribs take up the 0.3 mm drop-in clearance as the floor is pressed down,
     # so the jack needs no shim or glue. Three bear on the back of the collar and
     # four pinch the body against turning.
     rib = 0.8
@@ -124,9 +115,6 @@ def jack_bridge(d: Deck):
     for x in (-1, 1):
         for y in (back - 2, back - 6):
             a += Pos(x * (d.jack_body / 2 + 0.05), y, d.jack_z - 2) * Box(0.3, rib, 4)
-    for x, y in jack_holes(d):
-        a -= pin(x, y, 6, d.screw_clearance, 17)
-        a -= pin(x, y, 19, d.head, 5)
     return a
 
 

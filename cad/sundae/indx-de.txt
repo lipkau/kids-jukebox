@@ -21,14 +21,12 @@ neu zuordnen. Vor dem Druck die Vorschau nach Werkzeug prüfen.
 
 1 · Prusament PETG Mango Yellow
     Kappen für Zurück und Weiter
-    previous_plate, play_pause_plate, next_plate
     seat_shoe_plate und seat_shoe_button für die Kassettenerkennung
     https://www.prusa3d.com/de/produkt/prusament-petg-mango-yellow-1kg/
 
 2 · Prusament PETG Ocean Blue
-    Symbole für Zurück und Weiter, floor und genau eine Bodenwanne
-    (tray oder tray-for-3mm-reader-holes)
-    previous_stop, play_pause_stop, next_stop
+    Symbole für Zurück und Weiter
+    tray (Bodenwanne), floor und key_deck (Schalterträger)
     https://www.prusa3d.com/de/produkt/prusament-petg-ocean-blue-1kg/
 
 3 · Prusament PETG Lipstick Red
@@ -36,7 +34,7 @@ neu zuordnen. Vor dem Druck die Vorschau nach Werkzeug prüfen.
     https://www.prusa3d.com/de/produkt/prusament-petg-lipstick-red-1kg/
 
 4 · Prusament PETG Signal White
-    Symbol für Play/Pause, cover, esp_clamp und jack_bridge
+    Symbol für Play/Pause und cover
     https://www.prusa3d.com/de/produkt/prusament-petg-signal-white-1kg/
 
 5 · Prusament TPU 95A Jet Black
@@ -86,11 +84,9 @@ jeweils einen. Der konkrete Drucker kann abweichen. Die Einzeltasten in
 
 WEITERE DRUCKTEILE · 02_Teile
 
-Genau eine Bodenwanne passend zur PN532-Platine auswählen. Lochabstände
-prüfen (27,8 × 25,2 mm). Bei Ø5-mm-Bohrungen 02_Teile/PETG/tray.3mf
-verwenden, bei Ø3 mm stattdessen 03_Alternativen/tray-for-3mm-reader-holes.3mf
-in PETG. Alle übrigen Dateien in 02_Teile einmal drucken, einschließlich
-aller vier Platten, des Tasters und der drei Anschläge. Bodenwanne und Kassettenauflage
+Alle Dateien in 02_Teile einmal drucken. Die Bodenwanne passt zu
+PN532-Platinen mit 3-mm- und 5-mm-Bohrungen. Lochabstände prüfen
+(27,8 × 25,2 mm). Bodenwanne und Kassettenauflage
 aus demselben Paket verwenden. Unter der Bodenwanne liegen vier 1,2 mm
 tiefe Mulden für selbstklebende Gummistreifen. Sie müssen flach drucken
 und rundum geschlossen sein. Ihre 16 mm breiten Decken sind Brücken.
@@ -99,16 +95,16 @@ Durchhängende oder lose Fäden verwerfen.
 Startwerte für den Probedruck
   100 % Maßstab, 0,20 mm Schichthöhe ab der ersten Schicht, vier Perimeter,
   fünf geschlossene Schichten oben und unten. Für die großen PETG-Teile
-  zunächst 20 % Infill testen, *_plate und *_stop massiv drucken.
+  zunächst 20 % Infill testen, key_deck und seat_shoe_plate massiv drucken.
   seat_shoe_button massiv mit Flansch nach unten drucken. Die 17-mm-Brücke
   und die Bohrung in der Auflage prüfen. Einen MX-Schalter für den Schuh
   zwischen GPIO33 und GND schalten. Rückstellung und Halt prüfen.
   Kassettenschacht-Einsatz separat in TPU 95A mit passendem
   Flex-Profil. Er bleibt austauschbar. Größtes Teil 196 × 166 mm.
-  Lange Brücken in der Vorschau prüfen, vor allem bei cover, cassette,
-  esp_clamp und floor. Kein Stützmaterial in
+  Lange Brücken in der Vorschau prüfen, vor allem bei cover, cassette
+  und floor. Kein Stützmaterial in
   geschlossenen Hohlräumen, Feder- und Führungsschlitzen oder im Etikettenkanal.
-  Zuerst eine Schalterplatte samt Anschlag prüfen. CHERRY MX2A-11NN von
+  key_deck flach mit der Rückseite nach unten drucken. CHERRY MX2A-11NN von
   oben einclipsen. Die quadratischen Löcher bleiben frei, ohne Kleber.
 
 KASSETTE · ein Teil, oben beladbar
@@ -119,9 +115,9 @@ die Pause. Die eigenen Drucker- und Filamentprofile bleiben aktiv. Die
 Pause in der Vorschau prüfen. Der Kassetten-Korpus wird mit der offenen
 Seite nach oben gedruckt — ohne Fuß, denn der Schuh ist ein eigenes Teil.
 
-Der Druck hält nach 2,05 mm an, sobald die 2 mm starke Bodenhaut fertig
-ist. Düse wegparken. Einen NFC-Aufkleber Ø25 mm, höchstens 0,4 mm dick,
-flach in die Ø27 × 1 mm große Aussparung am Boden legen und erst
+Der Druck hält nach 3,05 mm an, sobald die Ø27 × 1 mm große Aussparung über
+der 2 mm starken Bodenhaut fertig ist. Düse wegparken. Einen NFC-Aufkleber
+Ø25 mm, höchstens 0,4 mm dick, flach auf den Boden der Aussparung kleben und erst
 fortsetzen, wenn er liegt; die Folgeschichten schließen ihn ein.
 Keine Stützen in der Aussparung; die Decke darüber muss sauber brücken.
 Nach dem Abkühlen NFC testen.

@@ -2,6 +2,7 @@
 
 import math
 import re
+from dataclasses import replace
 from itertools import combinations
 from math import cos, radians, sin
 from struct import iter_unpack
@@ -12,23 +13,23 @@ import lib3mf
 import pytest
 from build123d import Axis, Box, Pos, Rot, export_stl
 
-from sundae import led, seat
+from sundae import led, seat, transport
 from sundae.build import export_part, hardware_parts, on_bed, printed
-from sundae.dims import SIZE, SMALL_HOLES
+from sundae.dims import SIZE
 from sundae.hardware import reader
 from sundae.parts import COLOURS, PRINTS
-from sundae.player import mat_recesses, tray
+from sundae.player import mat_recesses
 from sundae.printing import PAUSE_FILE, export_3mf, snap_stl_zeros
 from sundae.shapes import pin
 
 # Parts meant to deform where they meet: the jack's crush ribs. The
 # cassette's detent cams run in a clearance groove - a detent, not a press fit.
 PRESS_FITS = [
-    {"jack", "jack_bridge"},
+    {"jack", "floor"},
 ]
 # Designed interference per press-fit pair.
 PRESS_FIT_MAX = {
-    frozenset({"jack", "jack_bridge"}): 5,
+    frozenset({"jack", "floor"}): 5,
 }
 
 
@@ -87,9 +88,9 @@ def test_retention_and_stops(parts):
         cap = parts[name]
         assert overlap(Pos(0, 0, 0.5) * cap, parts["cover"]) > 1
         down = Pos(0, 0, -d.travel) * cap
-        for other in ("tray", "cover", name + "_stop", name + "_plate"):
+        for other in ("tray", "cover", "key_deck"):
             assert overlap(down, parts[other]) < 1e-5
-        assert overlap(Pos(0, 0, -0.1) * down, parts[name + "_stop"]) > 1
+        assert overlap(Pos(0, 0, -0.1) * down, parts["key_deck"]) > 1
     assert d.key_lip - 2 * d.key_clearance >= 1.6
     assert d.key_proud > d.travel + d.stop_step
     assert d.key_bottom - d.travel - d.stop_step > d.plate_z + d.mx_housing
@@ -165,7 +166,7 @@ def test_empty_floor_registration(parts):
 def test_wrong_orientations_stop_high(parts):
     d = SIZE
     # At 3 mm proud, the reversed shoe still hits the floor. Upside down it is
-    # the deck itself that must hit the surround teeth, both end over end.
+    # the deck itself that must hit the tray's rigid stops, both end over end.
     centre = Pos(0, d.tape_y, d.seat + d.tape_h / 2)
     raised = Pos(0, 0, 3) * centre
     # The shoe keys the orientation; it travels with the cassette once fitted.
@@ -175,9 +176,18 @@ def test_wrong_orientations_stop_high(parts):
     for flip in (Rot(180, 0, 0), Rot(0, 180, 0)):
         inverted = raised * flip * centre.inverse() * parts["cassette"]
         for side in (-1, 1):
-            area = Pos(side * 40, d.tape_y - 32, d.seat + 2.1) * Box(6, 7, 4.2)
-            tooth = parts["surround"] & area
-            assert overlap(inverted, tooth) > 0.1
+            area = Pos(side * d.stop_x, d.tape_y + d.stop_y, d.seat + 2.1) * Box(8, 8, 4.2)
+            assert overlap(inverted, parts["tray"] & area) > 0.1
+
+
+def test_cassette_stops_cannot_come_out_through_the_floor(parts):
+    d = SIZE
+    for side in (-1, 1):
+        area = Pos(side * d.stop_x, d.tape_y + d.stop_y, d.seat - 2) * Box(12, 12, 16)
+        post = parts["tray"] & area
+        assert overlap(post, parts["floor"]) < 1e-5
+        # Even if a post snapped off at its foot, its body would not pass the slot.
+        assert overlap(Pos(0, 0, 1) * post, parts["floor"]) > 10
 
 
 def test_off_centre_entry(parts):
@@ -273,13 +283,14 @@ def test_mat_strips_hide_the_screws_behind_a_closed_lip(parts):
 
 def test_switch_harness_can_be_removed(parts):
     d = SIZE
-    for name, x in d.keys.items():
-        plug = parts["connector_" + name].bounding_box()
+    for i in range(len(transport.connectors(d))):
+        plug = parts[f"connector_{i}"].bounding_box()
         cx, cy = plug.center().X, plug.center().Y
         strap = Pos(cx, cy, d.floor + 1.1) * Box(2.6, 12, 1.4)
         assert overlap(strap, parts["tray"]) < 1e-5
         assert overlap(Pos(0, 0, 2) * strap, parts["tray"]) > 1
-        # Both wire exits must be open all the way up to the removable plate.
+    for x in d.keys.values():
+        # Both wire exits must be open all the way up to the removable deck.
         for side in (-1, 1):
             wire = Pos(x + side * d.switch_x(x), d.key_y + 20, d.floor + 12) * Box(6, 6, 22)
             assert overlap(wire, parts["tray"]) < 1e-5
@@ -319,10 +330,12 @@ def test_lift_and_sticker(parts):
     assert pytest.approx(27) == pocket.size.Y
     assert pytest.approx(tag.max.Z) == pocket.max.Z
     assert pytest.approx(0.6) == tag.min.Z - pocket.min.Z
-    assert d.pause == pytest.approx(d.sticker_skin + 0.05)
+    # A tag stuck to the pocket floor lies below the last layer printed before the pause.
+    assert d.sticker_skin + d.sticker_thickness < d.pause - 0.05 <= pocket.max.Z - d.seat
     assert d.sticker_skin >= 2 and d.liner_floor >= 2
-    # The sticker surface must land on a layer grid; the pause sits just above.
-    assert d.sticker_skin / 0.2 == pytest.approx(round(d.sticker_skin / 0.2))
+    # The skin and the finished pocket wall must both land on the 0.2 mm layer grid.
+    for z in (d.sticker_skin, d.sticker_skin + d.sticker_depth):
+        assert z / 0.2 == pytest.approx(round(z / 0.2))
     assert d.tape_h - d.sink >= 7
     assert overlap(Pos(0, 0, d.sink + d.shoe + 0.2) * tape, parts["surround"]) < 1e-5
     assert overlap(Pos(0, 0, 0.1) * parts["surround"], parts["cover"]) > 1
@@ -361,7 +374,7 @@ def test_noses_slope_at_45(parts):
         assert len(ramps) == 1, "each nose needs one 45-degree ramp"
 
 
-@pytest.mark.parametrize(("name", "last_open"), [("cassette", 2.0)])
+@pytest.mark.parametrize(("name", "last_open"), [("cassette", 3.0)])
 def test_3mf_stores_the_insert_pause(tmp_path, parts, name, last_open):
     # The real export path: two volumes plus the sticker pause.
     export_part(parts[name], name, tmp_path / f"{name}.stl", tmp_path / f"{name}.step", tmp_path)
@@ -385,25 +398,28 @@ def test_3mf_stores_the_insert_pause(tmp_path, parts, name, last_open):
     assert re.search(r'<metadata name="Application">PrusaSlicer-[^<]*</metadata>', header)
 
 
-def test_clamp_clears_solder_rows(parts):
+def test_cover_ribs_clear_solder_rows(parts):
     d = SIZE
     for side in (-1, 1):
         # Probe the 1.7 mm pad strip at either limit of the PCB pocket.
         for shift in (-0.3, 0.3):
             x = d.esp_x + side * 12.7 + shift
             strip = Pos(x, d.esp_y, d.esp_z + d.board + 0.4) * Box(1.7, d.esp_l, 0.8)
-            assert overlap(strip, parts["esp_clamp"]) < 1e-5
-        bearing = Pos(d.esp_x + side * 10.7, d.esp_y, d.esp_z + d.board + 0.2) * Box(1, 46, 0.4)
-        assert overlap(bearing, parts["esp_clamp"]) == pytest.approx(bearing.volume)
+            assert overlap(strip, parts["cover"]) < 1e-5
+        # Both ends of each bare strip are held, so the board cannot rock out.
+        for y in (d.esp_y - 17, d.esp_y + 13):
+            z = d.esp_z + d.board + d.esp_gap + 0.2
+            bearing = Pos(d.esp_x + side * 10.7, y, z) * Box(1, 6, 0.4)
+            assert overlap(bearing, parts["cover"]) == pytest.approx(bearing.volume)
 
 
 def test_boards_and_jack_are_trapped(parts):
     d = SIZE
-    for name, keeper in (("reader", "floor"), ("controller", "esp_clamp")):
+    for name, keeper in (("reader", "floor"), ("controller", "cover")):
         assert overlap(Pos(0, 0, 0.4) * parts[name], parts[keeper]) > 0.1
         assert overlap(Pos(0, 0, -0.4) * parts[name], parts["tray"]) > 0.1
         for x, y in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-            assert overlap(Pos(x, y, 0) * parts[name], parts["tray"]) > 0.01
+            assert overlap(Pos(1.4 * x, 1.4 * y, 0) * parts[name], parts["tray"]) > 0.01
     tag = parts["sticker"].bounding_box()
     assert tag.max.Z - parts["reader"].bounding_box().max.Z <= 5.61
     assert (
@@ -412,7 +428,9 @@ def test_boards_and_jack_are_trapped(parts):
     )
     assert d.plug_length - 0.5 > d.insertion
     assert overlap(Pos(0, 0.3, 0) * parts["jack"], parts["tray"]) > 1
-    assert overlap(Pos(0, -0.6, 0) * parts["jack"], parts["jack_bridge"]) > 1
+    assert overlap(Pos(0, -0.6, 0) * parts["jack"], parts["floor"]) > 1
+    # The tray backs the fork, so plugging in cannot bend it away from the floor.
+    assert overlap(Pos(0, -0.45, 0) * parts["floor"], parts["tray"]) > 1
 
 
 def test_tilted_press_reaches_a_switch_before_overload():
@@ -433,7 +451,8 @@ def test_tilted_press_reaches_a_switch_before_overload():
             )
             near = d.switch_x(x) * c + d.mx_y * s
             inner = extent(d.module_w(x) - 7, 35, 10)
-            outer = min(far, extent(d.module_w(x), d.module_depth, d.module_r))
+            # The deck runs on between the keys, so the cap's own flange sets the reach.
+            outer = far
             slope = min(d.travel / (far + inner), (d.travel + d.stop_step) / (far + outer))
             assert d.preload + slope * (far + near) >= d.actuation + 0.55
     assert d.preload + d.travel + d.stop_step <= 3.4 + 1e-6
@@ -480,17 +499,32 @@ def test_inverted_print_has_exactly_shared_stl_edges(tmp_path, parts, name):
     assert all((b, a) in edges for a, b in edges)
 
 
-def test_alternate_tray_fits_small_reader_holes(parts):
-    d = SMALL_HOLES
+@pytest.mark.parametrize("hole", [3, 5])
+def test_one_tray_holds_either_reader_board(parts, hole):
+    d = replace(SIZE, reader_hole_d=hole)
     board = reader(d)
-    base = tray(d)
-    assert base.is_valid and len(base.solids()) == 1
-    assert overlap(base, board) < 1e-5
-    assert overlap(parts["floor"], board) < 1e-5
-    assert overlap(parts["tray"], board) > 1
-    for offset in ((0.5, 0, 0), (0, 0.5, 0), (0, 0, -0.4)):
-        assert overlap(base, Pos(*offset) * board) > 0.01
-    assert overlap(parts["floor"], Pos(0, 0, 0.4) * board) > 0.1
+    play = (hole - d.reader_pin_d) / 2
+    centre = Pos(0, d.reader_y, 0)
+    twist = math.degrees(play / math.hypot(13.9, 12.6))
+    # Anywhere within its play the board is free, stays on its posts and stays trapped.
+    for x, y, turn in (
+        (0, 0, 0),
+        (1, 0, 0),
+        (-1, 0, 0),
+        (0, 1, 0),
+        (0, -1, 0),
+        (0, 0, 1),
+        (0, 0, -1),
+    ):
+        shift = Pos(x * (play - 0.02), y * (play - 0.02), 0)
+        moved = shift * centre * Rot(0, 0, turn * twist * 0.98) * centre.inverse() * board
+        assert overlap(moved, parts["tray"]) < 1e-5
+        assert overlap(moved, parts["floor"]) < 1e-5
+        assert overlap(Pos(0, 0, -0.4) * moved, parts["tray"]) > 0.1
+        assert overlap(Pos(0, 0, 0.4) * moved, parts["floor"]) > 0.1
+        if x or y:
+            further = Pos(x * (play + 0.1), y * (play + 0.1), 0) * board
+            assert overlap(further, parts["tray"]) > 0.01
 
 
 def test_press_fits_bite_without_binding(parts):

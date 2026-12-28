@@ -24,17 +24,16 @@ STL triangulation. Each key has a fused STL and a 3MF with two closed volumes
 in the same coordinates. Standard base materials hold the design colours.
 PrusaSlicer reads its part names and filament numbers from triangle ranges
 in `Metadata/Slic3r_PE_model.config`. Keep the interface flush and the symbol
-on the cap when changing the shape. The default assembly uses 5 mm reader holes. The
-alternative tray is in `variants/` in the general downloads. The [print notes](cad/sundae/printing.md)
-cover material choice, tray selection and the two stored print pauses.
+on the cap when changing the shape. The [print notes](cad/sundae/printing.md)
+cover material choice and the stored print pause.
 
 ### Play/Pause light trial
 
 `sundae.build` also writes the separate `concept-b-led` artifact to
 `out/sundae2/Lichtprobe/`. Its STEP assembly contains the switch module
 and clearance envelopes for the moving strip and leads up to the ESP32 entry.
-The two 3MF files
-use INDX tools 3, 4 and 6 for the key and 2 for the stop. In PrusaSlicer
+The key's 3MF file
+uses INDX tools 3, 4 and 6. The leads run through the standard `key_deck`. In PrusaSlicer
 check that the Symbol volume starts at 10.4 mm with 0.2 mm layers
 and that the black Liner separates it from the red cap. Inspect the bridge below the diffuser
 and the sloping roof of the lead channel. See the [bench procedure](docs/concept-b-sundae.md#playpause-light-trial).
@@ -49,7 +48,7 @@ uv run python -m sundae.indx "$(git rev-parse HEAD)"
 
 The exporter places the individual key meshes on three layouts in `out/indx/`.
 It also assigns a Prusament swatch and PrusaSlicer tool to each individual file,
-including the alternative tray and keys. Each printed part has one row in
+including the alternative keys. Each printed part has one row in
 `PRINTS` in `cad/sundae/parts.py` for its colour, tools and bed orientation.
 Change the material plan there, and the spools in `FILAMENTS` in
 `cad/sundae/indx.py`.
@@ -62,8 +61,8 @@ Check the two recommended jobs and the combined alternative in PrusaSlicer.
 Each key should expand into a cap and a symbol. Verify the [tool assignments](docs/concept-b-sundae.md#four-colour-keys-on-indx)
 and that the last three 0.2 mm layers of each key print on its cap.
 Check the single-material jobs against the [complete tool list](docs/concept-b-sundae.md#five-tool-setup-for-the-complete-player).
-Only the surround and card wiper should select tool 5. Leave the printer profile
-to the person slicing the parts. `cassette` and `frame` keep the pause stored by `printing.pauses`.
+Only the surround should select tool 5. Leave the printer profile
+to the person slicing the parts. `cassette` keeps the pause stored by `printing.pauses`.
 
 ### Views and 3D preview
 
