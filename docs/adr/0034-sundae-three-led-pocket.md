@@ -22,7 +22,9 @@ insertion path of the strip and obstruct the bench test without carrying load.
 
 The key deck lead inlet becomes a stadium section (2.8 x 4.5 mm, fully round ends)
 so the lead bundle bends into the channel around smooth corners instead of square
-hole edges.
+hole edges. Its top opening flares into a bell-mouth - from zero radius one radius
+(1.4 mm, seven 0.2 mm layers) below the deck top to full radius at the surface -
+so the leads bend around a trumpet instead of a 90 degree edge.
 
 ## Alternatives
 

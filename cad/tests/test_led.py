@@ -138,6 +138,19 @@ def test_cable_inlet_is_rounded_for_the_leads():
     assert face.area == pytest.approx(expected, abs=1e-6)
 
 
+def test_inlet_flares_into_a_bellmouth_at_the_deck_top():
+    """The top opening flares trumpet-like so the leads bend around a smooth radius."""
+    d = SIZE
+    inlet = transport._wire_path(d)[0]
+    r = d.wire_slot / 2
+    top = d.key_bottom - d.travel
+    mid = (inlet.bounding_box().min.Z + top - r) / 2
+    a_mid = section(inlet, section_by=Plane.XY.offset(mid)).area
+    a_flare = section(inlet, section_by=Plane.XY.offset(top - 0.1)).area
+    assert a_flare > a_mid + 1.0
+    assert top < inlet.bounding_box().max.Z  # the cut stays open through the surface
+
+
 @pytest.mark.parametrize("filename", VARIANTS)
 def test_indx_light_trial(kit, filename):
     path = kit / filename

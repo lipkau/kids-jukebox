@@ -1,6 +1,6 @@
 """One key deck holds all twelve switches and stops the caps. It lifts out as a unit."""
 
-from build123d import Box, Cylinder, Pos, Rectangle, extrude, loft
+from build123d import Box, Circle, Cylinder, Plane, Pos, Rectangle, extrude, loft
 
 from .dims import Deck
 from .shapes import pad, pin
@@ -61,6 +61,19 @@ def _wire_path(d):
     inlet = Pos(d.wire_x, y, zc) * Box(d.wire_slot, d.wire_width - 2 * r, h)
     for sy in (-1, 1):
         inlet += Pos(d.wire_x, y + sy * (d.wire_width / 2 - r), zc) * Cylinder(r, h)
+    # Bell-mouth at the deck top: the opening flares from r=0 one radius below
+    # the surface to full radius at it, so the leads bend around a trumpet
+    # instead of a 90 deg edge. Seven 0.2 mm layers of 1.4 mm radius.
+    top = d.key_bottom - d.travel
+
+    def stadium(grow, zz):
+        rr = r + grow
+        sk = Rectangle(d.wire_slot + 2 * grow, d.wire_width - d.wire_slot)
+        for sy in (-1, 1):
+            sk += Pos(0, sy * (d.wire_width / 2 - r)) * Circle(rr)
+        return Plane.XY.offset(zz) * Pos(d.wire_x, y) * sk
+
+    inlet += loft([stadium(0, top - r), stadium(r, top), stadium(r + 1, top + 1)], ruled=True)
     # Run between the switch rows to the gap between the Play and Next plinths. The
     # sloping roof makes the slicer bridge across the channel, not along it.
     length = d.module_w(0) / 2 + 6
