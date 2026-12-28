@@ -111,20 +111,32 @@ def test_single_shoe_switch_and_captive_button(parts):
     assert {name for name in parts if name.startswith("mx_seat_")} == {"mx_seat_shoe"}
     button = parts["seat_shoe_button"]
     plate = parts["seat_shoe_plate"]
-    assert button.distance_to(parts["shoe"]) < 1e-5
+    shoe_bottom = d.seat - d.shoe
+    rest_top = shoe_bottom + d.seat_stroke
+    # The exported cap is the seated state; the stem spring holds it one
+    # stroke higher at rest (see the lift loop below).
+    assert pytest.approx(shoe_bottom) == button.bounding_box().max.Z
     assert d.actuation < d.seat_stroke < d.mx_rest - d.mx_housing
     for lift in (0, d.seat_stroke - d.actuation, d.seat_stroke):
         raised = Pos(0, 0, lift) * button
         switch = seat.switch(d, lift)
         assert overlap(raised, parts["floor"]) < 1e-5
+        # The socket ceiling rests on the stem top at every lift: engaged, free.
         assert overlap(raised, switch) < 1e-5
         assert raised.distance_to(switch) < 1e-5
-    assert overlap(Pos(0, 0, d.seat_stroke + 0.2) * button, parts["floor"]) > 1
+    # The exported cap is seated: its top face meets the shoe bottom.
+    assert button.distance_to(parts["shoe"]) < 1e-5
+    assert overlap(button, parts["shoe"]) < 1e-5
+    # Past full press the finger ring meets the housing top: hard stroke stop.
+    assert overlap(Pos(0, 0, -0.6) * button, seat.switch(d, d.seat_stroke)) > 0.1
     assert overlap(Pos(0, 0, -0.2) * plate, parts["tray"]) > 1
     assert overlap(Pos(0, 0, 0.4) * plate, parts["floor"]) > 1
     for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
         assert overlap(Pos(dx * 0.6, dy * 0.6, 0) * plate, parts["tray"]) > 0.1
-    assert button.bounding_box().max.Z + d.seat_stroke < d.seat
+    # The switch is laterally captive in the plate ring wall.
+    for dx, dy in ((0.4, 0), (-0.4, 0), (0, 0.4), (0, -0.4)):
+        assert overlap(Pos(dx, dy, 0) * seat.switch(d, d.seat_stroke), plate) > 0.1
+    assert rest_top + d.seat_stroke < d.seat
 
 
 def test_shoe_lead_in_and_straight_guides(parts):

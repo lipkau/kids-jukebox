@@ -160,7 +160,9 @@ def floor(d: Deck):
         ruled=True,
     )
     a -= trench
-    a -= pin(0, d.contact_y, d.trench_z - d.liner_floor - 1, d.button_d + 0.6, d.liner_floor + 2)
+    # Window for the cap column: the column peeks through it with 0.3 per side.
+    a -= pin(0, d.contact_y, d.trench_z - d.liner_floor - 1, d.button_d + 4.6, d.liner_floor + 2)
+
     for keeper in seat.guide(d):
         a += keeper
     # Four short L-shaped fences register the floor even with the cassette removed.

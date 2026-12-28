@@ -184,6 +184,11 @@ class Deck:
     module_r: float = 4.4
     screw_y: float = 13
     button_d: float = 6
+    # Plug-on cap: cross-socket clearance on the stem, socket depth and the
+    # gap between the finger ring and the housing top at full press.
+    socket_clear: float = 0.2
+    socket_depth: float = 1.0
+    cap_gap: float = 0.4
     button_flange: float = 1.6
     seat_stroke: float = 2.2
     trench_gap: float = 0.4

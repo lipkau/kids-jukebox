@@ -43,9 +43,11 @@ The suggested Prusament colour and amount for every part are in the guide's
 
 ## Mounts and flexible parts
 
-- Print `seat_shoe_button` flange down and `seat_shoe_plate` flat in solid PETG.
-  Check the 17 mm bridge and the plunger hole in the floor.
-  The flange must stay captive under the floor and the button must return freely.
+- Print `seat_shoe_button` column-top down (the cross socket opens upward) and
+  `seat_shoe_plate` flat in solid PETG. The socket grips the MX stem on four
+  faces so the cap cannot cock. Check that the column peeks through the floor
+  window with 0.3 mm per side and returns freely; the switch stays captive in
+  the plate ring wall. No glue anywhere in this stack.
 - Print `key_deck` flat back down in solid PETG and keep its twelve square holes clear.
   They take snap-in **CHERRY MX2A-11NN** switches. No crossbars, glue or Omron sockets.
   The small channel underneath is for the optional Play light and needs no support.
