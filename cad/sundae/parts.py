@@ -1,0 +1,58 @@
+"""One row per printed part: display colour, INDX tools and how it lies on the bed."""
+
+from dataclasses import dataclass
+
+TPU_TOOL = 5
+
+
+@dataclass(frozen=True)
+class Print:
+    colour: str
+    # One tool per volume. Keys have a cap and a symbol, every other part one.
+    tools: tuple[int, ...]
+    # Printed upside down from its place in the assembly.
+    flipped: bool = False
+
+    @property
+    def material(self):
+        return "TPU" if TPU_TOOL in self.tools else "PETG"
+
+
+PRINTS = {
+    "tray": Print("#12666B", (2,)),
+    "cover": Print("#FFF1D2", (4, 2), flipped=True),
+    "surround": Print("#14434A", (TPU_TOOL,)),
+    "previous": Print("#FBB633", (1, 2)),
+    "play_pause": Print("#EF5035", (3, 4)),
+    "next": Print("#FBB633", (1, 2)),
+    "cassette": Print("#EF5035", (3, 6)),
+    "shoe": Print("#292B2B", (6,)),
+    "seat_frame": Print("#E1B059", (1,)),
+    "seat_shoe_button": Print("#FBB633", (1,), flipped=True),
+    "floor": Print("#14434A", (2,), flipped=True),
+    "key_deck": Print("#66B9B0", (2,)),
+}
+# The accent (top band plus noses) may print in another tool; the body stays black.
+NOSE_VARIANTS = {"cassette-white": 4, "cassette-yellow": 1}
+VARIANTS = dict.fromkeys(NOSE_VARIANTS, "cassette")
+KEY_TOOLS = {name: p.tools for name, p in PRINTS.items() if len(p.tools) > 1}
+COLOURS = {
+    **{name: p.colour for name, p in PRINTS.items()},
+    "label_pouch": "#FFF1D2",
+    "controller": "#184438",
+    "reader": "#C32B20",
+    "sticker": "#EBBD69",
+}
+
+
+def tool(name):
+    """The single INDX tool of a one-material part or variant."""
+    if name in NOSE_VARIANTS:
+        return NOSE_VARIANTS[name]
+    (only,) = PRINTS[VARIANTS.get(name, name)].tools
+    return only
+
+
+def colour(name):
+    """Display colour of a part or variant, resolving variants to their base."""
+    return COLOURS[VARIANTS.get(name, name)]

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 442" role="img" aria-labelledby="title desc">
+  <title id="title">Sundae right spring with the cassette seated</title>
+  <desc id="desc">Cross-section through the cam. The teal spring can move towards the open 1.8 mm slot. A rigid floor lies below the slot and the cassette.</desc>
+  <!-- Section through Y = 17 mm, looking from the keys. Coordinates in assembly X and Z. -->
+  <rect width="640" height="442" fill="#ecf1f0"/>
+  <g transform="matrix(32 0 0 -32 -1408 1568)" stroke-width=".045" stroke-linejoin="round">
+    <path fill="#fff1d2" stroke="#cfb88f" d="M59.15 42V45A1 1 0 0 0 60.15 46H63.4Q63.8 46 64 45.83V42Z"/>
+    <path fill="#194850" d="M57.6 46H58.2A.6 .6 0 0 0 58.8 45.4V42H61.8V37.2H57.6Z"/>
+    <path fill="#ffda72" d="M55.8 46H57.6V37.2H55.8Z"/>
+    <path fill="#087d78" d="M55.8 46V37.2H53.8V39L52.55 41.4V41.8L53.8 44.2V45L54.8 46Z"/>
+    <path fill="#de4a32" d="M44 49H53V44.036A.6 .6 0 0 0 52.942 43.778L52 41.8V41.4L52.942 39.422A.6 .6 0 0 0 53 39.164V38.8A1.6 1.6 0 0 0 51.4 37.2H44Z"/>
+    <path fill="#203945" d="M44 37.2H61.8V35.2H44Z"/>
+  </g>
+  <g font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="600" text-anchor="middle" fill="#fff">
+    <text x="135" y="106">Cassette</text>
+    <text x="91" y="246">Cam</text>
+    <path stroke="#fff" stroke-width="3" d="M135 237H294"/>
+    <circle cx="294" cy="237" r="5" fill="#fff"/>
+    <text transform="translate(354 238) rotate(-90)" font-size="22">TPU spring</text>
+    <text x="283" y="419">Rigid floor · 2 mm</text>
+    <g fill="#203945">
+      <text x="563" y="169">Cover</text>
+      <text x="410" y="41">1.8 mm slot</text>
+      <path stroke="#203945" stroke-width="2.5" d="M377.6 55V90M435.2 55V90M378 70H435"/>
+      <path d="M378 70l12 -6v12ZM435 70l-12 -6v12Z"/>
+    </g>
+  </g>
+</svg>
