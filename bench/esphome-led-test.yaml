@@ -1,0 +1,225 @@
+# ESPHome-Banktest fuer die WS2812B-Leiste / den 3-LED-Ausschnitt der Lichttaste.
+#
+# Verkabelung (ESP32 DevKit V1 / DOIT, 30-Pin):
+#   +5V   -> VIN  (linke Reihe, unten)      ~4.7 V ueber USB; WS2812B mag 3.5-5.5 V
+#   GND   -> GND  (direkt neben D13!)       gemeinsame Masse, kurze Strecke
+#   DATA  -> D13  (GPIO13)                  gleiche Seite, kein Strapping-Pin
+#
+# 3.3-V-Data auf 5V-Leiste: bei Bankuetzen ueblich. Flackert der erste Pixel,
+# hilft ein Series-Widerstand ~330 Ohm oder ein Levelshifter (74AHCT125).
+# Strom: 3 LEDs voll Weiss ~60 mA - USB reicht. Laengere Leisten: extra Netzteil
+# mit gemeinsamer Masse.
+#
+# Animationen laufen als Interval-State-Machine (globals anim_mode/anim_step):
+# ein Knopf startet, ein anderer Knopf oder "Aus" stoppt. Endliche Skripte
+# waren die fruehere Version - die "liefen nur 2 s".
+
+esphome:
+  name: led-test
+  friendly_name: LED-Leisten-Test
+
+esp32:
+  board: esp32dev
+  variant: ESP32
+  framework:
+    type: esp-idf
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+# Eigene Weboberflaeche: http://<ip-des-boards>/  (Bankuetze, bewusst ohne Auth)
+web_server:
+  port: 80
+
+logger:
+  level: INFO
+
+globals:
+  - id: anim_mode
+    type: int
+    initial_value: '0' # 0 = aus, 1 = Regenbogen, 2 = Blitzen
+  - id: anim_step
+    type: int
+    initial_value: '0'
+
+light:
+  - platform: esp32_rmt_led_strip
+    id: led_strip
+    name: "LED-Leiste"
+    pin: GPIO13
+    num_leds: 3 # 3-LED-Ausschnitt der Lichttaste; fuer laengere Leiste erhoehen
+    chipset: ws2812
+    channel_colors: GRB # Tesfish/BTF-LIGHTING Streifen senden GRB, nicht RGB
+    # Ohne das fades JEDE turn_on-Rundung 1 s (Dokument-Default) - die
+    # Animationsschritte verschmieren dann zu Brei. Banktest: hart schalten.
+    default_transition_length: 0s
+    # Default 2.8 presst Palettenwerte weg (0.25 -> ~0.03),
+    # daraus wurde Orange zu Dunkelrot. Banktest: linear.
+    gamma_correct: 1.0
+    effects:
+      - pulse:
+      - strobe:
+      - flicker:
+      - random:
+
+interval:
+  - interval: 40ms
+    then:
+      # Regenbogen: feste 8-Farben-Palette, 1 s pro Farbe (25 Ticks a 40 ms),
+      # endlos bis ein anderer Knopf stoppt.
+      - if:
+          condition:
+            lambda: return id(anim_mode) == 1;
+          then:
+            - light.turn_on:
+                id: led_strip
+                brightness: 90%
+                effect: none
+                red: !lambda |-
+                  static const float pal[8] = {0.9f, 0.9f, 0.9f, 0.0f, 0.0f, 0.0f, 0.5f, 0.9f};
+                  return pal[(id(anim_step) / 25) % 8];
+                green: !lambda |-
+                  static const float pal[8] = {0.0f, 0.45f, 0.9f, 0.9f, 0.9f, 0.25f, 0.0f, 0.0f};
+                  return pal[(id(anim_step) / 25) % 8];
+                blue: !lambda |-
+                  static const float pal[8] = {0.0f, 0.0f, 0.0f, 0.2f, 0.9f, 0.9f, 0.9f, 0.45f};
+                  return pal[(id(anim_step) / 25) % 8];
+            - lambda: id(anim_step) = (id(anim_step) + 1) % 200;
+      # Blitzen: weiße Blixe, jede Half-Periode 4 Ticks = 160 ms.
+      - if:
+          condition:
+            lambda: return id(anim_mode) == 2;
+          then:
+            - if:
+                condition:
+                  lambda: return (id(anim_step) / 4) % 2 == 0;
+                then:
+                  - light.turn_on:
+                      id: led_strip
+                      brightness: 100%
+                      effect: none
+                      red: 100%
+                      green: 100%
+                      blue: 100%
+                else:
+                  - light.turn_off: led_strip
+            - lambda: id(anim_step) = (id(anim_step) + 1) % 200;
+
+button:
+  - platform: template
+    name: "Farbe: Rot"
+    on_press:
+      - lambda: id(anim_mode) = 0;
+      - light.turn_on:
+          id: led_strip
+          brightness: 90%
+          effect: none
+          red: 90%
+          green: 0%
+          blue: 0%
+  - platform: template
+    name: "Farbe: Orange"
+    on_press:
+      - lambda: id(anim_mode) = 0;
+      - light.turn_on:
+          id: led_strip
+          brightness: 90%
+          effect: none
+          red: 90%
+          green: 45%
+          blue: 0%
+  - platform: template
+    name: "Farbe: Gelb"
+    on_press:
+      - lambda: id(anim_mode) = 0;
+      - light.turn_on:
+          id: led_strip
+          brightness: 90%
+          effect: none
+          red: 90%
+          green: 90%
+          blue: 0%
+  - platform: template
+    name: "Farbe: Gruen"
+    on_press:
+      - lambda: id(anim_mode) = 0;
+      - light.turn_on:
+          id: led_strip
+          brightness: 90%
+          effect: none
+          red: 0%
+          green: 90%
+          blue: 20%
+  - platform: template
+    name: "Farbe: Cyan"
+    on_press:
+      - lambda: id(anim_mode) = 0;
+      - light.turn_on:
+          id: led_strip
+          brightness: 90%
+          effect: none
+          red: 0%
+          green: 90%
+          blue: 90%
+  - platform: template
+    name: "Farbe: Blau"
+    on_press:
+      - lambda: id(anim_mode) = 0;
+      - light.turn_on:
+          id: led_strip
+          brightness: 90%
+          effect: none
+          red: 0%
+          green: 25%
+          blue: 90%
+  - platform: template
+    name: "Farbe: Violett"
+    on_press:
+      - lambda: id(anim_mode) = 0;
+      - light.turn_on:
+          id: led_strip
+          brightness: 90%
+          effect: none
+          red: 50%
+          green: 0%
+          blue: 90%
+  - platform: template
+    name: "Farbe: Magenta"
+    on_press:
+      - lambda: id(anim_mode) = 0;
+      - light.turn_on:
+          id: led_strip
+          brightness: 90%
+          effect: none
+          red: 90%
+          green: 0%
+          blue: 45%
+  - platform: template
+    name: "Farbe: Weiss"
+    on_press:
+      - lambda: id(anim_mode) = 0;
+      - light.turn_on:
+          id: led_strip
+          brightness: 100%
+          effect: none
+          red: 100%
+          green: 100%
+          blue: 100%
+  - platform: template
+    name: "Aus"
+    on_press:
+      - lambda: id(anim_mode) = 0;
+      - light.turn_off: led_strip
+  - platform: template
+    name: "Animation: Regenbogen"
+    on_press:
+      - lambda: |
+          id(anim_mode) = 1;
+          id(anim_step) = 0;
+  - platform: template
+    name: "Animation: Blitzen"
+    on_press:
+      - lambda: |
+          id(anim_mode) = 2;
+          id(anim_step) = 0;
