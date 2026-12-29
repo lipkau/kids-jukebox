@@ -49,9 +49,8 @@ Home Assistant sets and limits volume. There is no volume control on the player.
   the UID of an NTAG213 or NTAG215 to a title in Home Assistant. Music Assistant plays it on the
   chosen speaker. See [ADR 0001](adr/0001-playback-through-home-assistant.md) and
   [ADR 0003](adr/0003-tag-is-only-an-id.md).
-- Use a regulated external 5 V supply with a centre-positive 5.5 × 2.1 mm barrel plug. Document
-  the matching jack and insertion depth. Keep the player connected and battery-free.
-  See [ADR 0013](adr/0013-external-power.md).
+- Keep the player connected and battery-free with a regulated external 5 V USB supply.
+  See [Sundae power](adr/0041-permanent-usb-c-power.md).
 - Restrain the boards, switches, socket and insulated wiring inside. Route cable loads into
   the enclosure and keep the cord out of reach. Keep mains voltage outside the player.
 

@@ -11,9 +11,9 @@ Amends [ADR 0039](0039-usb-c-passthrough.md): the pass-through moves to the wall
 The owner dropped the audio/power jack from the product: there will be no jack
 plug, so the PJ-005A, its bore through the back wall, the seat block and the
 well-floor fork with crush ribs all become dead geometry. Power and data come
-over the USB-C bench cable instead, and the owner wants that cable to leave the
+over the USB bench cable instead, and the owner wants that cable to leave the
 case at the back-wall **centre** — the place the jack bore used to occupy —
-clamped between tray and cover by the pass-through nose of ADR 0039.
+guided between tray and cover by the pass-through nose of ADR 0039.
 
 Separately, the tray top rim and the cover skirt edge each carried a 0.7 mm
 round-over at the case seam. With both rounded, the two halves meet on a groove
@@ -39,7 +39,7 @@ flat on one another, with the part heights unchanged.
   at the seam into two volumes with a single colour change there: the lower
   stubs (model z 15.1..20) live in the nose volume (tool 2) and merge with
   the nose into one blue object, carrying 0.2 mm into the nose face so the
-  cable-clamp load passes nose-into-stub; the upper stubs (z 20..28.1) live
+  load passes from the nose into the stub; the upper stubs (z 20..28.1) live
   in the body volume (tool 4) and tie the skirt wall back toward the lid.
   The blue stubs run straight through and finish flush with their red
   counterparts at the seam plane - in print the blue stub stands on the red
@@ -52,7 +52,7 @@ flat on one another, with the part heights unchanged.
   touching on a plane.
 - The ribs stop short of the key-window rim: the TPU surround seats at that
   rim in the cover and keeps the clearance there.
-- Power: USB-C is the permanent supply ([ADR 0041](0041-permanent-usb-c-power.md));
+- Power: USB is the permanent supply ([ADR 0041](0041-permanent-usb-c-power.md));
   the Mean Well row left the bill of materials.
 
 ## Alternatives

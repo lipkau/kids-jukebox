@@ -17,7 +17,7 @@ This design implements the [shared brief](design-brief.md). The cassette loads f
 Side detents in a replaceable surround grip the cassette. The tag is sealed in the
 cassette independently of the picture; the picture and its film load from above
 through six snap noses. See the decisions on [media](adr/0014-sundae-cassette.md), [the top-loaded cassette](adr/0027-sundae-cassette-top-load.md),
-[power](adr/0015-sundae-power.md), [key travel](adr/0016-sundae-keys.md), [servicing](adr/0017-sundae-service.md),
+[power](adr/0041-permanent-usb-c-power.md), [key travel](adr/0016-sundae-keys.md), [servicing](adr/0017-sundae-service.md),
 [two-colour printing](adr/0018-sundae-key-colours.md), [sourcing every part](adr/0025-sundae-sourced-parts.md), [grip strips](adr/0026-sundae-grip-strips.md) and [fewer parts](adr/0032-sundae-fewer-parts.md).
 
 ## Hardware
@@ -45,7 +45,7 @@ in December 2026. Check the delivered boards against their drawings before print
 | 1 pack of 100 | Cable ties 100 × 2.5 mm                                                                                                                                        | [BerryBase](https://www.berrybase.de/kabelbinder-100-x-2-5mm-transparent-100-stueck)                                                                                                                     | One per deck connector, more to dress the wiring                                                                                                              |
 | 1 roll        | Lead-free solder, 0.5 mm, 100 g                                                                                                                                | [BerryBase](https://www.berrybase.de/en/mcpower-solder-lead-free-oe0.5mm-100g-roll)                                                                                                                      | Every joint on the switch banks, reader and controller                                                                                                        |
 | 1 bottle      | Isopropyl alcohol, 1 l                                                                                                                                         | [BerryBase](https://www.berrybase.de/en/teslanol-ip-isopropanol-1000ml)                                                                                                                                  | Degrease the strip recesses before the grip strips go in                                                                                                      |
-| 1             | USB-C data cable, 1 m                                                                                                                                          | [BerryBase](https://www.berrybase.de/en/official-raspberry-pi-micro-usb-cable-black-1.0m)                                                                                                                | Flash the ESP32 and power the player for good. A charge-only cable will not connect                                                                           |
+| 1             | USB-A to Micro-B data cable, 1 m                                                                                                                               | [BerryBase](https://www.berrybase.de/en/official-raspberry-pi-micro-usb-cable-black-1.0m)                                                                                                                | Use the same cable for flashing and power                                                                                                                     |
 | 1 sheet       | SBR solid rubber, 2 mm, about 65 Shore A, self-adhesive one side, 200 × 300 mm                                                                                 | [fugendichtband24](https://www.fugendichtband24.de/SBR-Vollgummimatte-2mm-Staerke-0-5m-x-0-5m-einseitig-selbstklebend-ca-65-Shore.htm), the 200 × 300 mm variant on the page                             | Four grip strips per player over the shell screws. One sheet makes about eight sets                                                                           |
 | Per cassette  | Ø25 mm NTAG213 NFC sticker, up to 0.4 mm thick                                                                                                                 | [nfc.supply](https://nfc.supply/de/p/2)                                                                                                                                                                  | Non-metallic, in a closed Ø27 × 1 mm pocket                                                                                                                   |
 | Per cassette  | Laminating pouch 86 × 54 mm, 2 × 125 µm                                                                                                                        | Any office supplier; card-format pouches                                                                                                                                                                 | The print is sealed inside; the noses clamp the pouch; no adhesive                                                                                            |
@@ -54,8 +54,8 @@ in December 2026. Check the delivered boards against their drawings before print
 For 30 cassettes, order 30 tags, 30 labels and enough film for 30. The red
 filament they need is under the [tool table](#five-tool-setup-for-the-complete-player).
 
-There is no jack: the owner dropped the PJ-005A. The USB cable clamps between
-tray and cover at the back-wall centre.
+The [DevKitC V4 guide](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32/esp32-devkitc/user_guide.html) specifies Micro-B at the board.
+Check the plug and jacket against the actual board and printed case before assembly.
 Filament is in the [tool table](#five-tool-setup-for-the-complete-player).
 
 **Tools:** a soldering iron, a Torx T10 screwdriver, side cutters, a craft knife
@@ -316,12 +316,14 @@ wired directly and the whole deck unplugs for service.
    Leave slack on both ends.
    Trim flush and check that no cut edge can rub a lead.
 3. Solder the controller leads from below and route the wires along the two channels towards the USB end.
-   Seat the PCB in its cradle, antenna towards the rear and USB towards the rear tray wall.
+   Seat the PCB in its cradle with the antenna towards the rear and the Micro-B socket towards the keys.
    Two ribs in the cover hold it down once the case is closed.
    Their feet must land on bare PCB just inside the solder rows, so trim any joint that spreads inwards.
-   Drop the USB cable into the open-top notch at the back-wall centre; the
-   cover's nose closes the notch from above and traps the cable.
-   USB-C carries power permanently; the clamp doubles as strain relief.
+   Plug in the cable and check that it can reach the rear notch without a tight bend or interference with the moving parts.
+   The CAD omits the plug and internal cable run.
+   Drop the cable into the centre notch and close the cover over it.
+   The 4.6 mm passage leaves clearance around the modeled 4 mm jacket.
+   Keep the prototype on the bench until a separate restraint transfers cable pulls to the case and passes the checks below.
 4. Select I²C on the [PN532](https://www.elechouse.com/elechouse/images/product/PN532_module_V3/PN532_%20Manual_V3.pdf)
    with switch 1 ON, 2 OFF. Solder short leads on the component side. Set
    the board straight down onto the two braced pedestals and screw it down
@@ -375,17 +377,16 @@ case and not on the keys.
 
 | From                              | To                                                                 |
 | --------------------------------- | ------------------------------------------------------------------ |
-| Jack terminal 1, centre           | DevKitC 5V                                                         |
-| Jack terminal 2, sleeve           | DevKitC GND. Insulate unused switched terminal 3 separately        |
+| Regulated 5 V USB supply          | DevKitC Micro-B socket                                             |
 | PN532 VCC, GND                    | DevKitC 3V3, GND                                                   |
 | PN532 SDA, SCL                    | GPIO21, GPIO22                                                     |
 | Previous, Play/Pause, Next groups | GPIO25, GPIO26, GPIO27 respectively, closing to GND                |
 | Cassette seated                   | GPIO33 with internal pull-up, one normally open shoe switch to GND |
 
-Verify polarity and 5 V before connecting the controller. Use only the designated
-supply. Other voltages can share the plug shape. Unplug the adapter before USB
-programming. Espressif specifies mutually exclusive power sources. Check the
-3.3 V rail and regulator temperature with the reader polling and Wi-Fi active.
+Power the board through USB alone.
+For programming, move the supply end of the data cable to the computer.
+Leave the 5V pin disconnected and never feed a second supply into 3V3.
+Check the 3.3 V rail and regulator temperature with the reader polling and Wi-Fi active.
 No mains voltage enters the case.
 
 The [ESPHome configuration](../sundae.yaml) and [cassette gate](../cassette_gate.h) expose Cassette seated, Cassette UID and the three keys.
@@ -464,7 +465,8 @@ after any change to the material or spring geometry.
   stays restrained after servicing and that the other two keys still work.
 - Push an upside-down cassette down firmly at each stop.
   Reject a stop that bends, whitens or cracks, and a cassette that sinks past it.
-  Plug the supply in and out 50 times and check that the jack, its fork and the well floor stay put.
+- With power disconnected, mark the jacket at the rear exit and observe the slack at the board during pull and twist tests.
+  Reject any slip, loss of slack, socket movement or jacket damage.
 - Test drops, twisting, compression, cord pulls, socket rotation, sliding and
   tipping on the intended surface. Check all seams, screw covers, printed
   details, label, film, nose clamp, tag containment and wiring after abuse. Check for pinching

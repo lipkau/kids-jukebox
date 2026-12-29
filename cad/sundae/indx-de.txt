@@ -93,11 +93,12 @@ aus demselben Paket verwenden. Unter der Bodenwanne liegen vier 1,2 mm
 tiefe Mulden für selbstklebende Gummistreifen. Sie müssen flach drucken
 und rundum geschlossen sein. Ihre 16 mm breiten Decken sind Brücken.
 Durchhängende oder lose Fäden verwerfen.
-Die Bodenwanne hat in der Mitte hinten oben eine offene Kerbe für das
-USB-C-Kabel des ESP32, verstärkt von zwei Türmen auf der Innenseite; die
-Deckel-Nase (Werkzeug 2) schließt sie von oben und klemmt das Kabel - es
-ist zugleich die dauerhafte Stromversorgung. Den Deckel deshalb
-zweifarbig drucken.
+Die Kerbe hinten in der Bodenwanne führt das Stromkabel des ESP32.
+Die Deckelnase (Werkzeug 2) schließt die Kerbe von oben.
+Den Deckel deshalb zweifarbig drucken.
+Für das DevKitC V4 ein Micro-USB-Datenkabel verwenden.
+Der 4,6-mm-Durchlass hält ein 4-mm-Kabel bei Zug nicht fest.
+Bis zur Prüfung der Kabelführung und einer separaten Zugentlastung nur auf dem Prüfstand verwenden.
 
 Startwerte für den Probedruck
   100 % Maßstab, 0,20 mm Schichthöhe ab der ersten Schicht, vier Perimeter,

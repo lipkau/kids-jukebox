@@ -22,8 +22,7 @@ from sundae.player import mat_recesses
 from sundae.printing import PAUSE_FILE, export_3mf, snap_stl_zeros
 from sundae.shapes import pin
 
-# Parts meant to deform where they meet: the jack's crush ribs. The
-# cassette's detent cams run in a clearance groove - a detent, not a press fit.
+# The cassette detent cams run in a clearance groove.
 PRESS_FITS = []
 # Designed interference per press-fit pair.
 PRESS_FIT_MAX = {}
@@ -505,7 +504,7 @@ def test_noses_slope_at_45(parts):
 
 
 def test_cover_exports_two_volumes_with_the_nose_on_tool_2(tmp_path, parts):
-    """The cover carries its USB-C nose as a second volume in the tray colour."""
+    """The cover carries its USB cable guide as a second volume in the tray colour."""
     export_part(parts["cover"], "cover", tmp_path / "cover.stl", tmp_path / "cover.step", tmp_path)
     with ZipFile(tmp_path / "cover.3mf") as archive:
         config = ET.fromstring(archive.read("Metadata/Slic3r_PE_model.config"))
@@ -602,6 +601,9 @@ def test_usb_cable_drops_into_the_notch_and_is_trapped_by_the_nose(parts):
     assert overlap(cable, parts["tray"]) < 1e-5
     nose = player.usb_nose(d)
     assert overlap(cable, nose) < 1e-5
+    # The guide captures the cable vertically but leaves the jacket free to slide.
+    for guide in (parts["tray"], nose):
+        assert cable.distance_to(guide) == pytest.approx(0.3, abs=1e-5)
     # The seated nose and the tray wall do not interfere.
     assert overlap(nose, parts["tray"]) < 1e-5
     # The slot above the channel is open to the wall top: the cable drops in.
@@ -654,7 +656,7 @@ def test_cover_ribs_clear_solder_rows(parts):
             assert overlap(bearing, parts["cover"]) == pytest.approx(bearing.volume)
 
 
-def test_boards_and_jack_are_trapped(parts):
+def test_boards_are_trapped(parts):
     d = SIZE
     for name, keeper in (("reader", "floor"), ("controller", "cover")):
         assert overlap(Pos(0, 0, 0.4) * parts[name], parts[keeper]) > 0.1
