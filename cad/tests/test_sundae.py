@@ -509,13 +509,13 @@ def test_cover_ribs_tie_the_back_skirt_to_the_lid(parts):
     y_in = d.depth / 2 - d.wall
     top = d.height - d.skin
     for s in (-1, 1):
-        x = s * (d.usb_slot_w / 2 + d.usb_rib_w / 2)
+        x = s * (d.usb_nose_w / 2 - d.usb_rib_w / 2)
         from sundae.player import usb_cable_z
 
         base = usb_cable_z(d)
         y_low = y_in - 0.2 - (d.usb_rib_proud - 0.2) / 2
-        core = Pos(x, y_in - d.usb_rib_proud / 2, (d.split + 1 + top) / 2) * Box(
-            d.usb_rib_w - 1.0, d.usb_rib_proud - 1.0, top - d.split - 2
+        core = Pos(x, y_in - 0.55, (d.split + 1 + top) / 2) * Box(
+            d.usb_rib_w - 1.0, 1.0, top - d.split - 2
         )
         assert overlap(core, parts["cover"]) > core.volume - 1e-6
         # The run alongside the nose: inboard band, clear of the tray tower.
