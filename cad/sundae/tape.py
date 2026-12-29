@@ -157,8 +157,9 @@ def floor(d: Deck):
     # the slab, tapering to zero towards the free end. In print orientation
     # the guides point up, so the gussets shrink upwards as asked.
     slab = base - d.shoe - d.trench_gap
+    rail_end = seat.plate_z(d) + 0.2
     for sx in (-1, 1):
-        tri = Polygon((sx * 11.2, slab), (sx * 14.7, slab), (sx * 11.2, slab - 9.3), align=None)
+        tri = Polygon((sx * 11.2, slab), (sx * 14.7, slab), (sx * 11.2, rail_end), align=None)
         a += Pos(0, d.contact_y - 3, 0) * extrude(Plane.XZ * tri, 6)
     gap = d.shoe_clear
 
