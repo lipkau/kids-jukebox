@@ -180,7 +180,13 @@ def floor(d: Deck):
     )
     a -= trench
     # Window for the cap column: the column peeks through it with 0.3 per side.
-    a -= pin(0, d.contact_y, d.trench_z - d.liner_floor - 1, d.button_d + 4.6, d.liner_floor + 2)
+    a -= pin(
+        0,
+        d.contact_y,
+        d.trench_z - d.liner_floor - 1,
+        d.button_d + 6.0,
+        d.liner_floor + 2,
+    )
 
     for keeper in seat.guide(d):
         a += keeper

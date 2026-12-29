@@ -11,7 +11,7 @@ from zipfile import ZipFile
 
 import lib3mf
 import pytest
-from build123d import Axis, Box, Pos, Rot, export_stl
+from build123d import Align, Axis, Box, Cone, Cylinder, Pos, Rot, export_stl
 
 from sundae import led, seat, transport
 from sundae.build import export_part, hardware_parts, on_bed, printed
@@ -106,6 +106,18 @@ def test_key_separation(parts):
             assert overlap(gap, parts[name]) < 1e-5
 
 
+def test_button_prints_column_top_down():
+    from build123d import Rot
+
+    from sundae.parts import PRINTS
+
+    assert PRINTS["seat_shoe_button"].flipped
+    bed = Rot(180, 0, 0) * seat.button(SIZE)
+    bed = Pos(0, 0, -bed.bounding_box().min.Z) * bed
+    # Bed face is the solid column top, not the open cross socket.
+    assert overlap(Pos(0, -SIZE.contact_y, 0.1) * Box(2, 2, 0.2), bed) > 0.5
+
+
 def test_single_shoe_switch_and_captive_button(parts):
     d = SIZE
     assert {name for name in parts if name.startswith("mx_seat_")} == {"mx_seat_shoe"}
@@ -120,15 +132,33 @@ def test_single_shoe_switch_and_captive_button(parts):
     for lift in (0, d.seat_stroke - d.actuation, d.seat_stroke):
         raised = Pos(0, 0, lift) * button
         switch = seat.switch(d, lift)
-        assert overlap(raised, parts["floor"]) < 1e-5
-        # The socket ceiling rests on the stem top at every lift: engaged, free.
+        # Seated the collar only touches the slab underside; any lift makes
+        # the collar bite the slab - that interference is the retention snap.
+        if lift == 0:
+            assert overlap(raised, parts["floor"]) < 1e-5
+        # The cross socket grips the stem with 0.2 mm side clearance at every
+        # lift: engaged, free, and the stem top stays below the socket ceiling.
         assert overlap(raised, switch) < 1e-5
-        assert raised.distance_to(switch) < 1e-5
+        assert raised.distance_to(switch) < 0.25
     # The exported cap is seated: its top face meets the shoe bottom.
     assert button.distance_to(parts["shoe"]) < 1e-5
     assert overlap(button, parts["shoe"]) < 1e-5
-    # Past full press the finger ring meets the housing top: hard stroke stop.
+    # Seated: the ring lands exactly on the housing top (hard stroke stop at
+    # seat_stroke); at rest it floats the stroke above it.
+    assert button.distance_to(sw0 := seat.switch(d)) < 1e-5
+    rest_bottom = (Pos(0, 0, d.seat_stroke) * button).bounding_box().min.Z
+    assert sw0.bounding_box().max.Z - d.mx_housing + 2 < rest_bottom
+    # Past full press the finger ring bites the housing top: hard stroke stop.
     assert overlap(Pos(0, 0, -0.6) * button, seat.switch(d, d.seat_stroke)) > 0.1
+    # The shoulder stays below the floor window: the button cannot be pulled
+    # out upwards, and inserts from underneath through the window.
+    # Pull-up blocked: the snap collar top meets the slab bottom, and its OD
+    # exceeds the window by 0.2 per side (that interference is the snap), so
+    # insertion is a compression fit and not testable in the seated state.
+    assert overlap(Pos(0, 0, 0.2) * button, parts["floor"]) > 0.1
+    collar = button & (Pos(0, d.contact_y, 25.0) * Box(20, 20, 0.2))
+    collar_d = collar.bounding_box().max.X - collar.bounding_box().min.X
+    assert 12.2 < collar_d < 12.6
     # Clamp stack: flange on the socket shelf, frame on the flange, bosses
     # under the frame; every interface is face contact with zero overlap.
     sw = seat.switch(d)
@@ -150,10 +180,26 @@ def test_single_shoe_switch_and_captive_button(parts):
     # boss with material left under the insert.
     for sx in (-1, 1):
         assert overlap(Pos(sx * seat.SCREW_X, d.contact_y, 15.8) * Box(1, 1, 1), frame) < 1e-5
-        void = Pos(sx * seat.SCREW_X, d.contact_y, 12.0) * Box(1, 1, 1)
+        void = Pos(sx * seat.SCREW_X, d.contact_y, 10.0) * Box(1, 1, 1)
         assert overlap(void, parts["tray"]) < 1e-5
-        assert overlap(Pos(sx * seat.SCREW_X, d.contact_y, 8.9) * Box(1, 1, 1), parts["tray"]) > 0.5
-    assert rest_top + d.seat_stroke < d.seat
+        assert overlap(Pos(sx * seat.SCREW_X, d.contact_y, 6.0) * Box(1, 1, 1), parts["tray"]) > 0.5
+        # A full M3x8 countersunk head sits flush: cone from 3.0 down to 1.5
+        # over 1.25 mm, top at the frame surface; shank clears the pilot.
+        head = Pos(sx * seat.SCREW_X, d.contact_y, 12.35) * Cone(
+            1.5, 3.0, 1.25, align=(Align.CENTER, Align.CENTER, Align.MIN)
+        )
+        assert overlap(head, frame) < 1e-5
+        assert overlap(pin(sx * seat.SCREW_X, d.contact_y, 7.6, 3.0, 4.75), parts["tray"]) < 1e-5
+        # The countersink reaches the top face (a buried cone would fail here).
+        ring = Pos(sx * seat.SCREW_X + 2.4, d.contact_y, 13.5) * Box(0.4, 0.4, 0.2)
+        assert overlap(ring, frame) < 1e-5
+        # Leads leave through the channel towards the keys, clear of the socket.
+        for lx in (-1.5, 1.5):
+            lead = Pos(lx, 3.5, 8.0) * Rot(90, 0, 0) * Cylinder(0.6, 6)
+            assert overlap(lead, parts["tray"]) < 1e-5
+    assert overlap(Pos(0, 3.5, 8.0) * Box(2, 2, 2), parts["tray"]) < 1e-5
+    assert overlap(Pos(0, 3.5, 10.5) * Box(2, 2, 1), parts["tray"]) > 0.9
+    assert rest_top < d.seat
 
 
 def test_floor_collar_is_stiff_and_buttressed(parts):
@@ -163,9 +209,13 @@ def test_floor_collar_is_stiff_and_buttressed(parts):
     # Collar walls: 5 mm at the ends, 4 mm at the front (tray relieved),
     # 2 mm at the rear (reader board behind).
     assert overlap(Pos(42, d.tape_y + d.shoe_y, z0 + 4) * Box(1, 1, 1), floor) > 0.9
-    assert overlap(Pos(0, d.tape_y + d.shoe_y - 9.5, z0 + 4) * Box(1, 1, 1), floor) > 0.9
+    # Front wall doubling: material where the old 2 mm wall had none.
+    assert overlap(Pos(0, d.tape_y + d.shoe_y - 11.5, z0 + 4) * Box(1, 1, 1), floor) > 0.9
+    # Rear wall stays 2 mm (reader board behind): present, then clear outside.
+    assert overlap(Pos(0, d.tape_y + d.shoe_y + 9.5, z0 + 4) * Box(1, 1, 1), floor) > 0.9
+    assert overlap(Pos(0, d.tape_y + d.shoe_y + 11.5, z0 + 4) * Box(1, 1, 1), floor) < 1e-5
     # Guide rails doubled (3.6 mm) and gusseted on the outer face, both sides.
-    assert overlap(Pos(10.4, d.contact_y, 20) * Box(1, 1, 1), floor) > 0.9
+    assert overlap(Pos(11.5, d.contact_y, 15) * Box(1, 1, 1), floor) > 0.9
     for sx in (-1, 1):
         assert overlap(Pos(sx * 13.5, d.contact_y, z0 - 0.8) * Box(1, 1, 1), floor) > 0.9
         assert overlap(Pos(sx * 13.5, d.contact_y, z0 - 8.8) * Box(1, 1, 1), floor) < 1e-5

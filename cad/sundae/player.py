@@ -152,6 +152,8 @@ def tray(d: Deck):
     for post in _cassette_stops(d):
         part += post
     part += seat.socket(d)
+    for cut in seat.lead_pockets(d):
+        part -= cut
     # Relief pockets so the doubled collar front clears the well wall.
     for sx in (-1, 1):
         part -= pad(sx * 39, d.tape_y + d.shoe_y - 12.3, 25.4, 11, 1.2, 0.1, 9.8)

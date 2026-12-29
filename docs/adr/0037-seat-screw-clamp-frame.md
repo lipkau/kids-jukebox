@@ -20,8 +20,11 @@ countersunk screws pull it onto the bosses. The floor guides rise to
 plate_z + 2.8 to clear the frame and double as its pop-out stop.
 
 Service: the screws are reached from above with the floor lifted off; the
-switch then drops out downwards into the open well. No glue, no snap fit
-that creeps in PETG.
+frame lifts off and the switch comes out upwards - its 15.6 mm flange is
+wider than the 14.1 mm bore and the tray closes the bottom, so it cannot
+drop downwards. The soldered leads leave through the lead channel cut
+towards the keys and are freed there before the switch is lifted out.
+No glue, no snap fit that creeps in PETG.
 
 ## Alternatives
 

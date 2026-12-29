@@ -187,8 +187,11 @@ class Deck:
     # Plug-on cap: cross-socket clearance on the stem, socket depth and the
     # gap between the finger ring and the housing top at full press.
     socket_clear: float = 0.2
-    socket_depth: float = 1.0
-    cap_gap: float = 0.4
+    socket_depth: float = 1.8
+    cap_gap: float = 0.0
+    # Drops the seat switch below the deck slab so a snap skirt can sit in
+    # the gap and retain the button under the slab (review PR #13).
+    seat_drop: float = 3.0
     button_flange: float = 1.6
     seat_stroke: float = 2.2
     trench_gap: float = 0.4

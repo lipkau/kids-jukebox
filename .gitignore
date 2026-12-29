@@ -7,3 +7,6 @@ secrets.yaml
 
 .worktrees/
 .superpowers/
+cad/out/
+cad/out2/
+cad/out3/
