@@ -148,6 +148,7 @@ def _rib_profile(inner: float, proud: float, z_lo: float, z_hi: float, wedge_at:
     """Rib cross-section in the y-z plane: proud band against the skirt with a
     45-degree wedge at the free end ("lo" or "hi"), so FFF needs no support."""
     if wedge_at == "hi":
+        # Free end tapers out on a 45-degree ramp (lower end in print).
         pts = [
             (inner + 0.3, z_lo),
             (inner + 0.3, z_hi),
@@ -156,10 +157,13 @@ def _rib_profile(inner: float, proud: float, z_lo: float, z_hi: float, wedge_at:
             (inner - proud, z_lo),
         ]
     else:
+        # Runs straight through: in print the blue stub stands on the red
+        # stub below it (same footprint), so it needs no wedge and finishes
+        # flush with its red counterpart at the seam.
         pts = [
             (inner + 0.2, z_lo),
             (inner + 0.2, z_hi),
-            (inner - proud, z_hi - proud),
+            (inner - proud, z_hi),
             (inner - proud, z_lo),
         ]
     return Polygon(*pts, align=None)
