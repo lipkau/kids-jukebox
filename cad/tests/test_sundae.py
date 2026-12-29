@@ -11,7 +11,7 @@ from zipfile import ZipFile
 
 import lib3mf
 import pytest
-from build123d import Align, Axis, Box, Cone, Cylinder, Pos, Rot, export_stl
+from build123d import Align, Axis, Box, Cone, Cylinder, Plane, Pos, Rot, export_stl, section
 
 from sundae import led, player, seat, transport
 from sundae.build import export_part, hardware_parts, on_bed, printed
@@ -786,3 +786,29 @@ def test_shell_screw_passes_the_insert_and_stops_short(parts):
         # At least 2 mm of cover stays closed above each blind end.
         cap = pin(x, y, d.split + d.pilot_depth + 0.1, d.pilot, 2)
         assert overlap(cap, parts["cover"]) == pytest.approx(cap.volume)
+
+
+def test_cable_inlet_is_rounded_for_the_leads():
+    """The lead inlet gets fully round ends so the bundle bends gently."""
+    d = SIZE
+    inlet = transport._wire_path(d)[0]
+    r = d.wire_slot / 2
+    lo = inlet.bounding_box().min.Z
+    hi = inlet.bounding_box().max.Z
+    face = section(inlet, section_by=Plane.XY.offset((lo + hi) / 2))
+    # Stadium along the 4.5 mm side: straight band plus two half discs.
+    expected = (d.wire_width - 2 * r) * d.wire_slot + 3.141592653589793 * r * r
+    assert face.area == pytest.approx(expected, abs=1e-6)
+
+
+def test_inlet_flares_into_a_bellmouth_at_the_deck_top():
+    """The top opening flares trumpet-like so the leads bend around a smooth radius."""
+    d = SIZE
+    inlet = transport._wire_path(d)[0]
+    r = d.wire_slot / 2
+    top = d.key_bottom - d.travel
+    mid = (inlet.bounding_box().min.Z + top - r) / 2
+    a_mid = section(inlet, section_by=Plane.XY.offset(mid)).area
+    a_flare = section(inlet, section_by=Plane.XY.offset(top - 0.1)).area
+    assert a_flare > a_mid + 1.0
+    assert top < inlet.bounding_box().max.Z  # the cut stays open through the surface
