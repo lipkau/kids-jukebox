@@ -27,7 +27,7 @@ PRINTS = {
     "next": Print("#FBB633", (1, 2)),
     "cassette": Print("#EF5035", (3, 6)),
     "shoe": Print("#292B2B", (6,)),
-    "seat_shoe_plate": Print("#E1B059", (1,)),
+    "seat_frame": Print("#E1B059", (1,)),
     "seat_shoe_button": Print("#FBB633", (1,)),
     "floor": Print("#14434A", (2,), flipped=True),
     "key_deck": Print("#66B9B0", (2,)),

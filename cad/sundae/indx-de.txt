@@ -21,7 +21,7 @@ neu zuordnen. Vor dem Druck die Vorschau nach Werkzeug prüfen.
 
 1 · Prusament PETG Mango Yellow
     Kappen für Zurück und Weiter
-    seat_shoe_plate und seat_shoe_button für die Kassettenerkennung
+    seat_frame und seat_shoe_button für die Kassettenerkennung
     https://www.prusa3d.com/de/produkt/prusament-petg-mango-yellow-1kg/
 
 2 · Prusament PETG Ocean Blue
@@ -95,11 +95,15 @@ Durchhängende oder lose Fäden verwerfen.
 Startwerte für den Probedruck
   100 % Maßstab, 0,20 mm Schichthöhe ab der ersten Schicht, vier Perimeter,
   fünf geschlossene Schichten oben und unten. Für die großen PETG-Teile
-  zunächst 20 % Infill testen, key_deck und seat_shoe_plate massiv drucken.
+  zunächst 20 % Infill testen, key_deck und seat_frame massiv drucken.
   seat_shoe_button massiv mit der flachen Säulenoberseite nach unten drucken
-  (die Kreuzbuchse zeigt nach oben). Das Sichtfenster in der Auflage prüfen:
-  die Säule schaut mit 0,3 mm Spiel pro Seite hindurch. Einen MX-Schalter für
-  den Schuh zwischen GPIO33 und GND schalten. Rückstellung und Halt prüfen.
+  (die Kreuzbuchse zeigt nach oben). Den MX-Schalter zwischen Sockel (Tray)
+  und seat_frame klemmen: der Flansch sitzt auf der Sockel-Auflage, der
+  Rahmen presst ihn von oben; zwei M3x8 Senkkopfschrauben greifen in
+  Gewindeeinsätze (4,0 x 5,7 mm) in den Sockel-Bohrungen. Das Sichtfenster in
+  der Auflage prüfen: die Säule schaut mit 0,3 mm Spiel pro Seite hindurch.
+  Einen MX-Schalter für den Schuh zwischen GPIO33 und GND schalten.
+  Rückstellung und Halt prüfen.
   Kassettenschacht-Einsatz separat in TPU 95A mit passendem
   Flex-Profil. Er bleibt austauschbar. Größtes Teil 196 × 166 mm.
   Lange Brücken in der Vorschau prüfen, vor allem bei cover, cassette

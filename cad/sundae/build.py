@@ -29,7 +29,7 @@ def printed(d: Deck):
         "cover": player.cover(d),
         "surround": tape.surround(d),
         "floor": tape.floor(d),
-        "seat_shoe_plate": seat.plate(d),
+        "seat_frame": seat.frame(d),
         "seat_shoe_button": seat.button(d),
         "cassette": tape.cassette(d),
         "shoe": Pos(0, d.tape_y + d.shoe_y, d.seat - d.shoe) * tape.shoe_part(d),

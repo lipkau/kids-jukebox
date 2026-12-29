@@ -110,7 +110,7 @@ def test_single_shoe_switch_and_captive_button(parts):
     d = SIZE
     assert {name for name in parts if name.startswith("mx_seat_")} == {"mx_seat_shoe"}
     button = parts["seat_shoe_button"]
-    plate = parts["seat_shoe_plate"]
+    frame = parts["seat_frame"]
     shoe_bottom = d.seat - d.shoe
     rest_top = shoe_bottom + d.seat_stroke
     # The exported cap is the seated state; the stem spring holds it one
@@ -129,13 +129,30 @@ def test_single_shoe_switch_and_captive_button(parts):
     assert overlap(button, parts["shoe"]) < 1e-5
     # Past full press the finger ring meets the housing top: hard stroke stop.
     assert overlap(Pos(0, 0, -0.6) * button, seat.switch(d, d.seat_stroke)) > 0.1
-    assert overlap(Pos(0, 0, -0.2) * plate, parts["tray"]) > 1
-    assert overlap(Pos(0, 0, 0.4) * plate, parts["floor"]) > 1
-    for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-        assert overlap(Pos(dx * 0.6, dy * 0.6, 0) * plate, parts["tray"]) > 0.1
-    # The switch is laterally captive in the plate ring wall.
+    # Clamp stack: flange on the socket shelf, frame on the flange, bosses
+    # under the frame; every interface is face contact with zero overlap.
+    sw = seat.switch(d)
+    assert overlap(sw, parts["tray"]) < 1e-5
+    assert sw.distance_to(parts["tray"]) < 1e-5
+    assert overlap(sw, frame) < 1e-5
+    assert sw.distance_to(frame) < 1e-5
+    assert overlap(frame, parts["tray"]) < 1e-5
+    assert frame.distance_to(parts["tray"]) < 1e-5
+    assert overlap(frame, parts["floor"]) < 1e-5
+    # Pressing the frame binds it on the shelf; lifting it is resisted by the
+    # screws, and the guides stop it from popping out past the frame top.
+    assert overlap(Pos(0, 0, -0.2) * frame, sw) > 0.1
+    assert overlap(Pos(0, 0, 0.4) * frame, parts["floor"]) > 0.1
+    # The switch is laterally captive in the socket bore.
     for dx, dy in ((0.4, 0), (-0.4, 0), (0, 0.4), (0, -0.4)):
-        assert overlap(Pos(dx, dy, 0) * seat.switch(d, d.seat_stroke), plate) > 0.1
+        assert overlap(Pos(dx, dy, 0) * seat.switch(d, d.seat_stroke), parts["tray"]) > 0.1
+    # Screw geometry: countersink clear through the frame; pilot void in the
+    # boss with material left under the insert.
+    for sx in (-1, 1):
+        assert overlap(Pos(sx * seat.SCREW_X, d.contact_y, 15.8) * Box(1, 1, 1), frame) < 1e-5
+        void = Pos(sx * seat.SCREW_X, d.contact_y, 12.0) * Box(1, 1, 1)
+        assert overlap(void, parts["tray"]) < 1e-5
+        assert overlap(Pos(sx * seat.SCREW_X, d.contact_y, 8.9) * Box(1, 1, 1), parts["tray"]) > 0.5
     assert rest_top + d.seat_stroke < d.seat
 
 
