@@ -1,6 +1,6 @@
-"""Mechanical envelopes for headerless boards and a trapped rear jack. All in mm."""
+"""Mechanical envelopes for headerless boards and board supports. All in mm."""
 
-from build123d import Box, Pos, Rot, chamfer
+from build123d import Box, Pos, chamfer
 
 from .dims import Deck
 from .shapes import level, pad, pin
@@ -61,83 +61,23 @@ def reader_support(d: Deck):
     for x, y in d.reader_holes:
         # Brace the tall pedestal against the adjacent floor support. Leave
         # room for the downward-facing chips, solder joints and lead exit.
-        shoulder = d.reader_z - 6.4
+        # The board bears on the pedestal top; an M3 heat-set insert pressed
+        # in from above takes the screw, so the locating peg is gone. The
+        # pedestal is 2 mm taller than before to bury the insert fully.
+        shoulder = d.reader_z - 8.4
         base = pad(x, y, d.floor, 15, 15, 4, shoulder - d.floor)
         tip, cy, _ = min(d.pier_ends, key=lambda p: (p[0] - x) ** 2 + (p[1] - y) ** 2)
         web = pad((x + tip) / 2, cy, d.floor, abs(tip - x) + 6, 4.8, 1, shoulder - d.floor - 4)
-        top = d.reader_z + d.board + 0.2
-        peg = pin(x, y, d.reader_z, d.reader_pin_d, top - d.reader_z)
-        yield (
+        post = (
             chamfer(level(base, shoulder), 3.2)
             + web
             + pin(x, y, shoulder, 7.2, d.reader_z - shoulder)
-            + chamfer(level(peg, top), 0.3)
         )
-
-
-def _axial(d, y, dia, length):
-    return Pos(0, y, d.jack_z) * Rot(-90, 0, 0) * pin(0, 0, 0, dia, length)
-
-
-def jack_face(d):
-    return d.depth / 2 - d.jack_length + 0.5
-
-
-def _fork_front(d):
-    return jack_face(d) - d.jack_collar - 0.3
-
-
-def jack_support(d: Deck, part):
-    seat = jack_face(d)
-    part += pad(0, (seat + d.depth / 2) / 2, d.floor, 18, d.depth / 2 - seat, 1, d.split - d.floor)
-    part -= _axial(d, seat - 1, d.jack_thread + 0.4, d.jack_length + 2)
-    # Two posts back the fork, so plugging in never bends it away from the floor.
-    # Leave them a little more room than the floor's own locating tabs.
-    y = _fork_front(d) - 8 - d.floor_clearance - 0.05 - 2
-    for side in (-1, 1):
-        part += pad(side * 8.5, y, d.floor, 6, 4, 1, 16)
-    return part
-
-
-def jack_fork(d: Deck):
-    """Hangs from the well floor and drops over the body behind the jack's collar."""
-    back = _fork_front(d)
-    under = d.seat - d.liner_floor
-    a = pad(0, back - 4, d.fork_tip, 24, 8, 2, under - d.fork_tip + 0.5)
-    a -= Pos(0, back - 4, d.jack_z - 5) * Box(d.jack_body + 0.4, 10, 10)
-    a -= _axial(d, back - 9, d.jack_body + 0.4, 10)
-    # Crush ribs take up the 0.3 mm drop-in clearance as the floor is pressed down,
-    # so the jack needs no shim or glue. Three bear on the back of the collar and
-    # four pinch the body against turning.
-    rib = 0.8
-    for x, z, h in ((-4.9, d.jack_z - 2, 4), (4.9, d.jack_z - 2, 4), (0, d.jack_z + 4.5, 0.8)):
-        a += Pos(x, back + 0.2, z + h / 2) * Box(rib, 0.45, h)
-    for x in (-1, 1):
-        for y in (back - 2, back - 6):
-            a += Pos(x * (d.jack_body / 2 + 0.05), y, d.jack_z - 2) * Box(0.3, rib, 4)
-    return a
-
-
-def jack(d: Deck):
-    """PJ-005A, with space for the entire P1J barrel inside the contact housing."""
-    seat = jack_face(d)
-    entry = seat + d.jack_length
-    jack = _axial(d, seat, d.jack_thread, d.jack_length)
-    jack += _axial(d, seat - d.jack_collar, d.jack_shoulder, d.jack_collar)
-    jack += _axial(d, seat - 10, d.jack_body, 10 - d.jack_collar)
-    jack -= _axial(d, entry - d.insertion, d.jack_mouth, d.insertion + 1)
-    jack += _axial(d, entry - d.insertion - 0.1, d.jack_pin, d.insertion - 0.4)
-    for dz in (-3.7, 0, 3.7):
-        jack += Pos(0, seat - 12.75, d.jack_z + dz) * Box(3, 5.5, 0.5)
-    return jack
-
-
-def plug(d: Deck):
-    end = jack_face(d) + d.jack_length - d.insertion
-    barrel = _axial(d, end, 5.5, d.plug_length)
-    barrel -= _axial(d, end - 1, 2.1, d.plug_length + 2)
-    grip = _axial(d, end + d.plug_length, 12, 23)
-    return barrel + grip + _axial(d, end + d.plug_length + 23, 6, 12)
+        # Insert seat flush with the pedestal top; the pilot void runs down
+        # to the tip of the M3x16 screw so the screw never bottoms out.
+        tip = d.reader_z + d.board - d.reader_screw_len
+        post -= pin(x, y, tip, 4.0, d.reader_z + 0.2 - tip)
+        yield post
 
 
 def grip_mats(d: Deck):

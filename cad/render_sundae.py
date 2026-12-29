@@ -164,11 +164,10 @@ def shoot(view, angle, elevation, span, target, ratio):
         obj.hide_render = False
 
 
-parts["plug"].hide_render = True
 shoot("loaded", 22, 51, 288, (0, -4, 20), 1.23)
 
 # Look straight down with the cassette removed so both slot openings are visible.
-for name in tape | {"plug"}:
+for name in tape:
     parts[name].hide_render = True
 parts["seat_shoe_button"].location.z = SIZE.seat_stroke * 0.01
 shoot("springs", 0, 89.99, 150, (0, 24, 46), 1.28)

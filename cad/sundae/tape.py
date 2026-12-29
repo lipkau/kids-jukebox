@@ -18,7 +18,6 @@ from build123d import (
 
 from . import seat
 from .dims import Deck
-from .hardware import jack_fork
 from .player import mouth
 from .shapes import level, pad, pin
 
@@ -141,9 +140,28 @@ def floor(d: Deck):
     base = d.seat - d.liner_floor
     a = Pos(0, 0, base) * extrude(mouth(d, d.border + d.flange), d.liner_floor)
     y = d.tape_y + d.shoe_y
+    # Collar walls doubled where the assembly allows: ends 2.5 -> 5, front
+    # 2 -> 4 (the tray well wall gets a matching relief pocket). The rear
+    # wall stays 2: the reader board sits 0.5 behind it and cannot move.
     a += pad(
-        0, y, base - d.shoe - d.trench_gap, d.shoe_w + 6, d.shoe_d + 5, 4, d.shoe + d.trench_gap
+        0,
+        y - 1.0,
+        base - d.shoe - d.trench_gap,
+        d.shoe_w + 11,
+        d.shoe_d + 7,
+        4,
+        d.shoe + d.trench_gap,
     )
+    # Buttress gussets on the outer face of each hanging guide rail: full at
+    # the slab, tapering to zero towards the free end. In print orientation
+    # the guides point up, so the gussets shrink upwards as asked.
+    slab = base - d.shoe - d.trench_gap
+    rail_end = seat.plate_z(d) + 2.8
+    for sx in (-1, 1):
+        tri = Polygon((sx * 11.2, slab), (sx * 14.7, slab), (sx * 11.2, rail_end), align=None)
+        # both=True: the polygon winding flips with sx, and with it the extrude
+        # direction; a symmetric extrude keeps both gussets centred on the rail.
+        a += Pos(0, d.contact_y, 0) * extrude(Plane.XZ * tri, 3, both=True)
     gap = d.shoe_clear
 
     def opening(z, extra):
@@ -160,7 +178,15 @@ def floor(d: Deck):
         ruled=True,
     )
     a -= trench
-    a -= pin(0, d.contact_y, d.trench_z - d.liner_floor - 1, d.button_d + 0.6, d.liner_floor + 2)
+    # Window for the cap column: the column peeks through it with 0.3 per side.
+    a -= pin(
+        0,
+        d.contact_y,
+        d.trench_z - d.liner_floor - 1,
+        d.button_d + 6.0,
+        d.liner_floor + 2,
+    )
+
     for keeper in seat.guide(d):
         a += keeper
     # Four short L-shaped fences register the floor even with the cassette removed.
@@ -193,7 +219,7 @@ def floor(d: Deck):
             1.6,
             d.liner_floor + 2,
         )
-    return a + jack_fork(d)
+    return a.clean()
 
 
 def _guide(d, offset, length):

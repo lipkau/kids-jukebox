@@ -1,7 +1,10 @@
 """Case, drop pocket and keys. Shapes stay in assembly coordinates."""
 
 from build123d import (
+    Box,
     Circle,
+    Cylinder,
+    Plane,
     Polygon,
     Pos,
     RectangleRounded,
@@ -15,7 +18,7 @@ from build123d import (
 
 from . import seat
 from .dims import Deck
-from .hardware import esp_ribs, esp_support, jack_support, reader_support
+from .hardware import esp_ribs, esp_support, reader_support
 from .shapes import level, pad, pin
 from .transport import connector_cradle, connectors, plinth
 
@@ -29,7 +32,7 @@ def _shell(d, upper):
     outer = chamfer(level(outer, face), bevel)
     outer = fillet(level(outer, face), 1.6)
     outer = fillet(level(outer, face + (-bevel if upper else bevel)), 5.0)
-    outer = fillet(level(outer, d.split), 0.7)
+    # Seam edges stay square: tray top and cover skirt sit flat on each other.
     a, b = (start - 1, end - d.skin) if upper else (d.floor, end + 1)
     w = d.wall
     shell = outer - pad(0, 0, a, d.width - 2 * w, d.depth - 2 * w, d.corner - w, b - a)
@@ -75,7 +78,7 @@ def _cap(d, x, offset, z, height):
 
 
 def cover(d: Deck):
-    part = _shell(d, True)
+    part = _shell(d, True) - usb_nose(d, top=d.split)
     underside = d.height - d.skin
     part -= Pos(0, 0, underside - 1) * extrude(mouth(d, d.border + d.liner_gap), d.skin + 2)
     for x in d.keys.values():
@@ -100,15 +103,36 @@ def cover(d: Deck):
     part = fillet(edges, 0.6)
     for rib in esp_ribs(d):
         part += rib
+    part += cover_ribs(d)
     return part
 
 
 def _register(d, length, side):
     width = 3.2
-    inside = d.seam_clearance + width
-    # Overlap the wall by 1 mm. Its outside edge stays clear of the seam round.
-    backing = pad(side * (1 - inside) / 2, 0, d.floor, inside + 1, length, 0.8, d.split - d.floor)
-    tab = pad(-side * (d.seam_clearance + width / 2), 0, d.split, width, length, 0.8, d.rim)
+    # The backing below the seam starts at the tab's inner face - the six
+    # noses read as one column from floor to rim - and runs into the wall so
+    # the two stay fused.
+    backing_w = width + d.wall - 0.18
+    backing = pad(
+        -side * (d.seam_clearance + width / 2) + side * 0.18 + side * (backing_w - width) / 2,
+        0,
+        d.floor,
+        backing_w,
+        length,
+        0.8,
+        d.split - d.floor,
+    )
+    # 0.18 outward: the tab outer face sits 0.1 mm clear of the cover skirt
+    # inner face (was 0.28, too wobbly to guide the cover).
+    tab = pad(
+        -side * (d.seam_clearance + width / 2) + side * 0.18,
+        0,
+        d.split,
+        width,
+        length,
+        0.8,
+        d.rim,
+    )
     return backing + chamfer(level(tab, d.split + d.rim), 0.6)
 
 
@@ -122,8 +146,124 @@ def _cassette_stops(d):
         yield chamfer(level(tip, top), 0.9) + pad(x, y, d.floor, 11, 11, 2, shoulder - d.floor)
 
 
+def usb_cable_z(d: Deck) -> float:
+    """Centre height of the ESP devkit's USB-C socket."""
+    return d.esp_z + d.board + 1.5
+
+
+def usb_channel(d: Deck):
+    """Round cable channel through the back wall, centred on the socket axis."""
+    y = d.depth / 2 - d.wall / 2
+    return Pos(d.usb_x, y, usb_cable_z(d)) * Rot(90, 0, 0) * Cylinder(d.usb_chan_d / 2, d.wall + 4)
+
+
+def usb_notch(d: Deck):
+    """Open-top slot in the back tray wall; the round channel seats the cable."""
+    y = d.depth / 2 - d.wall / 2
+    seat = usb_cable_z(d)
+    return Pos(d.usb_x, y, seat + 10) * Box(d.usb_slot_w, d.wall + 2, 20) + usb_channel(d)
+
+
+def _rib_profile(inner: float, proud: float, z_lo: float, z_hi: float, wedge_at: str):
+    """Rib cross-section in the y-z plane: proud band against the skirt with a
+    45-degree wedge at the free end ("lo" or "hi"), so FFF needs no support."""
+    if wedge_at == "hi":
+        # Free end tapers out on a 45-degree ramp (lower end in print).
+        pts = [
+            (inner + 0.3, z_lo),
+            (inner + 0.3, z_hi),
+            (inner, z_hi),
+            (inner - proud, z_hi - proud),
+            (inner - proud, z_lo),
+        ]
+    else:
+        # Runs straight through: in print the blue stub stands on the red
+        # stub below it (same footprint), so it needs no wedge and finishes
+        # flush with its red counterpart at the seam.
+        pts = [
+            (inner + 0.2, z_lo),
+            (inner + 0.2, z_hi),
+            (inner - proud, z_hi),
+            (inner - proud, z_lo),
+        ]
+    return Polygon(*pts, align=None)
+
+
+def cover_ribs(d: Deck):
+    """Upper buttress stubs on the inner face of the cover's back skirt,
+    behind the nose edges, from the seam up to mid-skirt: they tie the skirt
+    wall back toward the lid. The free end (lower in print orientation)
+    grows out of the skirt wall on a 45-degree wedge; the 0.3 mm band at the
+    skirt inner face fuses the stub into the body volume."""
+    inner = d.depth / 2 - d.wall
+    base = usb_cable_z(d)
+    stub_top = base + 13.0
+    ribs = None
+    for s in (-1, 1):
+        x = s * (d.usb_nose_w / 2 - d.usb_rib_w / 2)
+        rib = Pos(x, 0, 0) * extrude(
+            Plane.YZ * _rib_profile(inner, d.usb_rib_proud, d.split, stub_top, "hi"),
+            amount=d.usb_rib_w / 2,
+            both=True,
+        )
+        ribs = rib if ribs is None else ribs + rib
+    return ribs
+
+
+def nose_stubs(d: Deck):
+    """Lower buttress stubs in the nose volume (tool 2): behind the nose
+    edges, from the nose bottom up to the seam, merged with the nose into one
+    blue object so the clamp load passes from nose into stub. The stub runs
+    straight through and finishes flush with its red counterpart at the
+    seam; in print it stands on the red stub below, so no wedge is needed."""
+    inner = d.depth / 2 - d.wall
+    base = usb_cable_z(d)
+    ribs = None
+    for s in (-1, 1):
+        x = s * (d.usb_nose_w / 2 - d.usb_rib_w / 2)
+        rib = Pos(x, 0, 0) * extrude(
+            Plane.YZ * _rib_profile(inner, d.usb_rib_proud, base, d.split, "lo"),
+            amount=d.usb_rib_w / 2,
+            both=True,
+        )
+        ribs = rib if ribs is None else ribs + rib
+    return ribs
+
+
+def usb_towers(d: Deck):
+    """Two stiffening towers on the inner face of the back wall, outboard of
+    the cover rib columns, from floor to seam: they back the pierced wall
+    against the cable clamp and any pull on it."""
+    y = d.depth / 2 - d.wall - d.usb_rib_proud / 2 + 0.25
+    z = (d.floor + d.split) / 2
+    towers = None
+    for s in (-1, 1):
+        box = Pos(s * (d.usb_slot_w / 2 + d.usb_rib_w * 1.5 + 0.4), y, z) * Box(
+            d.usb_rib_w, d.usb_rib_proud + 0.5, d.split - d.floor
+        )
+        towers = box if towers is None else towers + box
+    return towers
+
+
+def usb_nose(d: Deck, top: float | None = None):
+    """Cover skirt segment that closes the notch from above and traps the cable.
+
+    Flush with the tray wall band at the notch (no proud faces), half a
+    millimetre narrower than the slot so it seats with clearance, and its
+    lower edge exactly on the channel axis so the two half-rounds meet.
+    """
+    y0, y1 = d.depth / 2 - d.wall, d.depth / 2
+    bottom = usb_cable_z(d)
+    # The nose ends exactly at the seam: one colour change there, no overlap
+    # with the body volume.
+    top = d.split if top is None else top
+    return Pos(d.usb_x, (y0 + y1) / 2, (bottom + top) / 2) * Box(
+        d.usb_nose_w, y1 - y0, top - bottom
+    ) - usb_channel(d)
+
+
 def tray(d: Deck):
-    part = jack_support(d, _shell(d, False)) + esp_support(d)
+    part = _shell(d, False) + esp_support(d) - usb_notch(d) + usb_towers(d)
     for post in reader_support(d):
         part += post
     # The ledge is continuous with the wall below the seam. Only the short
@@ -151,8 +291,12 @@ def tray(d: Deck):
         part += connector_cradle(d, x, y)
     for post in _cassette_stops(d):
         part += post
-    for rail in seat.support(d):
-        part += rail
+    part += seat.socket(d)
+    for cut in seat.lead_pockets(d):
+        part -= cut
+    # Relief pockets so the doubled collar front clears the well wall.
+    for sx in (-1, 1):
+        part -= pad(sx * 39, d.tape_y + d.shoe_y - 12.3, 25.4, 11, 1.2, 0.1, 9.8)
     return part.cut(*mat_recesses(d))
 
 

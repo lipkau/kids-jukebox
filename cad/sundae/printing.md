@@ -6,7 +6,7 @@ profiles at 100% scale. There is no embedded G-code or profile. `cassette` store
 
 Start with a 0.4 mm nozzle, 0.2 mm layers including the first, four walls and five top and bottom layers.
 Allow 196 × 166 mm plus any skirt or brim. Print each file once in the material named by its folder.
-The tray fits PN532 boards with 3 mm and 5 mm holes. Check the 27.8 × 25.2 mm mounting centres on the actual board.
+The reader board is fixed with two M3×16 screws from above into M3 heat-set inserts in the braced pedestals; the pilot void runs down to the screw tip so the screw never bottoms out; drill two of its holes to Ø3.4 mm. Check the 27.8 × 25.2 mm mounting centres on the actual board.
 
 The optional Play/Pause LED trial ships in this package under `Lichtprobe/`:
 one cap (light window under the symbols) for the three-LED moving strip,
@@ -49,12 +49,26 @@ The suggested Prusament colour and amount for every part are in the guide's
 
 ## Mounts and flexible parts
 
-- Print `seat_shoe_button` flange down and `seat_shoe_plate` flat in solid PETG.
-  Check the 17 mm bridge and the plunger hole in the floor.
-  The flange must stay captive under the floor and the button must return freely.
+- Print `seat_shoe_button` column-top down (the cross socket opens upward) and
+  `seat_frame` flat in solid PETG. The cap's cross socket grips the MX stem on
+  four faces so it cannot cock. The switch is clamped between the tray socket
+  shelf and the frame: two M3x8 countersunk screws pull the frame onto heat-set
+  inserts (4.0 x 5.7 mm) in the socket bosses, flange against shelf. Check that
+  the column peeks through the floor window with 0.3 mm per side and returns
+  freely. No glue anywhere in this stack.
 - Print `key_deck` flat back down in solid PETG and keep its twelve square holes clear.
   They take snap-in **CHERRY MX2A-11NN** switches. No crossbars, glue or Omron sockets.
   The small channel underneath is for the optional Play light and needs no support.
+- The back tray wall carries an open-top slot with a round cable channel at its
+  centre, backed by two reinforcement towers outboard of the rib stubs; the
+  cover's nose (tool 2) closes the channel from above and, together with the
+  two lower buttress stubs behind the nose edges, forms one blue object that
+  ends exactly at the seam - a single colour change there; the two upper
+  stubs (tool 4) run from the seam up to mid-skirt and tie the skirt wall
+  back toward the lid. The blue stubs run straight through and finish flush
+  with their red counterparts at the seam (in print the blue stands on the
+  red stub below); the red stubs' free end tapers on a 45-degree wedge, no
+  support. Print the cover with both colours.
 - Check the six tray tongues at the case seam, both braced reader supports, the two cassette stops at the front of the well and the floor bridges.
   Check that the fork on the well floor and the two ribs inside the cover are solid and straight.
   Keep supports out of enclosed spaces and moving fits.

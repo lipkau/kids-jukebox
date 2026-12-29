@@ -29,7 +29,7 @@ def printed(d: Deck):
         "cover": player.cover(d),
         "surround": tape.surround(d),
         "floor": tape.floor(d),
-        "seat_shoe_plate": seat.plate(d),
+        "seat_frame": seat.frame(d),
         "seat_shoe_button": seat.button(d),
         "cassette": tape.cassette(d),
         "shoe": Pos(0, d.tape_y + d.shoe_y, d.seat - d.shoe) * tape.shoe_part(d),
@@ -51,8 +51,6 @@ def hardware_parts(d: Deck):
     items = {
         "controller": hardware.controller(d),
         "reader": hardware.reader(d),
-        "jack": hardware.jack(d),
-        "plug": hardware.plug(d),
         **tape.label_parts(d),
         "mx_seat_shoe": seat.switch(d),
     }
@@ -92,6 +90,12 @@ def _volumes(name):
         contrast = "#FFEFCF" if name == "play_pause" else "#153644"
         cap, mark = player.key_layers(SIZE, SIZE.keys[name])
         return ([cap], [mark]), (COLOURS[name], contrast), ("Cap", "Symbol")
+    if name == "cover":
+        return (
+            ([player.cover(SIZE)], [player.usb_nose(SIZE) + player.nose_stubs(SIZE)]),
+            (COLOURS[name], FILAMENTS[2][1]),
+            ("Cover", "Nose"),
+        )
     lower, upper, noses = tape.cassette_layers(SIZE)
     return (
         (

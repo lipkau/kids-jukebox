@@ -1,5 +1,6 @@
 # ADR 0025 · Print or source every part
 
+Partly superseded by [ADR 0040](0040-no-jack-usb-at-the-back-wall-centre.md): the sourced jack and its bridge are gone.
 Status: Concept B prototype, 2026-12-24. Extends [ADR 0017](0017-sundae-service.md)
 and [ADR 0023](0023-sundae-cassette-joint.md).
 [ADR 0029](0029-sundae-strip-route.md) supersedes the stationary LED trial.

@@ -11,9 +11,9 @@ from zipfile import ZipFile
 
 import lib3mf
 import pytest
-from build123d import Axis, Box, Pos, Rot, export_stl
+from build123d import Align, Axis, Box, Cone, Cylinder, Plane, Pos, Rot, export_stl, section
 
-from sundae import led, seat, transport
+from sundae import led, player, seat, transport
 from sundae.build import export_part, hardware_parts, on_bed, printed
 from sundae.dims import SIZE
 from sundae.hardware import reader
@@ -24,13 +24,9 @@ from sundae.shapes import pin
 
 # Parts meant to deform where they meet: the jack's crush ribs. The
 # cassette's detent cams run in a clearance groove - a detent, not a press fit.
-PRESS_FITS = [
-    {"jack", "floor"},
-]
+PRESS_FITS = []
 # Designed interference per press-fit pair.
-PRESS_FIT_MAX = {
-    frozenset({"jack", "floor"}): 5,
-}
+PRESS_FIT_MAX = {}
 
 
 @pytest.fixture(scope="module")
@@ -106,25 +102,121 @@ def test_key_separation(parts):
             assert overlap(gap, parts[name]) < 1e-5
 
 
+def test_button_prints_column_top_down():
+    from build123d import Rot
+
+    from sundae.parts import PRINTS
+
+    assert PRINTS["seat_shoe_button"].flipped
+    bed = Rot(180, 0, 0) * seat.button(SIZE)
+    bed = Pos(0, 0, -bed.bounding_box().min.Z) * bed
+    # Bed face is the solid column top, not the open cross socket.
+    assert overlap(Pos(0, -SIZE.contact_y, 0.1) * Box(2, 2, 0.2), bed) > 0.5
+
+
 def test_single_shoe_switch_and_captive_button(parts):
     d = SIZE
     assert {name for name in parts if name.startswith("mx_seat_")} == {"mx_seat_shoe"}
     button = parts["seat_shoe_button"]
-    plate = parts["seat_shoe_plate"]
-    assert button.distance_to(parts["shoe"]) < 1e-5
+    frame = parts["seat_frame"]
+    shoe_bottom = d.seat - d.shoe
+    rest_top = shoe_bottom + d.seat_stroke
+    # The exported cap is the seated state; the stem spring holds it one
+    # stroke higher at rest (see the lift loop below).
+    assert pytest.approx(shoe_bottom) == button.bounding_box().max.Z
     assert d.actuation < d.seat_stroke < d.mx_rest - d.mx_housing
     for lift in (0, d.seat_stroke - d.actuation, d.seat_stroke):
         raised = Pos(0, 0, lift) * button
         switch = seat.switch(d, lift)
-        assert overlap(raised, parts["floor"]) < 1e-5
+        # Seated the collar only touches the slab underside; any lift makes
+        # the collar bite the slab - that interference is the retention snap.
+        if lift == 0:
+            assert overlap(raised, parts["floor"]) < 1e-5
+        # The cross socket grips the stem with 0.2 mm side clearance at every
+        # lift: engaged, free, and the stem top stays below the socket ceiling.
         assert overlap(raised, switch) < 1e-5
-        assert raised.distance_to(switch) < 1e-5
-    assert overlap(Pos(0, 0, d.seat_stroke + 0.2) * button, parts["floor"]) > 1
-    assert overlap(Pos(0, 0, -0.2) * plate, parts["tray"]) > 1
-    assert overlap(Pos(0, 0, 0.4) * plate, parts["floor"]) > 1
-    for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-        assert overlap(Pos(dx * 0.6, dy * 0.6, 0) * plate, parts["tray"]) > 0.1
-    assert button.bounding_box().max.Z + d.seat_stroke < d.seat
+        assert raised.distance_to(switch) < 0.25
+    # The exported cap is seated: its top face meets the shoe bottom.
+    assert button.distance_to(parts["shoe"]) < 1e-5
+    assert overlap(button, parts["shoe"]) < 1e-5
+    # Seated: the ring lands exactly on the housing top (hard stroke stop at
+    # seat_stroke); at rest it floats the stroke above it.
+    assert button.distance_to(sw0 := seat.switch(d)) < 1e-5
+    rest_bottom = (Pos(0, 0, d.seat_stroke) * button).bounding_box().min.Z
+    assert sw0.bounding_box().max.Z - d.mx_housing + 2 < rest_bottom
+    # Past full press the finger ring bites the housing top: hard stroke stop.
+    assert overlap(Pos(0, 0, -0.6) * button, seat.switch(d, d.seat_stroke)) > 0.1
+    # The shoulder stays below the floor window: the button cannot be pulled
+    # out upwards, and inserts from underneath through the window.
+    # Pull-up blocked: the snap collar top meets the slab bottom, and its OD
+    # exceeds the window by 0.2 per side (that interference is the snap), so
+    # insertion is a compression fit and not testable in the seated state.
+    assert overlap(Pos(0, 0, 0.2) * button, parts["floor"]) > 0.1
+    collar = button & (Pos(0, d.contact_y, 25.0) * Box(20, 20, 0.2))
+    collar_d = collar.bounding_box().max.X - collar.bounding_box().min.X
+    assert 12.2 < collar_d < 12.6
+    # Clamp stack: flange on the socket shelf, frame on the flange, bosses
+    # under the frame; every interface is face contact with zero overlap.
+    sw = seat.switch(d)
+    assert overlap(sw, parts["tray"]) < 1e-5
+    assert sw.distance_to(parts["tray"]) < 1e-5
+    assert overlap(sw, frame) < 1e-5
+    assert sw.distance_to(frame) < 1e-5
+    assert overlap(frame, parts["tray"]) < 1e-5
+    assert frame.distance_to(parts["tray"]) < 1e-5
+    assert overlap(frame, parts["floor"]) < 1e-5
+    # Pressing the frame binds it on the shelf; lifting it is resisted by the
+    # screws, and the guides stop it from popping out past the frame top.
+    assert overlap(Pos(0, 0, -0.2) * frame, sw) > 0.1
+    assert overlap(Pos(0, 0, 0.4) * frame, parts["floor"]) > 0.1
+    # The switch is laterally captive in the socket bore.
+    for dx, dy in ((0.4, 0), (-0.4, 0), (0, 0.4), (0, -0.4)):
+        assert overlap(Pos(dx, dy, 0) * seat.switch(d, d.seat_stroke), parts["tray"]) > 0.1
+    # Screw geometry: countersink clear through the frame; pilot void in the
+    # boss with material left under the insert.
+    for sx in (-1, 1):
+        assert overlap(Pos(sx * seat.SCREW_X, d.contact_y, 15.8) * Box(1, 1, 1), frame) < 1e-5
+        void = Pos(sx * seat.SCREW_X, d.contact_y, 10.0) * Box(1, 1, 1)
+        assert overlap(void, parts["tray"]) < 1e-5
+        assert overlap(Pos(sx * seat.SCREW_X, d.contact_y, 6.0) * Box(1, 1, 1), parts["tray"]) > 0.5
+        # A full M3x8 countersunk head sits flush: cone from 3.0 down to 1.5
+        # over 1.25 mm, top at the frame surface; shank clears the pilot.
+        head = Pos(sx * seat.SCREW_X, d.contact_y, 12.35) * Cone(
+            1.5, 3.0, 1.25, align=(Align.CENTER, Align.CENTER, Align.MIN)
+        )
+        assert overlap(head, frame) < 1e-5
+        assert overlap(pin(sx * seat.SCREW_X, d.contact_y, 7.6, 3.0, 4.75), parts["tray"]) < 1e-5
+        # The countersink reaches the top face (a buried cone would fail here).
+        ring = Pos(sx * seat.SCREW_X + 2.4, d.contact_y, 13.5) * Box(0.4, 0.4, 0.2)
+        assert overlap(ring, frame) < 1e-5
+        # Leads leave through the channel towards the keys, clear of the socket.
+        for lx in (-1.5, 1.5):
+            lead = Pos(lx, 3.5, 8.0) * Rot(90, 0, 0) * Cylinder(0.6, 6)
+            assert overlap(lead, parts["tray"]) < 1e-5
+    assert overlap(Pos(0, 3.5, 8.0) * Box(2, 2, 2), parts["tray"]) < 1e-5
+    assert overlap(Pos(0, 3.5, 10.5) * Box(2, 2, 1), parts["tray"]) > 0.9
+    assert rest_top < d.seat
+
+
+def test_floor_collar_is_stiff_and_buttressed(parts):
+    d = SIZE
+    floor = parts["floor"]
+    z0 = d.seat - d.liner_floor - d.shoe - d.trench_gap
+    # Collar walls: 5 mm at the ends, 4 mm at the front (tray relieved),
+    # 2 mm at the rear (reader board behind).
+    assert overlap(Pos(42, d.tape_y + d.shoe_y, z0 + 4) * Box(1, 1, 1), floor) > 0.9
+    # Front wall doubling: material where the old 2 mm wall had none.
+    assert overlap(Pos(0, d.tape_y + d.shoe_y - 11.5, z0 + 4) * Box(1, 1, 1), floor) > 0.9
+    # Rear wall stays 2 mm (reader board behind): present, then clear outside.
+    assert overlap(Pos(0, d.tape_y + d.shoe_y + 9.5, z0 + 4) * Box(1, 1, 1), floor) > 0.9
+    assert overlap(Pos(0, d.tape_y + d.shoe_y + 11.5, z0 + 4) * Box(1, 1, 1), floor) < 1e-5
+    # Guide rails doubled (3.6 mm) and gusseted on the outer face, both sides.
+    assert overlap(Pos(11.5, d.contact_y, 15) * Box(1, 1, 1), floor) > 0.9
+    for sx in (-1, 1):
+        assert overlap(Pos(sx * 13.5, d.contact_y, z0 - 0.8) * Box(1, 1, 1), floor) > 0.9
+        assert overlap(Pos(sx * 13.5, d.contact_y, z0 - 8.8) * Box(1, 1, 1), floor) < 1e-5
+        # centred on the rail: nothing beyond its y extent
+        assert overlap(Pos(sx * 13.5, d.contact_y + 8, z0 - 0.8) * Box(1, 1, 1), floor) < 1e-5
 
 
 def test_shoe_lead_in_and_straight_guides(parts):
@@ -243,14 +335,52 @@ def test_registration_tongues_are_backed_by_the_case(parts):
             assert overlap(probe, parts["tray"]) == pytest.approx(probe.volume)
 
 
+def test_guide_noses_hold_the_cover_with_tenth_clearance(parts):
+    """The six registration noses above the seam guide the cover skirt inner
+    face with 0.1 mm per side instead of the old 0.28 mm wobble."""
+    d = SIZE
+    tray, cover = parts["tray"], parts["cover"]
+    z = d.split + 1.0
+    for x, y, sx, sy in (
+        (94.69, 0, 1, 0),
+        (-94.69, 0, -1, 0),
+        (53, 79.70, 0, 1),
+        (-53, 79.70, 0, 1),
+        (53, -79.70, 0, -1),
+        (-53, -79.70, 0, -1),
+    ):
+        inner = Pos(x - sx * 0.07, y - sy * 0.07, z) * Box(0.06, 0.06, 1.0)
+        assert overlap(inner, tray) == pytest.approx(inner.volume)
+        gap = Pos(x + sx * 0.045, y + sy * 0.045, z) * Box(0.06, 0.06, 1.0)
+        assert overlap(gap, tray) == pytest.approx(0)
+        assert overlap(gap, cover) == pytest.approx(0)
+        outer = Pos(x + sx * 0.15, y + sy * 0.15, z) * Box(0.06, 0.06, 1.0)
+        assert overlap(outer, cover) == pytest.approx(outer.volume)
+
+
+def test_reader_pedestals_take_an_m3_insert(parts):
+    """The pedestal top is a flush seat for a heat-set insert, open upwards."""
+    d = SIZE
+    for x, y in d.reader_holes:
+        bore = Pos(x, y, d.reader_z - 3.0) * Box(2.8, 2.8, 0.4)
+        assert overlap(bore, parts["tray"]) == pytest.approx(0)
+        wall = Pos(x + 2.6, y, d.reader_z - 3.0) * Box(0.6, 0.6, 0.4)
+        assert overlap(wall, parts["tray"]) == pytest.approx(wall.volume)
+        tip = d.reader_z + d.board - d.reader_screw_len
+        void = Pos(x, y, tip + 0.6) * Box(2.8, 2.8, 0.4)
+        assert overlap(void, parts["tray"]) == pytest.approx(0)
+        floor_of_bore = Pos(x, y, tip - 0.6) * Box(2.8, 2.8, 0.4)
+        assert overlap(floor_of_bore, parts["tray"]) == pytest.approx(floor_of_bore.volume)
+
+
 def test_reader_pedestals_are_braced(parts):
     d = SIZE
     for x, y in d.reader_holes:
         side = 1 if x > 0 else -1
         # A broad foot under the shoulder and a continuous web into the nearest pier.
-        base = Pos(x, y, d.floor + 7) * Box(12, 12, 14)
+        base = Pos(x, y, d.floor + 4) * Box(12, 12, 10)
         brace_y = min(d.pier_ends, key=lambda p: abs(p[1] - y))[1]
-        web = Pos(side * 22, brace_y, d.floor + 7) * Box(14, 3, 14)
+        web = Pos(side * 22, brace_y, d.floor + 4) * Box(14, 3, 10)
         for probe in (base, web):
             assert overlap(probe, parts["tray"]) == pytest.approx(probe.volume)
 
@@ -374,6 +504,117 @@ def test_noses_slope_at_45(parts):
         assert len(ramps) == 1, "each nose needs one 45-degree ramp"
 
 
+def test_cover_exports_two_volumes_with_the_nose_on_tool_2(tmp_path, parts):
+    """The cover carries its USB-C nose as a second volume in the tray colour."""
+    export_part(parts["cover"], "cover", tmp_path / "cover.stl", tmp_path / "cover.step", tmp_path)
+    with ZipFile(tmp_path / "cover.3mf") as archive:
+        config = ET.fromstring(archive.read("Metadata/Slic3r_PE_model.config"))
+    extruders = [
+        v.find("metadata[@key='extruder']").get("value") for v in config.findall("object/volume")
+    ]
+    assert extruders == [str(tool) for tool in PRINTS["cover"].tools] == ["4", "2"]
+
+
+def test_seam_edges_are_square_and_the_back_wall_is_closed(parts):
+    d = SIZE
+    y = d.depth / 2 - d.wall / 2
+    # Square tray top rim: material reaches the outer face right up to the seam.
+    col = Pos(30, d.depth / 2 - 0.15, d.split) * Box(0.3, 0.3, 2)
+    assert d.split - 0.1 < (col & parts["tray"]).bounding_box().max.Z
+    # Square cover skirt edge: it starts exactly at the seam, no round-over.
+    col = Pos(30, d.depth / 2 - 0.15, d.split) * Box(0.3, 0.3, 2)
+    assert d.split + 0.1 > (col & parts["cover"]).bounding_box().min.Z
+    # The back-wall centre is solid wall now: the jack window is gone.
+    for x in (-6, 6):
+        probe = Pos(x, y, 14) * Box(2, d.wall - 0.4, 2)
+        assert overlap(probe, parts["tray"]) > probe.volume - 1e-6
+
+
+def test_cover_ribs_back_the_blue_nose(parts):
+    d = SIZE
+    y_in = d.depth / 2 - d.wall
+    from sundae.player import nose_stubs, usb_cable_z, usb_nose
+
+    base = usb_cable_z(d)
+    proud = d.usb_rib_proud
+    stub_top = base + 13.0
+    blue = usb_nose(d) + nose_stubs(d)
+    # Nose plus lower stubs are one merged blue object ending at the seam.
+    assert len(blue.solids()) == 1
+    assert abs(blue.bounding_box().max.Z - d.split) < 1e-6
+    # The body volume stops at the seam too: one colour change, no overlap.
+    assert overlap(blue, parts["cover"]) < 1e-6
+    for s in (-1, 1):
+        x = s * (d.usb_nose_w / 2 - d.usb_rib_w / 2)
+        # Lower stub solid behind the nose edge, merged with the nose.
+        core = Pos(x, y_in - proud / 2, (base + 1 + d.split - proud - 1) / 2) * Box(
+            d.usb_rib_w - 1.0, proud - 1.0, d.split - proud - base - 2
+        )
+        assert overlap(core, blue) > core.volume - 1e-6
+        # Straight through, flush with the red counterpart at the seam:
+        # no wedge, the stub keeps full section right up to the seam.
+        low = Pos(x, y_in - proud + 0.2, d.split - 0.3) * Box(2, 0.3, 0.3)
+        high = Pos(x, y_in - proud + 0.2, d.split - proud - 0.3) * Box(2, 0.3, 0.3)
+        assert overlap(low, blue) > 0.9 * low.volume
+        assert overlap(high, blue) > 0.9 * high.volume
+        # Upper stub on the body: solid from the seam up, wedge at its free end.
+        upper = Pos(x, y_in - proud / 2 + 0.15, (d.split + 1 + stub_top - proud - 1) / 2) * Box(
+            d.usb_rib_w - 1.0, proud - 1.0, stub_top - proud - d.split - 2
+        )
+        assert overlap(upper, parts["cover"]) > upper.volume - 1e-6
+        low = Pos(x, y_in - proud + 0.2, stub_top - 0.3) * Box(2, 0.3, 0.3)
+        high = Pos(x, y_in - proud + 0.2, stub_top - proud - 0.3) * Box(2, 0.3, 0.3)
+        assert overlap(low, parts["cover"]) < overlap(high, parts["cover"])
+        # The surround tab band stays clear.
+        tab = Pos(x, y_in - 1.3, 38) * Box(2, 0.6, 4)
+        assert overlap(tab, parts["cover"]) < 1e-6
+
+
+def test_reinforcement_towers_flank_the_usb_notch(parts):
+    d = SIZE
+    y_in = d.depth / 2 - d.wall
+    for s in (-1, 1):
+        x = s * (d.usb_slot_w / 2 + d.usb_rib_w * 1.5 + 0.4)
+        # Solid tower across the whole pierced-wall height.
+        core = Pos(x, y_in - d.usb_rib_proud / 2, (d.floor + d.split) / 2) * Box(
+            d.usb_rib_w - 1.0, d.usb_rib_proud - 1.0, d.split - d.floor - 2
+        )
+        assert overlap(core, parts["tray"]) > core.volume - 1e-6
+        # The cavity side of the tower stays clear.
+        gap = Pos(x, y_in - d.usb_rib_proud - 0.6, 15) * Box(2, 0.6, 4)
+        assert overlap(gap, parts["tray"]) < 1e-6
+    # Towers do not invade the cable channel or the nose.
+    cable = (
+        Pos(d.usb_x, d.depth / 2 - d.wall / 2, player.usb_cable_z(d))
+        * Rot(90, 0, 0)
+        * Cylinder(2.0, 12)
+    )
+    assert overlap(cable, parts["tray"]) < 1e-5
+    assert overlap(player.usb_nose(d), parts["tray"]) < 1e-5
+
+
+def test_usb_cable_drops_into_the_notch_and_is_trapped_by_the_nose(parts):
+    d = SIZE
+    y = d.depth / 2 - d.wall / 2
+    zc = player.usb_cable_z(d)
+    cable = Pos(d.usb_x, y, zc) * Rot(90, 0, 0) * Cylinder(2.0, 12)
+    # The round channel is clear through the wall for the seated cable.
+    assert overlap(cable, parts["tray"]) < 1e-5
+    nose = player.usb_nose(d)
+    assert overlap(cable, nose) < 1e-5
+    # The seated nose and the tray wall do not interfere.
+    assert overlap(nose, parts["tray"]) < 1e-5
+    # The slot above the channel is open to the wall top: the cable drops in.
+    slot = Pos(d.usb_x, y, zc + 3.4) * Box(d.usb_slot_w - 1.0, d.wall + 2, 3)
+    assert overlap(slot, parts["tray"]) < 1e-5
+    # The nose closes the channel from above; the cable cannot lift past it.
+    assert overlap(Pos(0, 0, 0.5) * cable, nose) > 0.05
+    # And the tray channel seat catches a drop.
+    assert overlap(Pos(0, 0, -0.5) * cable, parts["tray"]) > 0.05
+    # The nose is part of the cover solid, fused into the skirt.
+    assert len(nose.solids()) == 1 and len((parts["cover"] + nose).solids()) == 1
+
+
 @pytest.mark.parametrize(("name", "last_open"), [("cassette", 3.0)])
 def test_3mf_stores_the_insert_pause(tmp_path, parts, name, last_open):
     # The real export path: two volumes plus the sticker pause.
@@ -419,18 +660,20 @@ def test_boards_and_jack_are_trapped(parts):
         assert overlap(Pos(0, 0, 0.4) * parts[name], parts[keeper]) > 0.1
         assert overlap(Pos(0, 0, -0.4) * parts[name], parts["tray"]) > 0.1
         for x, y in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-            assert overlap(Pos(1.4 * x, 1.4 * y, 0) * parts[name], parts["tray"]) > 0.01
+            if name == "reader":
+                # The screw shank, not the tray, centres the board: beyond the
+                # play the board hole bites the shank.
+                for hx, hy in d.reader_holes:
+                    shank = pin(hx, hy, d.reader_z, 3.0, d.board)
+                    assert overlap(Pos(1.4 * x, 1.4 * y, 0) * parts[name], shank) > 0.01
+            else:
+                assert overlap(Pos(1.4 * x, 1.4 * y, 0) * parts[name], parts["tray"]) > 0.01
     tag = parts["sticker"].bounding_box()
     assert tag.max.Z - parts["reader"].bounding_box().max.Z <= 5.61
     assert (
         abs(tag.center().Y - parts["reader"].bounding_box().center().Y) + d.sticker_d / 2
         < d.reader_d / 2
     )
-    assert d.plug_length - 0.5 > d.insertion
-    assert overlap(Pos(0, 0.3, 0) * parts["jack"], parts["tray"]) > 1
-    assert overlap(Pos(0, -0.6, 0) * parts["jack"], parts["floor"]) > 1
-    # The tray backs the fork, so plugging in cannot bend it away from the floor.
-    assert overlap(Pos(0, -0.45, 0) * parts["floor"], parts["tray"]) > 1
 
 
 def test_tilted_press_reaches_a_switch_before_overload():
@@ -499,11 +742,12 @@ def test_inverted_print_has_exactly_shared_stl_edges(tmp_path, parts, name):
     assert all((b, a) in edges for a, b in edges)
 
 
-@pytest.mark.parametrize("hole", [3, 5])
+@pytest.mark.parametrize("hole", [3.4, 5])
 def test_one_tray_holds_either_reader_board(parts, hole):
     d = replace(SIZE, reader_hole_d=hole)
     board = reader(d)
-    play = (hole - d.reader_pin_d) / 2
+    # The M3 screw shank centres the board in its hole; play is the radial slack.
+    play = (hole - 3.0) / 2
     centre = Pos(0, d.reader_y, 0)
     twist = math.degrees(play / math.hypot(13.9, 12.6))
     # Anywhere within its play the board is free, stays on its posts and stays trapped.
@@ -522,9 +766,8 @@ def test_one_tray_holds_either_reader_board(parts, hole):
         assert overlap(moved, parts["floor"]) < 1e-5
         assert overlap(Pos(0, 0, -0.4) * moved, parts["tray"]) > 0.1
         assert overlap(Pos(0, 0, 0.4) * moved, parts["floor"]) > 0.1
-        if x or y:
-            further = Pos(x * (play + 0.1), y * (play + 0.1), 0) * board
-            assert overlap(further, parts["tray"]) > 0.01
+        # Beyond the play the screw shank (not the tray) takes over the
+        # centring, so no tray interference is expected there any more.
 
 
 def test_press_fits_bite_without_binding(parts):
@@ -543,3 +786,29 @@ def test_shell_screw_passes_the_insert_and_stops_short(parts):
         # At least 2 mm of cover stays closed above each blind end.
         cap = pin(x, y, d.split + d.pilot_depth + 0.1, d.pilot, 2)
         assert overlap(cap, parts["cover"]) == pytest.approx(cap.volume)
+
+
+def test_cable_inlet_is_rounded_for_the_leads():
+    """The lead inlet gets fully round ends so the bundle bends gently."""
+    d = SIZE
+    inlet = transport._wire_path(d)[0]
+    r = d.wire_slot / 2
+    lo = inlet.bounding_box().min.Z
+    hi = inlet.bounding_box().max.Z
+    face = section(inlet, section_by=Plane.XY.offset((lo + hi) / 2))
+    # Stadium along the 4.5 mm side: straight band plus two half discs.
+    expected = (d.wire_width - 2 * r) * d.wire_slot + 3.141592653589793 * r * r
+    assert face.area == pytest.approx(expected, abs=1e-6)
+
+
+def test_inlet_flares_into_a_bellmouth_at_the_deck_top():
+    """The top opening flares trumpet-like so the leads bend around a smooth radius."""
+    d = SIZE
+    inlet = transport._wire_path(d)[0]
+    r = d.wire_slot / 2
+    top = d.key_bottom - d.travel
+    mid = (inlet.bounding_box().min.Z + top - r) / 2
+    a_mid = section(inlet, section_by=Plane.XY.offset(mid)).area
+    a_flare = section(inlet, section_by=Plane.XY.offset(top - 0.1)).area
+    assert a_flare > a_mid + 1.0
+    assert top < inlet.bounding_box().max.Z  # the cut stays open through the surface

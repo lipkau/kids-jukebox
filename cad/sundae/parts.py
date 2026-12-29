@@ -20,15 +20,15 @@ class Print:
 
 PRINTS = {
     "tray": Print("#12666B", (2,)),
-    "cover": Print("#FFF1D2", (4,), flipped=True),
+    "cover": Print("#FFF1D2", (4, 2), flipped=True),
     "surround": Print("#14434A", (TPU_TOOL,)),
     "previous": Print("#FBB633", (1, 2)),
     "play_pause": Print("#EF5035", (3, 4)),
     "next": Print("#FBB633", (1, 2)),
     "cassette": Print("#EF5035", (3, 6)),
     "shoe": Print("#292B2B", (6,)),
-    "seat_shoe_plate": Print("#E1B059", (1,)),
-    "seat_shoe_button": Print("#FBB633", (1,)),
+    "seat_frame": Print("#E1B059", (1,)),
+    "seat_shoe_button": Print("#FBB633", (1,), flipped=True),
     "floor": Print("#14434A", (2,), flipped=True),
     "key_deck": Print("#66B9B0", (2,)),
 }
