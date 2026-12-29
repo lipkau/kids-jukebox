@@ -335,6 +335,29 @@ def test_registration_tongues_are_backed_by_the_case(parts):
             assert overlap(probe, parts["tray"]) == pytest.approx(probe.volume)
 
 
+def test_guide_noses_hold_the_cover_with_tenth_clearance(parts):
+    """The six registration noses above the seam guide the cover skirt inner
+    face with 0.1 mm per side instead of the old 0.28 mm wobble."""
+    d = SIZE
+    tray, cover = parts["tray"], parts["cover"]
+    z = d.split + 1.0
+    for x, y, sx, sy in (
+        (94.69, 0, 1, 0),
+        (-94.69, 0, -1, 0),
+        (53, 79.70, 0, 1),
+        (-53, 79.70, 0, 1),
+        (53, -79.70, 0, -1),
+        (-53, -79.70, 0, -1),
+    ):
+        inner = Pos(x - sx * 0.07, y - sy * 0.07, z) * Box(0.06, 0.06, 1.0)
+        assert overlap(inner, tray) == pytest.approx(inner.volume)
+        gap = Pos(x + sx * 0.045, y + sy * 0.045, z) * Box(0.06, 0.06, 1.0)
+        assert overlap(gap, tray) == pytest.approx(0)
+        assert overlap(gap, cover) == pytest.approx(0)
+        outer = Pos(x + sx * 0.15, y + sy * 0.15, z) * Box(0.06, 0.06, 1.0)
+        assert overlap(outer, cover) == pytest.approx(outer.volume)
+
+
 def test_reader_pedestals_take_an_m3_insert(parts):
     """The pedestal top is a flush seat for a heat-set insert, open upwards."""
     d = SIZE
@@ -343,7 +366,10 @@ def test_reader_pedestals_take_an_m3_insert(parts):
         assert overlap(bore, parts["tray"]) == pytest.approx(0)
         wall = Pos(x + 2.6, y, d.reader_z - 3.0) * Box(0.6, 0.6, 0.4)
         assert overlap(wall, parts["tray"]) == pytest.approx(wall.volume)
-        floor_of_bore = Pos(x, y, d.reader_z - 6.4) * Box(2.8, 2.8, 0.4)
+        tip = d.reader_z + d.board - d.reader_screw_len
+        void = Pos(x, y, tip + 0.6) * Box(2.8, 2.8, 0.4)
+        assert overlap(void, parts["tray"]) == pytest.approx(0)
+        floor_of_bore = Pos(x, y, tip - 0.6) * Box(2.8, 2.8, 0.4)
         assert overlap(floor_of_bore, parts["tray"]) == pytest.approx(floor_of_bore.volume)
 
 

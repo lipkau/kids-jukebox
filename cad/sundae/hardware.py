@@ -73,7 +73,10 @@ def reader_support(d: Deck):
             + web
             + pin(x, y, shoulder, 7.2, d.reader_z - shoulder)
         )
-        post -= pin(x, y, d.reader_z - 6.0, 4.0, 6.2)  # insert seat, flush with top
+        # Insert seat flush with the pedestal top; the pilot void runs down
+        # to the tip of the M3x16 screw so the screw never bottoms out.
+        tip = d.reader_z + d.board - d.reader_screw_len
+        post -= pin(x, y, tip, 4.0, d.reader_z + 0.2 - tip)
         yield post
 
 

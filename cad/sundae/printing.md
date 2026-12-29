@@ -6,7 +6,7 @@ profiles at 100% scale. There is no embedded G-code or profile. `cassette` store
 
 Start with a 0.4 mm nozzle, 0.2 mm layers including the first, four walls and five top and bottom layers.
 Allow 196 × 166 mm plus any skirt or brim. Print each file once in the material named by its folder.
-The reader board is fixed with two M3×8 screws from above into M3 heat-set inserts in the braced pedestals; drill two of its holes to Ø3.4 mm. Check the 27.8 × 25.2 mm mounting centres on the actual board.
+The reader board is fixed with two M3×16 screws from above into M3 heat-set inserts in the braced pedestals; the pilot void runs down to the screw tip so the screw never bottoms out; drill two of its holes to Ø3.4 mm. Check the 27.8 × 25.2 mm mounting centres on the actual board.
 
 The optional Play/Pause LED trial is a separate CI download, `concept-b-led`.
 It has its own instructions and uses overlapping colour layers. The single

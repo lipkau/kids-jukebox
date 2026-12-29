@@ -112,7 +112,17 @@ def _register(d, length, side):
     inside = d.seam_clearance + width
     # Overlap the wall by 1 mm. Its outside edge stays clear of the seam round.
     backing = pad(side * (1 - inside) / 2, 0, d.floor, inside + 1, length, 0.8, d.split - d.floor)
-    tab = pad(-side * (d.seam_clearance + width / 2), 0, d.split, width, length, 0.8, d.rim)
+    # 0.18 outward: the tab outer face sits 0.1 mm clear of the cover skirt
+    # inner face (was 0.28, too wobbly to guide the cover).
+    tab = pad(
+        -side * (d.seam_clearance + width / 2) + side * 0.18,
+        0,
+        d.split,
+        width,
+        length,
+        0.8,
+        d.rim,
+    )
     return backing + chamfer(level(tab, d.split + d.rim), 0.6)
 
 

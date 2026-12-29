@@ -37,6 +37,7 @@ class Deck:
     # screw passes through the insert into this deeper blind end.
     pilot_depth: float = 15
     shell_screw: float = 30
+    reader_screw_len: float = 16.0
     # The well floor's fork reaches down past the jack body to this height.
     # Headerless ESP32-DevKitC V4. The antenna points to +Y.
     esp_x: float = 75
