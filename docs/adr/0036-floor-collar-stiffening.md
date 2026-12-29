@@ -1,4 +1,4 @@
-# ADR 0036 · Stiffened floor collar with end buttresses
+# ADR 0036 · Stiffened floor: doubled collar and guide gussets
 
 Status: Concept B bench prototype, 2026-12-29.
 Amends the floor of [0032](0032-sundae-fewer-parts.md); no earlier ADR is
@@ -6,27 +6,29 @@ superseded.
 
 ## Decision
 
-The floor collar stands 9.4 mm tall around the shoe trench and snapped-feared
-in handling at its original 2.0/2.5 mm walls. The collar walls are doubled
-where the assembly allows it: the end walls go 2.5 to 5 mm and the front wall
-2 to 4 mm, the latter by cutting a 1.2 mm relief pocket into the tray well
-wall under the collar front (the pocket leaves 2.1 mm of tray wall).
+Two thin standing features on the well floor break in handling.
 
-The rear wall stays 2 mm. The reader board sits 0.5 mm behind the original
-rear face and cannot move: its position sets the coil coupling. A doubled
-rear face would intersect the board by 1.5 mm.
+The collar around the shoe trench stands 9.4 mm tall with 2.0/2.5 mm walls.
+The collar walls are doubled where the assembly allows it: end walls 2.5 to
+5 mm and the front wall 2 to 4 mm, the latter by cutting a 1.2 mm relief
+pocket into the tray well wall under the collar front (2.1 mm of tray wall
+remain). The rear wall stays 2 mm: the reader board sits 0.5 mm behind the
+original rear face and sets the coil coupling; it cannot move.
 
-Two buttress wedges per end face (left and right of the centre) carry the
-stiffening outward: full 3 mm depth at the collar foot, tapering to zero
-0.5 mm below the collar top. The 0.5 mm keeps the wedge vertex off the
-collar/plate seam plane, where it duplicated directed edges in the STL
-tessellation.
+The two guide rails hanging from the collar slab beside the cap-column
+window were 1.8 mm thick. They are doubled to 3.6 mm and shifted outward
+from ±9.5 to ±10.4 so the switch flange (7.8 half-width) keeps 0.8 mm.
+Each guide gets a buttress gusset on its outer face: 3.5 mm deep at the
+slab, tapering to zero 9.3 mm down the rail. In print orientation the rails
+point up, so the gussets shrink upwards as requested. An earlier wedge
+variant sat on the collar end faces and tapered the wrong way in print
+orientation; it was removed.
 
 ## Alternatives
 
-- Doubling the rear wall and moving the reader board: changes the coil
-  position and with it the read range; rejected.
-- Doubling the rear wall with a local notch over the board: the notch would
-  remove the shoe's rear retention exactly where the board spans.
-- Keeping all walls at 2 mm and adding only wedges: leaves the standing
-  walls as they were, which is the complaint being fixed.
+- Doubling the rear collar wall and moving the reader board: changes the
+  coil position and with it the read range; rejected.
+- Gussets on the collar end faces (first attempt): wrong feature, and the
+  taper ran top-down in print orientation; replaced by the guide gussets.
+- Keeping the 1.8 mm guides and only gusseting: leaves a 1.8 mm standing
+  wall between the gussets, which is the complaint being fixed.

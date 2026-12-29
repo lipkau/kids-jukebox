@@ -65,7 +65,7 @@ def guide(d):
     # The inverted well floor traps each switch plate and limits outward button travel.
     z = plate_z(d) + 0.2
     under = d.trench_z - d.liner_floor
-    return [pad(x + s * 9.5, y, z, 1.8, 13, 0.4, under - z) for s in (-1, 1)]
+    return [pad(x + s * 10.4, y, z, 3.6, 13, 0.4, under - z) for s in (-1, 1)]
 
 
 def switch(d, lift=0):

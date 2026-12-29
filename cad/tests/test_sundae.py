@@ -147,9 +147,10 @@ def test_floor_collar_is_stiff_and_buttressed(parts):
     # 2 mm at the rear (reader board behind).
     assert overlap(Pos(42, d.tape_y + d.shoe_y, z0 + 4) * Box(1, 1, 1), floor) > 0.9
     assert overlap(Pos(0, d.tape_y + d.shoe_y - 9.5, z0 + 4) * Box(1, 1, 1), floor) > 0.9
-    # End-face wedges: full at the bottom, tapering to zero near the top.
-    assert overlap(Pos(46.5, d.contact_y + 6, z0 + 1) * Box(1, 1, 1), floor) > 0.9
-    assert overlap(Pos(46.5, d.contact_y + 6, z0 + 8) * Box(1, 1, 1), floor) < 1e-5
+    # Guide rails doubled (3.6 mm) and gusseted on the outer face.
+    assert overlap(Pos(10.4, d.contact_y, 20) * Box(1, 1, 1), floor) > 0.9
+    assert overlap(Pos(13.5, d.contact_y, z0 - 0.8) * Box(1, 1, 1), floor) > 0.9
+    assert overlap(Pos(13.5, d.contact_y, z0 - 8.8) * Box(1, 1, 1), floor) < 1e-5
 
 
 def test_shoe_lead_in_and_straight_guides(parts):

@@ -153,17 +153,13 @@ def floor(d: Deck):
         4,
         d.shoe + d.trench_gap,
     )
-    # End-face buttresses: two wedges per stirnseite, left and right of the
-    # centre, full depth at the bottom and tapering to zero at the top.
-    z0 = base - d.shoe - d.trench_gap
-    h = d.shoe + d.trench_gap
+    # Buttress gussets on the outer face of each hanging guide rail: full at
+    # the slab, tapering to zero towards the free end. In print orientation
+    # the guides point up, so the gussets shrink upwards as asked.
+    slab = base - d.shoe - d.trench_gap
     for sx in (-1, 1):
-        for sy in (-1, 1):
-            yw = y + sy * 6 - 2.5
-            # Stop 0.5 below the collar top: a vertex on the collar/plate
-            # seam plane duplicates directed edges in the STL tessellation.
-            tri = Polygon((sx * 43.5, z0), (sx * 47.5, z0), (sx * 43.5, z0 + h - 0.5), align=None)
-            a += Pos(0, yw + 5, 0) * extrude(Plane.XZ * tri, 5)
+        tri = Polygon((sx * 11.2, slab), (sx * 14.7, slab), (sx * 11.2, slab - 9.3), align=None)
+        a += Pos(0, d.contact_y - 3, 0) * extrude(Plane.XZ * tri, 6)
     gap = d.shoe_clear
 
     def opening(z, extra):
