@@ -199,11 +199,10 @@ def usb_nose(d: Deck, top: float | None = None):
     """
     y0, y1 = d.depth / 2 - d.wall, d.depth / 2
     bottom = usb_cable_z(d)
-    top = d.split if top is None else top
-    if top is None:
-        # 0.5 mm into the skirt: the nose volume and the body overlap across
-        # the seam and fuse into one solid; the body slot stops at the seam.
-        top = d.split + 0.5
+    # Default runs 0.5 mm into the skirt: the nose volume and the body
+    # overlap across the seam and fuse into one solid; the body slot stops
+    # at the seam.
+    top = d.split + 0.5 if top is None else top
     return Pos(d.usb_x, (y0 + y1) / 2, (bottom + top) / 2) * Box(
         d.usb_nose_w, y1 - y0, top - bottom
     ) - usb_channel(d)
