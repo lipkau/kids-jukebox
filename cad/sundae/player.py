@@ -132,14 +132,14 @@ def usb_cable_z(d: Deck) -> float:
 def usb_channel(d: Deck):
     """Round cable channel through the back wall, centred on the socket axis."""
     y = d.depth / 2 - d.wall / 2
-    return Pos(d.esp_x, y, usb_cable_z(d)) * Rot(90, 0, 0) * Cylinder(d.usb_chan_d / 2, d.wall + 4)
+    return Pos(d.usb_x, y, usb_cable_z(d)) * Rot(90, 0, 0) * Cylinder(d.usb_chan_d / 2, d.wall + 4)
 
 
 def usb_notch(d: Deck):
     """Open-top slot in the back tray wall; the round channel seats the cable."""
     y = d.depth / 2 - d.wall / 2
     seat = usb_cable_z(d)
-    return Pos(d.esp_x, y, seat + 10) * Box(d.usb_slot_w, d.wall + 2, 20) + usb_channel(d)
+    return Pos(d.usb_x, y, seat + 10) * Box(d.usb_slot_w, d.wall + 2, 20) + usb_channel(d)
 
 
 def usb_nose(d: Deck):
@@ -151,9 +151,9 @@ def usb_nose(d: Deck):
     """
     y0, y1 = d.depth / 2 - d.wall, d.depth / 2
     bottom = usb_cable_z(d)
-    top = 20.8
-    return Pos(d.esp_x, (y0 + y1) / 2, (bottom + top + 0.4) / 2) * Box(
-        d.usb_nose_w, y1 - y0, top + 0.4 - bottom
+    top = d.split
+    return Pos(d.usb_x, (y0 + y1) / 2, (bottom + top) / 2) * Box(
+        d.usb_nose_w, y1 - y0, top - bottom
     ) - usb_channel(d)
 
 

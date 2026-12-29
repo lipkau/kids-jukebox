@@ -68,6 +68,7 @@ class Deck:
     reader_shift: float = 19
     sticker_shift: float = 15
     reader_clear: float = 0.6
+    usb_x: float = 75.0  # USB socket axis; the wall centre is taken by the jack
     usb_slot_w: float = 20.4
     usb_chan_d: float = 4.6
     usb_nose_w: float = 19.6
