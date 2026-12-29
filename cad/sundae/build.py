@@ -92,7 +92,7 @@ def _volumes(name):
         return ([cap], [mark]), (COLOURS[name], contrast), ("Cap", "Symbol")
     if name == "cover":
         return (
-            ([player.cover(SIZE)], [player.usb_nose(SIZE)]),
+            ([player.cover(SIZE)], [player.usb_nose(SIZE) + player.nose_stubs(SIZE)]),
             (COLOURS[name], FILAMENTS[2][1]),
             ("Cover", "Nose"),
         )

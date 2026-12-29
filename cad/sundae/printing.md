@@ -55,12 +55,12 @@ The suggested Prusament colour and amount for every part are in the guide's
   The small channel underneath is for the optional Play light and needs no support.
 - The back tray wall carries an open-top slot with a round cable channel at its
   centre, backed by two reinforcement towers outboard of the rib stubs; the
-  cover's back skirt carries two buttress stubs behind the nose edges, from
-  the nose bottom up to mid-skirt, each carrying 0.3 mm into the nose face so
-  the clamp load passes into the stub; the stub's free end (lower in print
-  orientation) tapers on a 45-degree wedge, no support; the
-  cover's nose (tool 2) closes the channel from above. Print the cover with
-  both colours.
+  cover's nose (tool 2) closes the channel from above and, together with the
+  two lower buttress stubs behind the nose edges, forms one blue object that
+  ends exactly at the seam - a single colour change there; the two upper
+  stubs (tool 4) run from the seam up to mid-skirt and tie the skirt wall
+  back toward the lid. Every stub free end tapers on a 45-degree wedge, no
+  support. Print the cover with both colours.
 - Check the six tray tongues at the case seam, both braced reader supports, the two cassette stops at the front of the well and the floor bridges.
   Check that the fork on the well floor and the two ribs inside the cover are solid and straight.
   Keep supports out of enclosed spaces and moving fits.

@@ -144,31 +144,64 @@ def usb_notch(d: Deck):
     return Pos(d.usb_x, y, seat + 10) * Box(d.usb_slot_w, d.wall + 2, 20) + usb_channel(d)
 
 
+def _rib_profile(inner: float, proud: float, z_lo: float, z_hi: float, wedge_at: str):
+    """Rib cross-section in the y-z plane: proud band against the skirt with a
+    45-degree wedge at the free end ("lo" or "hi"), so FFF needs no support."""
+    if wedge_at == "hi":
+        pts = [
+            (inner + 0.3, z_lo),
+            (inner + 0.3, z_hi),
+            (inner, z_hi),
+            (inner - proud, z_hi - proud),
+            (inner - proud, z_lo),
+        ]
+    else:
+        pts = [
+            (inner + 0.2, z_lo),
+            (inner + 0.2, z_hi),
+            (inner - proud, z_hi - proud),
+            (inner - proud, z_lo),
+        ]
+    return Polygon(*pts, align=None)
+
+
 def cover_ribs(d: Deck):
-    """Two buttress ribs on the inner face of the cover's back skirt, behind
-    the nose edges: they back the blue nose where the cable is clamped. Each
-    rib starts at the nose bottom and stops mid-skirt; the free end (which is
-    the lower end in print orientation) grows out of the skirt wall on a
-    45-degree wedge, so FFF needs no support. The rib carries 0.3 mm into the
-    nose face so the clamp load passes from nose into rib, not across a bare
-    seam."""
+    """Upper buttress stubs on the inner face of the cover's back skirt,
+    behind the nose edges, from the seam up to mid-skirt: they tie the skirt
+    wall back toward the lid. The free end (lower in print orientation)
+    grows out of the skirt wall on a 45-degree wedge; the 0.3 mm band at the
+    skirt inner face fuses the stub into the body volume."""
     inner = d.depth / 2 - d.wall
     base = usb_cable_z(d)
-    proud = d.usb_rib_proud
     stub_top = base + 13.0
-    fuse = 0.3
     ribs = None
     for s in (-1, 1):
         x = s * (d.usb_nose_w / 2 - d.usb_rib_w / 2)
-        profile = Polygon(
-            (inner + fuse, base),
-            (inner + fuse, stub_top),
-            (inner, stub_top),
-            (inner - proud, stub_top - proud),
-            (inner - proud, base),
-            align=None,
+        rib = Pos(x, 0, 0) * extrude(
+            Plane.YZ * _rib_profile(inner, d.usb_rib_proud, d.split, stub_top, "hi"),
+            amount=d.usb_rib_w / 2,
+            both=True,
         )
-        rib = Pos(x, 0, 0) * extrude(Plane.YZ * profile, amount=d.usb_rib_w / 2, both=True)
+        ribs = rib if ribs is None else ribs + rib
+    return ribs
+
+
+def nose_stubs(d: Deck):
+    """Lower buttress stubs in the nose volume (tool 2): behind the nose
+    edges, from the nose bottom up to the seam, merged with the nose into one
+    blue object so the clamp load passes from nose into stub. The wedge sits
+    at the seam end: in print orientation that is the stub's lower end, so
+    the ramp is self-supporting."""
+    inner = d.depth / 2 - d.wall
+    base = usb_cable_z(d)
+    ribs = None
+    for s in (-1, 1):
+        x = s * (d.usb_nose_w / 2 - d.usb_rib_w / 2)
+        rib = Pos(x, 0, 0) * extrude(
+            Plane.YZ * _rib_profile(inner, d.usb_rib_proud, base, d.split, "lo"),
+            amount=d.usb_rib_w / 2,
+            both=True,
+        )
         ribs = rib if ribs is None else ribs + rib
     return ribs
 
@@ -197,10 +230,9 @@ def usb_nose(d: Deck, top: float | None = None):
     """
     y0, y1 = d.depth / 2 - d.wall, d.depth / 2
     bottom = usb_cable_z(d)
-    # Default runs 0.5 mm into the skirt: the nose volume and the body
-    # overlap across the seam and fuse into one solid; the body slot stops
-    # at the seam.
-    top = d.split + 0.5 if top is None else top
+    # The nose ends exactly at the seam: one colour change there, no overlap
+    # with the body volume.
+    top = d.split if top is None else top
     return Pos(d.usb_x, (y0 + y1) / 2, (bottom + top) / 2) * Box(
         d.usb_nose_w, y1 - y0, top - bottom
     ) - usb_channel(d)

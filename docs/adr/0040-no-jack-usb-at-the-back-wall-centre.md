@@ -35,14 +35,16 @@ flat on one another, with the part heights unchanged.
   face-to-face at the seam. Part heights are unchanged.
 - Reinforcement on both halves: two towers (3 mm wide, 2.5 mm proud) on the
   tray's inner back wall, floor to seam, outboard of the cover rib stubs so
-  the two never interfere; two buttress stubs (same section) on the cover's
-  inner back skirt behind the nose edges, from the nose bottom (model z 15.1)
-  up to mid-skirt (z 28.1), each carrying 0.3 mm into the nose face so the
-  cable-clamp load passes from nose into stub instead of across a bare seam.
-  The stub does not reach the lid: the skirt is already one piece with the
-  lid, and the stub's job is backing the nose. Its free end - the lower end
-  in print orientation - tapers on a 45-degree wedge growing out of the skirt
-  wall (FFF self-supporting, no blunt ledge).
+  the two never interfere. The buttress stubs behind the nose edges are split
+  at the seam into two volumes with a single colour change there: the lower
+  stubs (model z 15.1..20) live in the nose volume (tool 2) and merge with
+  the nose into one blue object, carrying 0.2 mm into the nose face so the
+  cable-clamp load passes nose-into-stub; the upper stubs (z 20..28.1) live
+  in the body volume (tool 4) and tie the skirt wall back toward the lid.
+  Every stub free end tapers on a 45-degree wedge growing out of the skirt
+  wall (FFF self-supporting, no blunt ledge); the blue volume ends exactly at
+  the seam plane, so the slicer shows one red-to-blue change and nothing
+  else.
 - The nose volume overlaps the body 0.5 mm across the seam (the body slot
   stops at the seam) so nose and shell fuse into one solid instead of
   touching on a plane.
