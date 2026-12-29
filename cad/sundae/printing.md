@@ -59,7 +59,9 @@ The suggested Prusament colour and amount for every part are in the guide's
   two lower buttress stubs behind the nose edges, forms one blue object that
   ends exactly at the seam - a single colour change there; the two upper
   stubs (tool 4) run from the seam up to mid-skirt and tie the skirt wall
-  back toward the lid. Every stub free end tapers on a 45-degree wedge, no
+  back toward the lid. The blue stubs run straight through and finish flush
+  with their red counterparts at the seam (in print the blue stands on the
+  red stub below); the red stubs' free end tapers on a 45-degree wedge, no
   support. Print the cover with both colours.
 - Check the six tray tongues at the case seam, both braced reader supports, the two cassette stops at the front of the well and the floor bridges.
   Check that the fork on the well floor and the two ribs inside the cover are solid and straight.

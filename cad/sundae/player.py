@@ -193,9 +193,9 @@ def cover_ribs(d: Deck):
 def nose_stubs(d: Deck):
     """Lower buttress stubs in the nose volume (tool 2): behind the nose
     edges, from the nose bottom up to the seam, merged with the nose into one
-    blue object so the clamp load passes from nose into stub. The wedge sits
-    at the seam end: in print orientation that is the stub's lower end, so
-    the ramp is self-supporting."""
+    blue object so the clamp load passes from nose into stub. The stub runs
+    straight through and finishes flush with its red counterpart at the
+    seam; in print it stands on the red stub below, so no wedge is needed."""
     inner = d.depth / 2 - d.wall
     base = usb_cable_z(d)
     ribs = None

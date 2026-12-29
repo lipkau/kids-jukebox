@@ -41,10 +41,12 @@ flat on one another, with the part heights unchanged.
   the nose into one blue object, carrying 0.2 mm into the nose face so the
   cable-clamp load passes nose-into-stub; the upper stubs (z 20..28.1) live
   in the body volume (tool 4) and tie the skirt wall back toward the lid.
-  Every stub free end tapers on a 45-degree wedge growing out of the skirt
-  wall (FFF self-supporting, no blunt ledge); the blue volume ends exactly at
-  the seam plane, so the slicer shows one red-to-blue change and nothing
-  else.
+  The blue stubs run straight through and finish flush with their red
+  counterparts at the seam plane - in print the blue stub stands on the red
+  stub below it (same footprint), so no wedge is needed there; the red
+  stubs' free end tapers on a 45-degree wedge growing out of the skirt wall
+  (FFF self-supporting). The slicer shows exactly one red-to-blue change, at
+  the seam.
 - The nose volume overlaps the body 0.5 mm across the seam (the body slot
   stops at the seam) so nose and shell fuse into one solid instead of
   touching on a plane.

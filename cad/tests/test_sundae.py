@@ -525,10 +525,12 @@ def test_cover_ribs_back_the_blue_nose(parts):
             d.usb_rib_w - 1.0, proud - 1.0, d.split - proud - base - 2
         )
         assert overlap(core, blue) > core.volume - 1e-6
-        # 45-degree wedge at the seam end: the stub tapers out gradually.
+        # Straight through, flush with the red counterpart at the seam:
+        # no wedge, the stub keeps full section right up to the seam.
         low = Pos(x, y_in - proud + 0.2, d.split - 0.3) * Box(2, 0.3, 0.3)
         high = Pos(x, y_in - proud + 0.2, d.split - proud - 0.3) * Box(2, 0.3, 0.3)
-        assert overlap(low, blue) < overlap(high, blue)
+        assert overlap(low, blue) > 0.9 * low.volume
+        assert overlap(high, blue) > 0.9 * high.volume
         # Upper stub on the body: solid from the seam up, wedge at its free end.
         upper = Pos(x, y_in - proud / 2 + 0.15, (d.split + 1 + stub_top - proud - 1) / 2) * Box(
             d.usb_rib_w - 1.0, proud - 1.0, stub_top - proud - d.split - 2
