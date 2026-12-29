@@ -1,6 +1,7 @@
 """Case, drop pocket and keys. Shapes stay in assembly coordinates."""
 
 from build123d import (
+    Box,
     Circle,
     Polygon,
     Pos,
@@ -75,7 +76,7 @@ def _cap(d, x, offset, z, height):
 
 
 def cover(d: Deck):
-    part = _shell(d, True)
+    part = _shell(d, True) - usb_nose(d)
     underside = d.height - d.skin
     part -= Pos(0, 0, underside - 1) * extrude(mouth(d, d.border + d.liner_gap), d.skin + 2)
     for x in d.keys.values():
@@ -122,8 +123,36 @@ def _cassette_stops(d):
         yield chamfer(level(tip, top), 0.9) + pad(x, y, d.floor, 11, 11, 2, shoulder - d.floor)
 
 
+def usb_cable_z(d: Deck) -> float:
+    """Centre height of the ESP devkit's USB-C socket."""
+    return d.esp_z + d.board + 1.5
+
+
+def usb_notch(d: Deck):
+    """Open-top notch in the rear tray wall: the cable drops in from above."""
+    y = -d.depth / 2 + d.wall / 2
+    floor = usb_cable_z(d) - 2.2
+    return Pos(d.esp_x, y, floor + 10) * Box(d.usb_slot_w, d.wall + 2, 20)
+
+
+def usb_nose(d: Deck):
+    """Cover skirt segment that closes the notch from above and traps the cable.
+
+    Spans the tray wall band at the notch, measured from the tray itself, plus
+    a small overlap on both sides so the cut is a clean through-window.
+    """
+    col = Pos(d.esp_x, -d.depth / 2 + d.wall / 2, 8) * Box(4, 14, 0.4)
+    bb = (col & tray(d)).bounding_box()
+    y0, y1 = bb.min.Y - 0.3, bb.max.Y + 0.1
+    bottom = usb_cable_z(d) + 2.2
+    top = 20.8
+    return Pos(d.esp_x, (y0 + y1) / 2, (bottom + top) / 2) * Box(
+        d.usb_nose_w, y1 - y0, top - bottom + 0.4
+    )
+
+
 def tray(d: Deck):
-    part = jack_support(d, _shell(d, False)) + esp_support(d)
+    part = jack_support(d, _shell(d, False)) + esp_support(d) - usb_notch(d)
     for post in reader_support(d):
         part += post
     # The ledge is continuous with the wall below the seam. Only the short

@@ -13,7 +13,7 @@ import lib3mf
 import pytest
 from build123d import Align, Axis, Box, Cone, Cylinder, Pos, Rot, export_stl
 
-from sundae import led, seat, transport
+from sundae import led, player, seat, transport
 from sundae.build import export_part, hardware_parts, on_bed, printed
 from sundae.dims import SIZE
 from sundae.hardware import reader
@@ -480,6 +480,42 @@ def test_noses_slope_at_45(parts):
             and abs(abs(f.normal_at().Z) - abs(f.normal_at().Y)) < 1e-6
         ]
         assert len(ramps) == 1, "each nose needs one 45-degree ramp"
+
+
+def test_cover_exports_two_volumes_with_the_nose_on_tool_2(tmp_path, parts):
+    """The cover carries its USB-C nose as a second volume in the tray colour."""
+    export_part(parts["cover"], "cover", tmp_path / "cover.stl", tmp_path / "cover.step", tmp_path)
+    with ZipFile(tmp_path / "cover.3mf") as archive:
+        config = ET.fromstring(archive.read("Metadata/Slic3r_PE_model.config"))
+    extruders = [
+        v.find("metadata[@key='extruder']").get("value") for v in config.findall("object/volume")
+    ]
+    assert extruders == [str(tool) for tool in PRINTS["cover"].tools] == ["4", "2"]
+
+
+def test_usb_cable_drops_into_the_notch_and_is_trapped_by_the_nose(parts):
+    d = SIZE
+    y = -d.depth / 2 + d.wall / 2
+    zc = player.usb_cable_z(d)
+    cable = Pos(d.esp_x, y, zc) * Rot(90, 0, 0) * Cylinder(2.0, 12)
+    # The channel is open from above down to the cable: no tray material inside.
+    floor = zc - 2.2
+    channel = Pos(d.esp_x, y, floor + 3.1) * Box(d.usb_slot_w - 0.2, d.wall + 2, 6)
+    assert overlap(channel, parts["tray"]) < 1e-5
+    # Side walls remain to locate the cable.
+    for s in (-1, 1):
+        side = Pos(d.esp_x + s * (d.usb_slot_w / 2 + 0.8), y, floor + 2.0) * Box(
+            0.5, d.wall + 3, 3.6
+        )
+        # Solid wall beside the notch across the whole cable band.
+        assert overlap(side, parts["tray"]) > 4.0
+    # The nose closes the notch from above; the cable cannot lift past it.
+    nose = player.usb_nose(d)
+    assert overlap(Pos(0, 0, 0.3) * cable, nose) > 0.05
+    # And the cable rests on the notch floor.
+    assert overlap(Pos(0, 0, -0.3) * cable, parts["tray"]) > 0.05
+    # The nose is part of the cover solid, fused into the skirt.
+    assert len(nose.solids()) == 1 and len((parts["cover"] + nose).solids()) == 1
 
 
 @pytest.mark.parametrize(("name", "last_open"), [("cassette", 3.0)])

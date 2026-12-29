@@ -20,7 +20,7 @@ class Print:
 
 PRINTS = {
     "tray": Print("#12666B", (2,)),
-    "cover": Print("#FFF1D2", (4,), flipped=True),
+    "cover": Print("#FFF1D2", (4, 2), flipped=True),
     "surround": Print("#14434A", (TPU_TOOL,)),
     "previous": Print("#FBB633", (1, 2)),
     "play_pause": Print("#EF5035", (3, 4)),

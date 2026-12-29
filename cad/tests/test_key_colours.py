@@ -136,7 +136,6 @@ def test_indx_preserves_registered_keys(indx_plates, key_files, filename, centre
     [
         (1, "PETG Mango Yellow", "seat_frame seat_shoe_button"),
         (2, "PETG Ocean Blue", "tray floor key_deck"),
-        (4, "PETG Signal White", "cover"),
         (5, "TPU 95A Jet Black", "surround"),
     ],
 )

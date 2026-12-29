@@ -92,6 +92,12 @@ def _volumes(name):
         contrast = "#FFEFCF" if name == "play_pause" else "#153644"
         cap, mark = player.key_layers(SIZE, SIZE.keys[name])
         return ([cap], [mark]), (COLOURS[name], contrast), ("Cap", "Symbol")
+    if name == "cover":
+        return (
+            ([player.cover(SIZE)], [player.usb_nose(SIZE)]),
+            (COLOURS[name], FILAMENTS[2][1]),
+            ("Cover", "Nose"),
+        )
     lower, upper, noses = tape.cassette_layers(SIZE)
     return (
         (
