@@ -495,13 +495,15 @@ def test_cover_exports_two_volumes_with_the_nose_on_tool_2(tmp_path, parts):
 
 def test_usb_cable_drops_into_the_notch_and_is_trapped_by_the_nose(parts):
     d = SIZE
-    y = -d.depth / 2 + d.wall / 2
+    y = d.depth / 2 - d.wall / 2
     zc = player.usb_cable_z(d)
     cable = Pos(d.esp_x, y, zc) * Rot(90, 0, 0) * Cylinder(2.0, 12)
     # The round channel is clear through the wall for the seated cable.
     assert overlap(cable, parts["tray"]) < 1e-5
     nose = player.usb_nose(d)
     assert overlap(cable, nose) < 1e-5
+    # The seated nose and the tray wall do not interfere.
+    assert overlap(nose, parts["tray"]) < 1e-5
     # The slot above the channel is open to the wall top: the cable drops in.
     slot = Pos(d.esp_x, y, zc + 3.4) * Box(d.usb_slot_w - 1.0, d.wall + 2, 3)
     assert overlap(slot, parts["tray"]) < 1e-5

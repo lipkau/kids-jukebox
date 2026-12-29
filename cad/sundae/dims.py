@@ -70,7 +70,7 @@ class Deck:
     reader_clear: float = 0.6
     usb_slot_w: float = 20.4
     usb_chan_d: float = 4.6
-    usb_nose_w: float = 20.0
+    usb_nose_w: float = 19.6
     # Face-up cassette and its drop pocket.
     tape_y: float = 24
     tape_w: float = 106
