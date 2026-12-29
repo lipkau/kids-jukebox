@@ -13,14 +13,16 @@ place that closes the opening and traps the cable.
 ## Decision
 
 - The rear tray wall (the wall the devkit's USB socket faces, at `esp_x`)
-  gets an open-top notch: `usb_slot_w` (4.5 mm, cable jacket 4.0 mm plus
-  clearance) wide, through the wall, from 2.2 mm below the cable centre and
-  open through the wall top. The cable drops in from above during assembly
-  and rests on the notch floor.
+  gets an open-top slot: `usb_slot_w` (20.4 mm) wide, through the wall, from
+  the cable axis (`usb_cable_z`, the socket centre height) up through the
+  wall top. At the axis a round channel (`usb_chan_d`, 4.6 mm over the 4.0 mm
+  jacket) runs through the wall, so the cable drops in from above and seats
+  in the lower channel half.
 - The cover skirt segment at the same x becomes a nose: `usb_nose_w`
-  (20 mm) wide, full wall thickness, reaching from 2.5 mm above the cable
-  centre down into the notch and fused into the skirt above. With the cover
-  on, the cable is captured below by the notch floor and above by the nose.
+  (20 mm) wide, full wall thickness, reaching from the cable axis down into
+  the slot and fused into the skirt above, with the same round channel cut
+  out of its lower edge. With the cover on, the two channel halves close
+  around the cable: it cannot drop, lift or slide sideways.
 - The nose prints in the tray colour (tool 2, Ocean Blue), so the cover
   becomes a two-volume part exported through the deterministic XML path.
 - No internal ribs: the cable corridor behind the notch is exactly the space

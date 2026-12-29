@@ -498,22 +498,17 @@ def test_usb_cable_drops_into_the_notch_and_is_trapped_by_the_nose(parts):
     y = -d.depth / 2 + d.wall / 2
     zc = player.usb_cable_z(d)
     cable = Pos(d.esp_x, y, zc) * Rot(90, 0, 0) * Cylinder(2.0, 12)
-    # The channel is open from above down to the cable: no tray material inside.
-    floor = zc - 2.2
-    channel = Pos(d.esp_x, y, floor + 3.1) * Box(d.usb_slot_w - 0.2, d.wall + 2, 6)
-    assert overlap(channel, parts["tray"]) < 1e-5
-    # Side walls remain to locate the cable.
-    for s in (-1, 1):
-        side = Pos(d.esp_x + s * (d.usb_slot_w / 2 + 0.8), y, floor + 2.0) * Box(
-            0.5, d.wall + 3, 3.6
-        )
-        # Solid wall beside the notch across the whole cable band.
-        assert overlap(side, parts["tray"]) > 4.0
-    # The nose closes the notch from above; the cable cannot lift past it.
+    # The round channel is clear through the wall for the seated cable.
+    assert overlap(cable, parts["tray"]) < 1e-5
     nose = player.usb_nose(d)
-    assert overlap(Pos(0, 0, 0.3) * cable, nose) > 0.05
-    # And the cable rests on the notch floor.
-    assert overlap(Pos(0, 0, -0.3) * cable, parts["tray"]) > 0.05
+    assert overlap(cable, nose) < 1e-5
+    # The slot above the channel is open to the wall top: the cable drops in.
+    slot = Pos(d.esp_x, y, zc + 3.4) * Box(d.usb_slot_w - 1.0, d.wall + 2, 3)
+    assert overlap(slot, parts["tray"]) < 1e-5
+    # The nose closes the channel from above; the cable cannot lift past it.
+    assert overlap(Pos(0, 0, 0.5) * cable, nose) > 0.05
+    # And the tray channel seat catches a drop.
+    assert overlap(Pos(0, 0, -0.5) * cable, parts["tray"]) > 0.05
     # The nose is part of the cover solid, fused into the skirt.
     assert len(nose.solids()) == 1 and len((parts["cover"] + nose).solids()) == 1
 

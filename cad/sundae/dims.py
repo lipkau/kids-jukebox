@@ -68,7 +68,8 @@ class Deck:
     reader_shift: float = 19
     sticker_shift: float = 15
     reader_clear: float = 0.6
-    usb_slot_w: float = 4.5
+    usb_slot_w: float = 20.4
+    usb_chan_d: float = 4.6
     usb_nose_w: float = 20.0
     # Face-up cassette and its drop pocket.
     tape_y: float = 24
