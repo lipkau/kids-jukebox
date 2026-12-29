@@ -34,14 +34,15 @@ flat on one another, with the part heights unchanged.
   chamfers stay. Tray top edge and cover skirt edge are now square and meet
   face-to-face at the seam. Part heights are unchanged.
 - Reinforcement on both halves: two towers (3 mm wide, 2.5 mm proud) on the
-  tray's inner back wall, floor to seam, outboard of the cover rib columns so
-  the two never interfere; two buttress ribs (same section) on the cover's
-  inner back skirt tie the skirt to the lid underside and continue past the
-  seam alongside the blue nose down to its bottom edge, so the reinforcement
-  reaches the nose in every view. Below the seam the run stays 0.2 mm clear
-  of the nose face and of the tray wall band. In print orientation the ribs
-  grow out of the lid, no support needed; each rib's free end grows out of
-  the wall on a 45-degree flare (FFF self-supporting, no blunt ledge).
+  tray's inner back wall, floor to seam, outboard of the cover rib stubs so
+  the two never interfere; two buttress stubs (same section) on the cover's
+  inner back skirt behind the nose edges, from the nose bottom (model z 15.1)
+  up to mid-skirt (z 28.1), each carrying 0.3 mm into the nose face so the
+  cable-clamp load passes from nose into stub instead of across a bare seam.
+  The stub does not reach the lid: the skirt is already one piece with the
+  lid, and the stub's job is backing the nose. Its free end - the lower end
+  in print orientation - tapers on a 45-degree wedge growing out of the skirt
+  wall (FFF self-supporting, no blunt ledge).
 - The nose volume overlaps the body 0.5 mm across the seam (the body slot
   stops at the seam) so nose and shell fuse into one solid instead of
   touching on a plane.

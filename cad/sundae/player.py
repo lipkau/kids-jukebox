@@ -146,46 +146,30 @@ def usb_notch(d: Deck):
 
 def cover_ribs(d: Deck):
     """Two buttress ribs on the inner face of the cover's back skirt, behind
-    the nose edges, running from the lid down past the seam to the nose
-    bottom edge, so the reinforcement backs the blue part in every view. They tie the skirt
-    wall to the lid underside; in print orientation (face down) they grow out
-    of the lid, so no support is needed. They stop short of the key-window
-    rim: the TPU surround seats there."""
+    the nose edges: they back the blue nose where the cable is clamped. Each
+    rib starts at the nose bottom and stops mid-skirt; the free end (which is
+    the lower end in print orientation) grows out of the skirt wall on a
+    45-degree wedge, so FFF needs no support. The rib carries 0.3 mm into the
+    nose face so the clamp load passes from nose into rib, not across a bare
+    seam."""
     inner = d.depth / 2 - d.wall
-    top = d.height - d.skin
     base = usb_cable_z(d)
-    ramp = d.usb_rib_proud
-    # Above the seam the surround tab and floor rim occupy the band down to
-    # inner - 1.7, so the rib keeps 0.2 mm clear of them; below the seam the
-    # tray wall occupies the outer band, so the run alongside the nose stays
-    # inboard of it (0.2 mm clear of the nose face as well).
-    y_upper = inner - 1.5 + (d.usb_rib_proud + 0.5) / 2 - 0.25
-    # 0.2 mm clear of the tray tower face (inner - proud) as well.
-    y_lower = inner - 0.2 - (d.usb_rib_proud - 0.2) / 2
+    proud = d.usb_rib_proud
+    stub_top = base + 13.0
+    fuse = 0.3
     ribs = None
     for s in (-1, 1):
-        # Behind the nose edges: the columns back the nose from the inside.
         x = s * (d.usb_nose_w / 2 - d.usb_rib_w / 2)
-        upper = Pos(x, y_upper, (d.split + top) / 2) * Box(
-            d.usb_rib_w, d.usb_rib_proud - 0.75, top - d.split
-        )
-        # Below the seam the run stays 0.2 mm clear of the nose face; the
-        # tray towers stand outboard of the columns so nothing interferes.
-        lower = Pos(x, y_lower, (base + d.split) / 2) * Box(
-            d.usb_rib_w, d.usb_rib_proud - 0.2, d.split - base
-        )
-        # Gradual 45-degree flare at the column's free end: the end grows out
-        # of the wall instead of finishing as a blunt ledge (FFF, not
-        # injection moulding).
-        tri = Polygon(
-            (inner - 0.2, base),
-            (inner - 0.2 - ramp, base + ramp),
-            (inner - 0.2, base + ramp),
+        profile = Polygon(
+            (inner + fuse, base),
+            (inner + fuse, stub_top),
+            (inner, stub_top),
+            (inner - proud, stub_top - proud),
+            (inner - proud, base),
             align=None,
         )
-        pedestal = Pos(x, 0, 0) * extrude(Plane.YZ * tri, amount=d.usb_rib_w / 2, both=True)
-        column = upper + lower + pedestal
-        ribs = column if ribs is None else ribs + column
+        rib = Pos(x, 0, 0) * extrude(Plane.YZ * profile, amount=d.usb_rib_w / 2, both=True)
+        ribs = rib if ribs is None else ribs + rib
     return ribs
 
 
