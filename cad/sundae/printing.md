@@ -8,9 +8,15 @@ Start with a 0.4 mm nozzle, 0.2 mm layers including the first, four walls and fi
 Allow 196 × 166 mm plus any skirt or brim. Print each file once in the material named by its folder.
 The tray fits PN532 boards with 3 mm and 5 mm holes. Check the 27.8 × 25.2 mm mounting centres on the actual board.
 
-The optional Play/Pause LED trial is a separate CI download, `concept-b-led`.
-It has its own instructions and uses overlapping colour layers. The single
-filament change below applies only to the standard keys in this package.
+The optional Play/Pause LED trial ships in this package under `Lichtprobe/`:
+one cap (light window under the symbols) for the three-LED moving strip,
+plus the guide model. It has its own instructions (`00-Liesmich.txt`) and uses
+overlapping colour layers; print it at 100 % infill (or enable detect thin
+walls) so the 0.6 mm black mask keeps its extruder. The folder also carries
+`02-LED-Klemme.3mf`, a single-tool U-clamp pressed into the key channel after
+the strip is inserted (web against the strip back, legs press-fit the channel
+walls); it changes no other part. The single filament change
+below applies only to the standard keys in this package.
 
 ## Two-colour keys in PrusaSlicer
 
