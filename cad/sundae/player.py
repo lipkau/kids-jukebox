@@ -146,44 +146,56 @@ def usb_notch(d: Deck):
 
 def cover_ribs(d: Deck):
     """Two buttress ribs on the inner face of the cover's back skirt, flanking
-    the USB notch, tying the skirt wall to the lid underside. In print
-    orientation (face down) they stand on the lid, so no support is needed.
-    They stop short of the key-window rim: the TPU surround seats there."""
-    y = d.depth / 2 - d.wall - d.usb_rib_proud / 2 + 0.25
-    top = d.height - d.skin
+    the USB notch and running alongside the nose down to its bottom edge, so
+    the reinforcement reaches the blue part in every view. They tie the skirt
+    wall to the lid underside; in print orientation (face down) they grow out
+    of the lid, so no support is needed. They stop short of the key-window
+    rim: the TPU surround seats there."""
     inner = d.depth / 2 - d.wall
+    top = d.height - d.skin
+    base = usb_cable_z(d)
     ramp = d.usb_rib_proud
+    # Above the seam the rib fills the proud band against the skirt; below
+    # the seam the tray wall occupies that band, so the run alongside the
+    # nose stays inboard of it (0.2 mm clear of the nose face as well).
+    y_upper = inner - d.usb_rib_proud / 2 + 0.25
+    # 0.2 mm clear of the tray tower face (inner - proud) as well.
+    y_lower = inner - 0.2 - (d.usb_rib_proud - 0.2) / 2
     ribs = None
     for s in (-1, 1):
-        box = Pos(s * (d.usb_slot_w / 2 + d.usb_rib_w / 2), y, (d.split + top) / 2) * Box(
+        x = s * (d.usb_slot_w / 2 + d.usb_rib_w / 2)
+        upper = Pos(x, y_upper, (d.split + top) / 2) * Box(
             d.usb_rib_w, d.usb_rib_proud + 0.5, top - d.split
         )
-        # Gradual 45-degree flare at the column base: the first layers grow
-        # out of the wall instead of starting as a blunt ledge (FFF, not
-        # injection moulding). Below the seam the tray wall and its ledge fill
-        # the cavity, so the flare grows upward from the seam.
+        # Below the seam the run stays 0.2 mm clear of the nose face; the
+        # tray towers stand outboard of the columns so nothing interferes.
+        lower = Pos(x, y_lower, (base + d.split) / 2) * Box(
+            d.usb_rib_w, d.usb_rib_proud - 0.2, d.split - base
+        )
+        # Gradual 45-degree flare at the column's free end: the end grows out
+        # of the wall instead of finishing as a blunt ledge (FFF, not
+        # injection moulding).
         tri = Polygon(
-            (inner, d.split),
-            (inner - ramp, d.split + ramp),
-            (inner, d.split + ramp),
+            (inner - 0.2, base),
+            (inner - 0.2 - ramp, base + ramp),
+            (inner - 0.2, base + ramp),
             align=None,
         )
-        pedestal = Pos(s * (d.usb_slot_w / 2 + d.usb_rib_w / 2), 0, 0) * extrude(
-            Plane.YZ * tri, amount=d.usb_rib_w / 2, both=True
-        )
-        ribs = box + pedestal if ribs is None else ribs + (box + pedestal)
+        pedestal = Pos(x, 0, 0) * extrude(Plane.YZ * tri, amount=d.usb_rib_w / 2, both=True)
+        column = upper + lower + pedestal
+        ribs = column if ribs is None else ribs + column
     return ribs
 
 
 def usb_towers(d: Deck):
-    """Two stiffening towers on the inner face of the back wall, flush with the
-    slot edges, from floor to seam: they back the pierced wall against the
-    cable clamp and any pull on it."""
+    """Two stiffening towers on the inner face of the back wall, outboard of
+    the cover rib columns, from floor to seam: they back the pierced wall
+    against the cable clamp and any pull on it."""
     y = d.depth / 2 - d.wall - d.usb_rib_proud / 2 + 0.25
     z = (d.floor + d.split) / 2
     towers = None
     for s in (-1, 1):
-        box = Pos(s * (d.usb_slot_w / 2 + d.usb_rib_w / 2), y, z) * Box(
+        box = Pos(s * (d.usb_slot_w / 2 + d.usb_rib_w * 1.5 + 0.4), y, z) * Box(
             d.usb_rib_w, d.usb_rib_proud + 0.5, d.split - d.floor
         )
         towers = box if towers is None else towers + box

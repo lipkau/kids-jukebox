@@ -54,8 +54,9 @@ The suggested Prusament colour and amount for every part are in the guide's
   They take snap-in **CHERRY MX2A-11NN** switches. No crossbars, glue or Omron sockets.
   The small channel underneath is for the optional Play light and needs no support.
 - The back tray wall carries an open-top slot with a round cable channel at its
-  centre, backed by two reinforcement towers; the cover's back skirt carries
-  two buttress ribs to the lid over the same slot; the
+  centre, backed by two reinforcement towers outboard of the rib columns; the
+  cover's back skirt carries two buttress ribs that run from the lid down
+  past the seam alongside the blue nose to its bottom edge; the
   cover's nose (tool 2) closes the channel from above. Print the cover with
   both colours.
 - Check the six tray tongues at the case seam, both braced reader supports, the two cassette stops at the front of the well and the floor bridges.

@@ -510,23 +510,35 @@ def test_cover_ribs_tie_the_back_skirt_to_the_lid(parts):
     top = d.height - d.skin
     for s in (-1, 1):
         x = s * (d.usb_slot_w / 2 + d.usb_rib_w / 2)
-        core = Pos(x, y_in - d.usb_rib_proud / 2, (d.split + 3 + top) / 2) * Box(
-            d.usb_rib_w - 1.0, d.usb_rib_proud - 1.0, top - d.split - 4
+        from sundae.player import usb_cable_z
+
+        base = usb_cable_z(d)
+        y_low = y_in - 0.2 - (d.usb_rib_proud - 0.2) / 2
+        core = Pos(x, y_in - d.usb_rib_proud / 2, (d.split + 1 + top) / 2) * Box(
+            d.usb_rib_w - 1.0, d.usb_rib_proud - 1.0, top - d.split - 2
         )
         assert overlap(core, parts["cover"]) > core.volume - 1e-6
+        # The run alongside the nose: inboard band, clear of the tray tower.
+        run = Pos(x, y_low, (base + 1 + d.split) / 2) * Box(
+            d.usb_rib_w - 1.0, d.usb_rib_proud - 1.0, d.split - base - 2
+        )
+        assert overlap(run, parts["cover"]) > run.volume - 1e-6
         # The key-window rim stays free for the TPU surround.
         rim = Pos(x, y_in - 4.0, (d.split + top) / 2) * Box(2, 2, 10)
         assert overlap(rim, parts["cover"]) < 1e-6
         # Cavity side of the rib stays clear.
         gap = Pos(x, y_in - d.usb_rib_proud - 0.6, 30) * Box(2, 0.6, 4)
         assert overlap(gap, parts["cover"]) < 1e-6
-        # 45-degree flare: grows gradually from the wall, nothing below seam.
-        low = Pos(x, y_in - 0.2, d.split + 0.2) * Box(2, 0.3, 0.3)
-        high = Pos(x, y_in - 2.0, d.split + 2.2) * Box(2, 0.6, 0.4)
+        # The run stays clear of the nose face (separate volume).
+        clearance = Pos(x, y_in - 0.1, (base + d.split) / 2) * Box(2, 0.1, 2)
+        assert overlap(clearance, parts["cover"]) < 1e-6
+        # 45-degree flare at the free end: grows gradually from the wall.
+        low = Pos(x, y_low + 1.0, base + 0.2) * Box(2, 0.3, 0.3)
+        high = Pos(x, y_low, base + 2.2) * Box(2, 0.6, 0.4)
         assert overlap(low, parts["cover"]) < overlap(high, parts["cover"])
-        below = Pos(x, y_in - 1.5, d.split - 0.3) * Box(2, 1, 0.4)
-        assert overlap(below, parts["cover"]) < 1e-6
-        # Pedestal stays on the cavity side: no bite into the tray wall band.
+        beyond = Pos(x, y_low, base - 0.4) * Box(2, 1, 0.4)
+        assert overlap(beyond, parts["cover"]) < 1e-6
+        # No bite into the tray wall band.
         bite = Pos(x, y_in + 0.4, d.split - 1.0) * Box(2, 0.6, 2.0)
         assert overlap(bite, parts["cover"]) < 1e-6
 
@@ -535,7 +547,7 @@ def test_reinforcement_towers_flank_the_usb_notch(parts):
     d = SIZE
     y_in = d.depth / 2 - d.wall
     for s in (-1, 1):
-        x = s * (d.usb_slot_w / 2 + d.usb_rib_w / 2)
+        x = s * (d.usb_slot_w / 2 + d.usb_rib_w * 1.5 + 0.4)
         # Solid tower across the whole pierced-wall height.
         core = Pos(x, y_in - d.usb_rib_proud / 2, (d.floor + d.split) / 2) * Box(
             d.usb_rib_w - 1.0, d.usb_rib_proud - 1.0, d.split - d.floor - 2
