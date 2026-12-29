@@ -102,6 +102,7 @@ def cover(d: Deck):
     part = fillet(edges, 0.6)
     for rib in esp_ribs(d):
         part += rib
+    part += cover_ribs(d)
     return part
 
 
@@ -140,6 +141,22 @@ def usb_notch(d: Deck):
     y = d.depth / 2 - d.wall / 2
     seat = usb_cable_z(d)
     return Pos(d.usb_x, y, seat + 10) * Box(d.usb_slot_w, d.wall + 2, 20) + usb_channel(d)
+
+
+def cover_ribs(d: Deck):
+    """Two buttress ribs on the inner face of the cover's back skirt, flanking
+    the USB notch, tying the skirt wall to the lid underside. In print
+    orientation (face down) they stand on the lid, so no support is needed.
+    They stop short of the key-window rim: the TPU surround seats there."""
+    y = d.depth / 2 - d.wall - d.usb_rib_proud / 2 + 0.25
+    top = d.height - d.skin
+    ribs = None
+    for s in (-1, 1):
+        box = Pos(s * (d.usb_slot_w / 2 + d.usb_rib_w / 2), y, (d.split + top) / 2) * Box(
+            d.usb_rib_w, d.usb_rib_proud + 0.5, top - d.split
+        )
+        ribs = box if ribs is None else ribs + box
+    return ribs
 
 
 def usb_towers(d: Deck):

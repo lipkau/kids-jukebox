@@ -33,9 +33,12 @@ flat on one another, with the part heights unchanged.
 - The 0.7 mm seam round-over is removed from both shells in `_shell`; the bed
   chamfers stay. Tray top edge and cover skirt edge are now square and meet
   face-to-face at the seam. Part heights are unchanged.
-- Two reinforcement towers (3 mm wide, 2.5 mm proud) stand on the inner face
-  of the back wall, flush with the slot edges, from floor to seam. They back
-  the pierced wall against the cable clamp and any pull on it.
+- Reinforcement on both halves: two towers (3 mm wide, 2.5 mm proud) on the
+  tray's inner back wall, floor to seam; two buttress ribs (same section) on
+  the cover's inner back skirt, tying the skirt to the lid underside - in
+  print orientation they stand on the lid, no support needed.
+- The ribs stop short of the key-window rim: the TPU surround seats at that
+  rim in the cover and keeps the clearance there.
 - Power: USB-C is the permanent supply ([ADR 0041](0041-permanent-usb-c-power.md));
   the Mean Well row left the bill of materials.
 

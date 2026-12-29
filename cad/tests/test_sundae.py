@@ -504,6 +504,24 @@ def test_seam_edges_are_square_and_the_back_wall_is_closed(parts):
         assert overlap(probe, parts["tray"]) > probe.volume - 1e-6
 
 
+def test_cover_ribs_tie_the_back_skirt_to_the_lid(parts):
+    d = SIZE
+    y_in = d.depth / 2 - d.wall
+    top = d.height - d.skin
+    for s in (-1, 1):
+        x = s * (d.usb_slot_w / 2 + d.usb_rib_w / 2)
+        core = Pos(x, y_in - d.usb_rib_proud / 2, (d.split + top) / 2) * Box(
+            d.usb_rib_w - 1.0, d.usb_rib_proud - 1.0, top - d.split - 2
+        )
+        assert overlap(core, parts["cover"]) > core.volume - 1e-6
+        # The key-window rim stays free for the TPU surround.
+        rim = Pos(x, y_in - 4.0, (d.split + top) / 2) * Box(2, 2, 10)
+        assert overlap(rim, parts["cover"]) < 1e-6
+        # Cavity side of the rib stays clear.
+        gap = Pos(x, y_in - d.usb_rib_proud - 0.6, 30) * Box(2, 0.6, 4)
+        assert overlap(gap, parts["cover"]) < 1e-6
+
+
 def test_reinforcement_towers_flank_the_usb_notch(parts):
     d = SIZE
     y_in = d.depth / 2 - d.wall
