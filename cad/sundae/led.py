@@ -132,9 +132,7 @@ def led_clamp(d: Deck):
     part += Pos(0, d.key_y, (z1 + z2) / 2) * Box(CLAMP_LEN, 2 * outer, CLAMP_SHOULDER_T)
     for s in (-1, 1):
         y = s * (outer + inner) / 2
-        part += Pos(0, d.key_y + y, (z2 + z_bot) / 2) * Box(
-            CLAMP_LEN, CLAMP_LEG_T, CLAMP_LEG_H
-        )
+        part += Pos(0, d.key_y + y, (z2 + z_bot) / 2) * Box(CLAMP_LEN, CLAMP_LEG_T, CLAMP_LEG_H)
         # Lead-in chamfer at the leg bottom outer edge.
         wedge = Polygon(
             (s * outer, z_bot),
@@ -142,9 +140,7 @@ def led_clamp(d: Deck):
             (s * (outer - 0.5), z_bot),
             align=None,
         )
-        part -= Pos(0, d.key_y, 0) * extrude(
-            Plane.YZ * wedge, amount=CLAMP_LEN / 2 + 1, both=True
-        )
+        part -= Pos(0, d.key_y, 0) * extrude(Plane.YZ * wedge, amount=CLAMP_LEN / 2 + 1, both=True)
     return part
 
 
