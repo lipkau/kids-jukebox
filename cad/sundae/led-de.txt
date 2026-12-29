@@ -1,7 +1,8 @@
 SUNDAE   /   KONZEPT B   /   LICHTTASTE 3-LED
 Prusa CORE One L+ INDX · 0,4 mm · 1,75 mm PETG · Optischer Versuch
 
-Diese Datei gehoert zu 01-Lichttaste-3LED.3mf im Ordner Lichtprobe/.
+Diese Datei gehoert zu 01-Lichttaste-3LED.3mf und 02-LED-Klemme.3mf im Ordner
+Lichtprobe/.
 Beigefuegt ist auch Lichtprobe.step (gesamtgepackte Anordnung als
 Schritt-Datei fuer Pruefungen ausserhalb des Slicers).
 Drei Werkzeugpfade in EINER Kappe:
@@ -44,3 +45,18 @@ Montage nach dem Druck (Handarbeit, ca. 5 min):
 Optischer Zweck: Die schwarze Auskleidung (Werkzeug 6) schliesst alle
 Flaechen ausser den drei weissen Symbolen; Licht kann nur durch die
 Symbole nach oben. Der Rest bleibt schwarz.
+
+LED-Klemme (02-LED-Klemme.3mf, ein einziges Teil, ein Werkzeugeintrug):
+  - U-Form: Steg 8 x 2 mm liegt gegen die Streifen-Rueckseite; zwei
+    Schenkel 1,2 x 5 mm pressen seitlich an die Channel-Woende (12,4 mm
+    Channel, 0,05 mm Presssitz pro Seite).
+  - Drucklage: Stegflaeche auf dem Bett, Schenkel nach oben - so laeuft
+    der Presssitz-Aufdruck senkrecht und die 0,5 mm Einfuehrungsschaegen
+    an den Schenkelsohlen liegen unten.
+  - Material wie die Symbole: SUNLU PLA+ IVORY WHITE (Werkzeug-4-Spool).
+  - Montage: erst Streifen einsetzen und CA fixieren (siehe oben), dann
+    die Klemme von unten in den Channel druecken, bis die Schenkel
+    buendig sitzen. Der Druck entsteht aus dem Einschieben selbst - die
+    Klemme hat keine Vorspannung auf dem Streifen; sie haelt den
+    Streifen gegen Runterfallen, die optische Bindung bleibt die CA.
+  - Kein anderes Teil wird geaendert: die Klemme ist ein Zusatzteil.

@@ -8,7 +8,9 @@ from build123d import (
     Color,
     Compound,
     Plane,
+    Polygon,
     Pos,
+    Rot,
     export_step,
     extrude,
     section,
@@ -16,6 +18,7 @@ from build123d import (
 
 from . import indx, player, printing, shapes, transport
 from .dims import Deck
+from .printing import export_3mf, export_print_stl
 
 
 def _pocket_3led(d, grow=0.0):
@@ -96,6 +99,55 @@ def key_layers_3led(d):
     return body.cut(cavity, flange, neck, liner), diffuser, liner
 
 
+# U-clamp: pressed into the key channel after the strip is inserted. The web
+# contacts the strip back; the legs press-fit against the channel walls
+# (0.05 mm per side) and carry the retention - no web preload: the pressure
+# comes from pressing the part itself into the channel (ADR 0042).
+CLAMP_LEN = 16.0
+CLAMP_WEB_W = 8.0
+CLAMP_WEB_T = 2.0
+CLAMP_LEG_T = 1.2
+CLAMP_LEG_H = 5.0
+CLAMP_SHOULDER_T = 1.2
+CLAMP_PRESS = 0.05
+
+
+def led_clamp(d: Deck):
+    """U-shaped clamp for the 3-LED strip, one printed part.
+
+    Cross-section in the y-z plane: an 8 x 2 mm web whose top face contacts
+    the strip back (the strip rests LED-up against the pocket ceiling), a
+    shoulder band, and two 1.2 x 5 mm legs whose outer faces press-fit the
+    12.4 mm channel with 0.05 mm per side. The legs point down into the free
+    channel space and carry a 0.5 mm lead-in chamfer at their bottom outer
+    edge."""
+    z_c = _strip_base(d)
+    outer = (d.led_strip_d + d.pocket_clear) / 2 + CLAMP_PRESS
+    inner = outer - CLAMP_LEG_T
+    web = CLAMP_WEB_W / 2
+    z1 = z_c - CLAMP_WEB_T
+    z2 = z1 - CLAMP_SHOULDER_T
+    z_bot = z2 - CLAMP_LEG_H
+    part = Pos(0, d.key_y, (z_c + z1) / 2) * Box(CLAMP_LEN, 2 * web, CLAMP_WEB_T)
+    part += Pos(0, d.key_y, (z1 + z2) / 2) * Box(CLAMP_LEN, 2 * outer, CLAMP_SHOULDER_T)
+    for s in (-1, 1):
+        y = s * (outer + inner) / 2
+        part += Pos(0, d.key_y + y, (z2 + z_bot) / 2) * Box(
+            CLAMP_LEN, CLAMP_LEG_T, CLAMP_LEG_H
+        )
+        # Lead-in chamfer at the leg bottom outer edge.
+        wedge = Polygon(
+            (s * outer, z_bot),
+            (s * outer, z_bot + 0.5),
+            (s * (outer - 0.5), z_bot),
+            align=None,
+        )
+        part -= Pos(0, d.key_y, 0) * extrude(
+            Plane.YZ * wedge, amount=CLAMP_LEN / 2 + 1, both=True
+        )
+    return part
+
+
 def leads(d: Deck, travel=0):
     """Clearance for three leads laid flat. Only the upper end moves with the strip."""
     y, x = d.key_y, d.wire_x
@@ -146,6 +198,7 @@ def assembly(d: Deck):
         ),
         "Lead exit": leads(d),
         "Board route": board_route(d),
+        "Clamp": led_clamp(d),
         **{f"MX {i}": switch for i, switch in enumerate(transport.switches(d, 0), 1)},
     }
 
@@ -161,6 +214,7 @@ def build(out: Path, d: Deck):
         "Strip": "#FFB53E",
         "Board route": "#C46B20",
         "Lead exit": "#C46B20",
+        "Clamp": "#F2ECD9",
     }
     for name, part in parts.items():
         if len(part.solids()) != 1 or not part.is_valid:
@@ -186,5 +240,16 @@ def build(out: Path, d: Deck):
         )
         key = src / "play_pause.3mf"
         indx.export_single_key(key, out / "01-Lichttaste-3LED.3mf", tools=tools)
+    # The clamp is a single-tool part: print web-down, legs up, and it
+    # exports through the plain single-material path (no pause).
+    clamp = led_clamp(d)
+    if len(clamp.solids()) != 1 or not clamp.is_valid:
+        raise ValueError("Clamp must be a single valid solid")
+    flipped = Rot(180, 0, 0) * clamp
+    flipped = Pos(0, 0, -flipped.bounding_box().min.Z) * flipped
+    with TemporaryDirectory() as tmp:
+        stl = Path(tmp) / "02-LED-Klemme.stl"
+        export_print_stl(flipped, stl)
+        export_3mf(stl, out, d, indx.FILAMENTS[4][1])
     notes = Path(__file__).with_name("led-de.txt").read_text(encoding="utf-8")
     (out / "00-Liesmich.txt").write_text(notes, encoding="utf-8-sig")

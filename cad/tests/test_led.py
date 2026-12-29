@@ -11,6 +11,7 @@ from sundae import led, transport
 from sundae.dims import SIZE
 
 VARIANTS = ("01-Lichttaste-3LED.3mf",)
+CLAMP_FILE = "02-LED-Klemme.3mf"
 
 
 @pytest.fixture(scope="module")
@@ -20,13 +21,14 @@ def kit(tmp_path_factory):
     notes = (path / "00-Liesmich.txt").read_text(encoding="utf-8-sig")
     for name in (*VARIANTS, "Lichtprobe.step"):
         assert name in notes and (path / name).is_file()
+    assert (path / CLAMP_FILE).is_file()
     return path
 
 
 @pytest.fixture(scope="module")
 def parts(kit):
     module = import_step(kit / "Lichtprobe.step")
-    assert module.is_valid and len(module.solids()) == 11
+    assert module.is_valid and len(module.solids()) == 12
     return {shape.label: shape for shape in module.children}
 
 
@@ -163,6 +165,48 @@ def test_inlet_flares_into_a_bellmouth_at_the_deck_top():
     a_flare = section(inlet, section_by=Plane.XY.offset(top - 0.1)).area
     assert a_flare > a_mid + 1.0
     assert top < inlet.bounding_box().max.Z  # the cut stays open through the surface
+
+
+def test_led_clamp_press_fits_and_contacts_the_strip_back(parts):
+    """The U-clamp is one solid: web against the strip back, legs press-fit
+    into the channel walls with 0.05 mm per side, nothing else touching."""
+    d = SIZE
+    clamp, strip, cap = parts["Clamp"], parts["Strip"], parts["Key"]
+    bb = clamp.bounding_box()
+    assert pytest.approx(16.0) == bb.size.X
+    assert pytest.approx(12.5) == bb.size.Y  # 12.4 channel + 0.05 per side
+    assert pytest.approx(8.2) == bb.size.Z  # 2 web + 1.2 shoulder + 5 legs
+    # Contact with the strip back is a touch, not an overlap.
+    assert clamp.distance_to(strip) < 1e-6
+    assert overlap(clamp, strip) < 1e-6
+    # The designed press-fit: only the two leg bands bite the channel walls.
+    assert 5.0 < overlap(clamp, cap) < 20.0
+    z_c = led._strip_base(d)
+    legs = Pos(0, d.key_y, z_c - 5.1) * Box(16, 12.5, 6.2)  # legs + shoulder band
+    assert overlap(clamp - legs, cap) < 1e-6
+    # The web sits in free channel space: no cap material above z_c - 2.
+    web = Pos(0, d.key_y, z_c - 1) * Box(16, 8, 2)
+    assert overlap(web, cap) < 1e-6
+    assert overlap(web, clamp) == pytest.approx(web.volume)
+
+
+def test_clamp_3mf_is_single_tool(kit):
+    path = kit / CLAMP_FILE
+    model = lib3mf.get_wrapper().CreateModel()
+    reader = model.QueryReader("3mf")
+    reader.SetStrictModeActive(True)
+    reader.ReadFromFile(str(path))
+    assert reader.GetWarningCount() == 0
+    items = model.GetBuildItems()
+    assert items.Count() == 1 and items.MoveNext()
+    mesh = model.GetMeshObjectByID(items.GetCurrent().GetObjectResourceID())
+    assert mesh.IsManifoldAndOriented()
+    with ZipFile(path) as archive:
+        heights = [
+            float(v.get("z"))
+            for v in ET.fromstring(archive.read("3D/3dmodel.model")).findall(".//{*}vertex")
+        ]
+    assert min(heights) == pytest.approx(0)
 
 
 @pytest.mark.parametrize("filename", VARIANTS)

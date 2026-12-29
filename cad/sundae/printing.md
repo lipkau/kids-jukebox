@@ -12,7 +12,10 @@ The optional Play/Pause LED trial ships in this package under `Lichtprobe/`:
 one cap (light window under the symbols) for the three-LED moving strip,
 plus the guide model. It has its own instructions (`00-Liesmich.txt`) and uses
 overlapping colour layers; print it at 100 % infill (or enable detect thin
-walls) so the 0.6 mm black mask keeps its extruder. The single filament change
+walls) so the 0.6 mm black mask keeps its extruder. The folder also carries
+`02-LED-Klemme.3mf`, a single-tool U-clamp pressed into the key channel after
+the strip is inserted (web against the strip back, legs press-fit the channel
+walls); it changes no other part. The single filament change
 below applies only to the standard keys in this package.
 
 ## Two-colour keys in PrusaSlicer
