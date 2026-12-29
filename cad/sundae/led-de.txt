@@ -1,71 +1,46 @@
 SUNDAE   /   KONZEPT B   /   LICHTTASTE 3-LED
 Prusa CORE One L+ INDX · 0,4 mm · 1,75 mm PETG · Optischer Versuch
 
-Nur für Erwachsene auf dem Werktisch. Keine Freigabe für Kinder.
-Die LEDs, ihr Kabel und die Klebestellen sind noch nicht gesichert.
-Bitte die Teile getrennt vom regulären Drucksatz aufbewahren.
+Diese Datei gehoert zu 01-Lichttaste-3LED.3mf im Ordner Lichtprobe/.
+Beigefuegt ist auch Lichtprobe.step (gesamtgepackte Anordnung als
+Schritt-Datei fuer Pruefungen ausserhalb des Slicers).
+Drei Werkzeugpfade in EINER Kappe:
+  3 · Prusament PETG Lipstick Red   (Kappe, obere Haut)
+  4 · SUNLU PLA+ IVORY WHITE        (weisse Symbole / Lichtleiter)
+  6 · Prusament PETG Jet Black      (Auskleidung + Deckschicht)
 
-WAS SOLL LEUCHTEN?
-Nur das Play/Pause-Zeichen der mittleren Taste. Drei einzeln
-adressierbare 5050-LEDs auf einem 22 × 12 mm Streifenabschnitt
-wandern mit der Taste. Der Streifen wird nach dem Druck von unten
-in die Tasche geschoben und mit Sekundenkleber (Cyanacrylat) an
-den weißen Symbolen fixiert — auf PLA+ geprüft, nicht auf PETG.
-Eine schwarze Auskleidung umschließt Tasche und Lichtleiter und
-deckt die Grundplatte mit einer 0,6 mm starken Schicht ab, außer
-unter Dreieck und Doppelstrich. So leuchtet nur das Zeichen,
-die rote Fläche nicht mit.
+Das Print-Deck (Key Deck) bleibt unveraendert: dasselbe Deck mit
+Fuehrungsschlitz und Kabelkanal traegt auch die Play-Licht Fuehrung.
 
-ZWEI VARIANTEN ZUM VERGLEICH
-01-Lichttaste-3LED-A.3mf · Lichtfenster: Durchbruch unter den
-  Symbolen, die LEDs liegen direkt hinter dem weißen Hals.
-01-Lichttaste-3LED-B.3mf · LED-Sitz: flache Aussparung, die LEDs
-  sitzen bündig in der Tasche.
-Beide als ein Objekt mit drei Volumenkörpern öffnen. Werkzeug 3
-Lipstick Red (Kappe), Werkzeug 4 Signal White (Symbol, s. Material-
-hinweis), Werkzeug 6 PETG Jet Black (Auskleidung + Deckschicht).
+Druck der Kappe (flach, Diffusor-Seite nach oben):
+  1. Werkzeuge 3 und 6 wie im Standard-Deck; Werkzeug 4 ist jetzt
+     SUNLU PLA+ IVORY WHITE (druck- und lichttest erfolgreich, CA haftet
+     auf PLA+). Die Werkzeug-Zuweisung 4 im slicer bleibt, das Spool
+     wechselt auf PLA+ IVORY WHITE.
+  2. Die schwarze Deckschicht (0,6 mm) liegt auf dem weissen Flansch
+     ausserhalb der Symbole. Der Slicer kombiniert duenne innere
+     flaechen sonst wegg; deshalb 100 % Infill oder "duenne Waende
+     erkennen" aktivieren, sonst schneidet er die schwarze Schicht der
+     weissen Region zu.
+  3. Pruefschnitt bei Z ~ 11,6 mm: schwarze Platte ueber dem ganzen
+     Flansch, nur unter den drei weissen Symboalen frei.
 
-DRUCKHINWESE
-Vier Perimeter, 0,20 mm Schichthöhe ab der ersten Schicht, fünf
-Deck- und Bodenschichten. Wichtig: Die 0,6 mm schwarze Deckschicht
-ist eine dünne innere Platte. Bei niedriger Füllrate kombiniert
-PrusaSlicer innere Volumina beim Segmentieren und ändert die
-Farbe (bekanntes Verhalten, PrusaSlicer-Doku Multi-Material).
-Entweder für dieses Teil 100 % Füllung drucken — probiert und
-geprüft — oder „Detect thin walls" aktivieren. In der Schicht-
-vorschau bei Z = 11,6 mm prüfen: über der weißen Grundplatte nur
-schwarz, unter den Symbolen weiß.
+Montage nach dem Druck (Handarbeit, ca. 5 min):
+  1. Streifen-Ausschnitt (22 x 12 mm + 0,4 mm Toleranz) von unten in
+     die Tasche schieben; die drei LEDs zeigen nach oben zu den
+     weissen Symbolen.
+  2. Der Deckel der Tasche ist der harte Anschlag: der Streifen rastet
+     mit seinen LED-Oberkanten exakt 2 mm unter der Diffusor-Unterseite
+     ein - der optische Spalt wird durch die Geometrie gesetzt.
+  3. Klebefixierung: einen Tropfen Sekundenkleber (CA) an die
+     Taschendecke setzen und den Streifen dagegen druecken; die CA
+     haftet auf dem weissen PLA+ der Symbole. Achtung: auf PETG
+     (rote Kappe) haftet CA deutlich schwaecher - nicht am roten
+     Deckel kleben.
+  4. Silicone-Kabel (28-30 AWG) fuer 3 mm Hueb: Litze durch den
+     Fuehrungsschlitz des Decks, genug Spiel fuer vollen Tasthub
+     einplanen, bevor man die Leads anloetet.
 
-MATERIAL-HINWEIS SYMBOL
-Die CA-Prüfung lief auf SUNLU PLA+ IVORY WHITE. Sekundenkleber
-haftet auf PETG deutlich schwächer. Das Symbol-Volumen deshalb
-mit SUNLU PLA+ IVORY WHITE drucken; die Werkzeug-Zuweisung 4 im
-Paket ist nur ein Farbplatzhalter. Vorhandene PLA+-Spule oder
-einen Drucktest nutzen, keine neue Spule auf Verdacht bestellen.
-
-EINBAU
-Stützen aus dem Ausschnitt von unten entfernen. Den Streifen-
-abschnitt (3 LEDs, ~7 mm Raster, Kondensator an einer Kante)
-mit dem Silikonkabel (28–30 AWG, 3 Adern: +5 V, GND, Daten) von
-unten durch den Kanal in die Tasche schieben, Richtung weiße
-Symbole, mit Sekundenkleber auf den Symbolen fixieren. Keine
-Kraft auf LED oder Lötstellen übertragen. Das Kabel bleibt als
-Schlaufe locker, damit der Hub der Taste frei ist.
-
-ERSTER OPTISCHER VERSUCH
-Vor dem Einbau der Elektronik mit einer kleinen Lichtquelle am
-Einbauort prüfen: Bei Tageslicht und wenig Raumlicht prüfen, ob
-Dreieck und beide Balken aus flachem Blickwinkel gut erkennbar
-sind, ob die rote Fläche störend mitleuchtet, ob es einen hellen
-Punkt gibt. Nicht direkt in die Lichtquelle schauen.
-
-BEGLEITDATEIEN
-01-Lichttaste-3LED-A.3mf · 01-Lichttaste-3LED-B.3mf · Lichtprobe.step
-Beide 3-LED-Varianten (Lichtfenster und LED-Sitz) plus das
-Probe-Modell der gesamten Fuehrung. Keine G-Code-, Maschinenprofile-
-und Firmware-Dateien im Paket.
-
-© 2026 Oliver Lipkau | CC BY-SA 4.0 | https://creativecommons.org/licenses/by-sa/4.0/
-Änderungen für die Lichttaste: dreier LED-Streifenabschnitt mit
-Tasche und Einführkanal in der Kappe, schwarze Auskleidung mit
-Deckschicht, Licht nur durch die weißen Symbole.
+Optischer Zweck: Die schwarze Auskleidung (Werkzeug 6) schliesst alle
+Flaechen ausser den drei weissen Symbolen; Licht kann nur durch die
+Symbole nach oben. Der Rest bleibt schwarz.

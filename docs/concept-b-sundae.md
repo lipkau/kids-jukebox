@@ -178,17 +178,17 @@ in `03_Alternativen/Lichtprobe/` in `concept-b-indx` and `Lichtprobe/` in
 
 ![Play/Pause strip, wire slot and exit toward the ESP32](images/concept-b/play-light.svg)
 
-The [moving strip trial](adr/0029-sundae-strip-route.md) keeps two WS2812B pixels inside the black liner, facing the white symbol.
+The [three-LED pocket trial](adr/0034-sundae-three-led-pocket.md) carries a 22 x 12 mm strip section in a black-lined pocket under the white symbols; the pocket ceiling is the hard stop that sets the 2 mm optical gap.
 The standard lid, key deck and switches stay unchanged. The deck already has the slot and channel for the leads.
 
-1. Print `01-Lichttaste.3mf` flange down with Lipstick Red on tool 3, Signal White on 4 and Jet Black on 6.
-   Use a wipe tower and inspect the black rail bridges and the first white bridge at Z = 10.4 mm with 0.2 mm layers.
+1. Print `01-Lichttaste-3LED.3mf` flange down with Lipstick Red on tool 3, SUNLU PLA+ IVORY WHITE on 4 and Jet Black on 6.
+   Use a wipe tower and 100 % infill so the 0.6 mm black mask slices with its own extruder.
    Reject sagging bridges or a separating diffuser.
 2. Use the standard `key_deck`. Check its slot and the channel underneath for strings and sharp edges.
-3. Compare the insulated strip and joints with the 14 × 12 × 5 mm envelope in `Lichtprobe.step`.
-   Use two adjacent pixels from a 144 LED/m strip with cut marks between pixels.
+3. Compare the insulated strip and joints with the envelope in `Lichtprobe.step`.
+   Use the 22 x 12 mm three-LED strip section; the pocket ceiling sets the 2 mm optical gap.
    With power disconnected, attach three flexible leads (up to 1.2 mm outside diameter each) to +5 V, GND and DIN at the right end.
-   Insulate the joints and tuck the strip onto the two rails from underneath, emitters up.
+   Insulate the joints and seat the strip in the pocket from underneath, emitters up, fixed with CA on the pocket ceiling.
    Check the nominal 2 mm gap to the diffuser and daylight contrast.
 4. Feed the free ends through the rounded slot before fitting a connector.
    Lay them side by side in the 4.5 mm wide, 1.6 mm high underside channel.
@@ -200,8 +200,7 @@ The standard lid, key deck and switches stay unchanged. The deck already has the
    Check the unlit symbol, glare, red light leakage and two gentle pulses after release.
 
 **Keep this trial out of the player.**
-The rails support the strip but cannot lock it in place.
-Retention, strain relief, bend life and electrical operation still need bench validation.
+The pocket ceiling sets the optical gap and CA fixes the strip; retention, strain relief, bend life and electrical operation still need bench validation.
 ESPHome has no LED output or playback acknowledgement yet.
 
 ### Individual keys and colour

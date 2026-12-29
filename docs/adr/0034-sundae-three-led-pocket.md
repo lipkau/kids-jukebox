@@ -10,11 +10,13 @@ The slot and channel routing of [0029](0029-sundae-strip-route.md) and
 The Play cap carries a rectangular pocket that is the negative of a three-LED strip
 section (22 x 12 mm plus 0.4 mm clearance), open at the bottom. The strip is inserted
 from below after the print and bonded with CA glue to the white symbols, which print
-in SUNLU PLA+ IVORY WHITE. The pocket top is flush with the diffuser underside and
-holds the LED tops 2 mm below it, so the optical gap stays constant through a press.
+in SUNLU PLA+ IVORY WHITE. The pocket top face is the hard stop: the strip,
+inserted from below, rests against it with its LED tops exactly `strip_gap` (2 mm)
+under the diffuser underside, so the optical gap is set by geometry and stays
+constant through a press. A drop of CA on the pocket ceiling fixes the strip.
 
-Variant A adds a light window under the symbols, variant B a shallow LED seat. Both
-are exported for the bench comparison; the black liner with its 0.6 mm top mask keeps
+One variant is exported (light window under the symbols); the A/B split was
+identical geometry and collapsed. The black liner with its 0.6 mm top mask keeps
 the light confined to the three white marks.
 
 The two black support rails of the two-pixel trial are removed: they sit in the

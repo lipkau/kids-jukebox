@@ -11,7 +11,6 @@ from build123d import (
     Pos,
     export_step,
     extrude,
-    offset,
     section,
 )
 
@@ -20,19 +19,27 @@ from .dims import Deck
 
 
 def _pocket_3led(d, grow=0.0):
-    """Strip-negative pocket for the 3-LED section; top flush with the diffuser."""
+    """Strip-negative pocket for the 3-LED section. Its top face is the hard
+    stop that sets the optical gap: the strip inserted from below rests
+    against it, LED tops d.strip_gap under the diffuser underside."""
     w = d.led_strip_w + d.pocket_clear + 2 * grow
     dp = d.led_strip_d + d.pocket_clear + 2 * grow
     face = d.height + d.key_proud + d.play_extra
-    z = face - d.diffuser_inset - d.diffuser_thickness
+    z = face - d.diffuser_inset - d.diffuser_thickness - d.strip_gap
     depth = d.led_strip_t + d.led_h + 0.6
-    return shapes.pad(0, d.key_y, z - depth, w, dp, 1 + grow, depth)
+    pocket = shapes.pad(0, d.key_y, z - depth, w, dp, 1 + grow, depth)
+    # Corner reliefs: the square strip corners must not bear on the pocket
+    # rounds (review PR #12), so the pocket carries small corner cuts.
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            pocket += Pos(sx * w / 2, d.key_y + sy * dp / 2, z - depth / 2) * Box(2, 2, depth + 0.2)
+    return pocket
 
 
 def _channel_3led(d):
     """Insertion/wire channel from the cap underside up to the pocket."""
     face = d.height + d.key_proud + d.play_extra
-    z = face - d.diffuser_inset - d.diffuser_thickness
+    z = face - d.diffuser_inset - d.diffuser_thickness - d.strip_gap
     depth = d.led_strip_t + d.led_h + 0.6
     top = z - depth
     return shapes.pad(
@@ -53,12 +60,8 @@ def _strip_base(d):
     return z - d.strip_gap - (d.led_strip_t + d.led_h)
 
 
-def key_layers_3led(d, variant="A"):
-    """Cap, diffuser and liner for the 3-LED moving-LED design.
-
-    variant "A": light window (breakthrough) under the symbols.
-    variant "B": LED seat (shallow recess) under the symbols.
-    """
+def key_layers_3led(d):
+    """Cap, diffuser and liner for the 3-LED moving-LED design."""
     body, glyph = player.key_layers(d, 0)
     face = d.height + d.key_proud + d.play_extra
     depth = d.diffuser_inset + d.diffuser_thickness
@@ -69,14 +72,9 @@ def key_layers_3led(d, variant="A"):
     diffuser = flange.fuse(neck, glyph)
     pocket = _pocket_3led(d)
     channel = _channel_3led(d)
-    if variant == "A":
-        aperture = shapes.pad(
-            0, d.key_y, z - d.seat_depth, d.aperture_w, d.aperture_d, 1, d.seat_depth + 0.2
-        )
-    else:
-        aperture = shapes.pad(
-            0, d.key_y, z - d.seat_depth, d.aperture_w, d.aperture_d, 1, d.seat_depth
-        )
+    aperture = shapes.pad(
+        0, d.key_y, z - d.seat_depth, d.aperture_w, d.aperture_d, 1, d.seat_depth + 0.2
+    )
     cavity = pocket.fuse(channel, aperture)
     w = d.liner_wall
     stack = d.led_strip_t + d.led_h + 0.6
@@ -90,15 +88,11 @@ def key_layers_3led(d, variant="A"):
         stack + w + d.diffuser_thickness + d.liner_top,
     )
     liner = (body & (cavity + wrap)).cut(cavity, flange, neck)
-    # Black masking layer on top of the diffuser flange, except at the symbols,
-    # so light escapes only through the white symbol marks. Small gaps keep the
-    # mask off the flange top and the neck faces so slicers segment the three
-    # volumes cleanly instead of merging the mask into the white diffuser.
-    hole = Pos(0, 0, -d.diffuser_inset - 0.2) * extrude(
-        offset(profile, 0.15), amount=d.diffuser_inset + 0.5
-    )
-    mask = shapes.pad(0, d.key_y, z + d.diffuser_thickness + 0.05, 30, 21, 3, 0.6).cut(hole)
-    liner = liner.fuse(mask)
+    # The wrap top slab above the flange is the black mask: it seals every
+    # surface except the symbol necks, which the neck cut opens through it.
+    # No gap is modelled under the mask - the wrap slab fills it - so the
+    # slicer needs 100% infill (or detect thin walls) to keep it its own
+    # extruder (see the German sheet).
     return body.cut(cavity, flange, neck, liner), diffuser, liner
 
 
@@ -178,18 +172,19 @@ def build(out: Path, d: Deck):
     # Only the key differs from the standard player. Its deck already carries the wire path.
     tools = (3, 4, 6)
     key_colours = (indx.FILAMENTS[3][1], indx.FILAMENTS[4][1], indx.FILAMENTS[6][1])
-    labels = (indx.FILAMENTS[3][0], indx.FILAMENTS[4][0], indx.FILAMENTS[6][0])
-    for variant in ("A", "B"):
-        cap, diffuser, liner = key_layers_3led(d, variant)
-        for name, part in (("Key", cap), ("Diffuser", diffuser), ("Liner", liner)):
-            if len(part.solids()) != 1 or not part.is_valid:
-                raise ValueError(f"{name} {variant} must be a single valid solid")
-        with TemporaryDirectory() as tmp:
-            src = Path(tmp)
-            printing.export_key_3mf_xml(
-                src, d, "play_pause", key_colours, ([cap], [diffuser], [liner]), tools, labels
-            )
-            key = src / "play_pause.3mf"
-            indx.export_single_key(key, out / f"01-Lichttaste-3LED-{variant}.3mf", tools=tools)
+    # The symbol prints in SUNLU PLA+ IVORY WHITE (CA-tested); tool 4 carries
+    # that spool, so the 3MF labels it accordingly.
+    labels = (indx.FILAMENTS[3][0], "SUNLU PLA+ IVORY WHITE", indx.FILAMENTS[6][0])
+    cap, diffuser, liner = key_layers_3led(d)
+    for name, part in (("Key", cap), ("Diffuser", diffuser), ("Liner", liner)):
+        if len(part.solids()) != 1 or not part.is_valid:
+            raise ValueError(f"{name} must be a single valid solid")
+    with TemporaryDirectory() as tmp:
+        src = Path(tmp)
+        printing.export_key_3mf_xml(
+            src, d, "play_pause", key_colours, ([cap], [diffuser], [liner]), tools, labels
+        )
+        key = src / "play_pause.3mf"
+        indx.export_single_key(key, out / "01-Lichttaste-3LED.3mf", tools=tools)
     notes = Path(__file__).with_name("led-de.txt").read_text(encoding="utf-8")
     (out / "00-Liesmich.txt").write_text(notes, encoding="utf-8-sig")

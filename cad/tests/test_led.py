@@ -10,7 +10,7 @@ from build123d import Box, Plane, Pos, import_step, section
 from sundae import led, transport
 from sundae.dims import SIZE
 
-VARIANTS = ("01-Lichttaste-3LED-A.3mf", "01-Lichttaste-3LED-B.3mf")
+VARIANTS = ("01-Lichttaste-3LED.3mf",)
 
 
 @pytest.fixture(scope="module")
@@ -32,8 +32,8 @@ def parts(kit):
 
 @pytest.fixture(scope="module")
 def three_led():
-    """Build both 3-LED variants once for the geometry tests."""
-    return {v: led.key_layers_3led(SIZE, v) for v in ("A", "B")}
+    """Build the 3-LED key once for the geometry tests."""
+    return led.key_layers_3led(SIZE)
 
 
 def overlap(a, b):
@@ -106,23 +106,37 @@ def test_mask_covers_flange_except_symbol_necks(parts):
         assert overlap(probe(x, y), liner) > 0, (x, y)
 
 
-def test_3led_variants_are_single_valid_solids(three_led):
-    for variant, (cap, diffuser, liner) in three_led.items():
-        for name, part in (("cap", cap), ("diffuser", diffuser), ("liner", liner)):
-            assert len(part.solids()) == 1, f"variant {variant} {name}"
-            assert part.is_valid, f"variant {variant} {name}"
+def test_3led_layers_are_single_valid_solids(three_led):
+    cap, diffuser, liner = three_led
+    for name, part in (("cap", cap), ("diffuser", diffuser), ("liner", liner)):
+        assert len(part.solids()) == 1, name
+        assert part.is_valid, name
 
 
 def test_3led_liner_blocks_light_to_red_cap(three_led):
     """The black liner must stand between the LED pocket and the red cap skin."""
     d = SIZE
-    for variant, (cap, _diffuser, liner) in three_led.items():
-        pocket = led._pocket_3led(d)
-        grown = led._pocket_3led(d, grow=0.5)
-        # The pocket must be open so the strip can be inserted from below.
-        assert overlap(cap, pocket) < 1e-5, f"variant {variant}: cap intrudes into pocket"
-        # The liner surrounds the pocket: a slightly grown pocket hits the liner.
-        assert overlap(grown, liner) > 0, f"variant {variant}: no liner around pocket"
+    cap, _diffuser, liner = three_led
+    pocket = led._pocket_3led(d)
+    grown = led._pocket_3led(d, grow=0.5)
+    # The pocket must be open so the strip can be inserted from below.
+    assert overlap(cap, pocket) < 1e-5, "cap intrudes into pocket"
+    # The liner surrounds the pocket: a slightly grown pocket hits the liner.
+    assert overlap(grown, liner) > 0, "no liner around pocket"
+
+
+def test_rectangular_strip_fits_and_is_held_by_pocket_ceiling(three_led):
+    """The square strip corners clear the pocket rounds (corner reliefs), and
+    the pocket ceiling is the hard stop that sets the optical gap."""
+    d = SIZE
+    cap, _diffuser, liner = three_led
+    strip = Pos(0, d.key_y, led._strip_base(d) + (d.led_strip_t + d.led_h) / 2) * Box(
+        d.led_strip_w, d.led_strip_d, d.led_strip_t + d.led_h
+    )
+    assert overlap(strip, cap) < 1e-5, "square strip corners clash with the pocket"
+    # The pocket ceiling (liner wrap top) is the hard stop: pushing the strip
+    # 0.5 mm past it bites the liner, so the optical gap is set by geometry.
+    assert overlap(Pos(0, 0, 0.5) * strip, liner) > 0.1
 
 
 def test_cable_inlet_is_rounded_for_the_leads():
