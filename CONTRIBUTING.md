@@ -95,5 +95,6 @@ esphome config sundae.yaml
 esphome compile --only-generate sundae.yaml
 ```
 
-The second command generates sources. Flash the controller over USB on the bench
-with the barrel supply disconnected. Keep credentials and build outputs local.
+The second command generates sources.
+Flash the controller on the bench with the computer as its only USB power source.
+Keep credentials and build outputs local.

@@ -1,4 +1,4 @@
-# 0041 · Permanent USB-C power
+# 0041 · Permanent USB power
 
 Date: 2026-12-29
 Status: accepted
@@ -6,20 +6,21 @@ Supersedes: [ADR 0013](0013-external-power.md) (power through a retained barrel 
 
 ## Context
 
-With the jack gone (ADR 0040) there is no barrel path left. The owner
-confirmed: USB-C takes over as the permanent power supply, not just the bench
-feed. The cable is lightly clamped by tray and cover at the back-wall centre,
-which also strain-relieves it.
+The rear jack and its retaining fork were removed in [ADR 0040](0040-no-jack-usb-at-the-back-wall-centre.md).
+This also supersedes [ADR 0015](0015-sundae-power.md).
 
 ## Decision
 
-- The player is powered over USB-C for good. A data cable is required
-  (charge-only cables do not connect), one metre, seated in the clamping
-  channel of ADR 0039.
-- The Mean Well barrel PSU and the PJ-005A leave the bill of materials; the
-  concept doc's power rows follow.
-- The clamping nose doubles as strain relief: a cable pull presses on the
-  wall, which the two reinforcement towers behind the slot back up.
+Use the controller USB port for both permanent power and programming.
+The [listed ESP32-DevKitC V4](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32/esp32-devkitc/user_guide.html) takes a USB-A to Micro-B data cable.
+The Mean Well barrel supply and PJ-005A leave the bill of materials.
+
+## Mechanical limit
+
+The reinforced notch captures the cable vertically as described in [ADR 0039](0039-usb-c-passthrough.md).
+A 4.6 mm passage around a 4 mm jacket leaves 0.3 mm radial clearance.
+An axial pull can still load the board connector.
+The internal cable route and independent strain relief need validation before child use.
 
 ## Alternatives
 

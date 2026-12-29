@@ -147,12 +147,12 @@ def _cassette_stops(d):
 
 
 def usb_cable_z(d: Deck) -> float:
-    """Centre height of the ESP devkit's USB-C socket."""
+    """Centre height of the ESP devkit's Micro-B socket."""
     return d.esp_z + d.board + 1.5
 
 
 def usb_channel(d: Deck):
-    """Round cable channel through the back wall, centred on the socket axis."""
+    """Round cable channel through the back wall, at the socket height."""
     y = d.depth / 2 - d.wall / 2
     return Pos(d.usb_x, y, usb_cable_z(d)) * Rot(90, 0, 0) * Cylinder(d.usb_chan_d / 2, d.wall + 4)
 
@@ -213,7 +213,7 @@ def cover_ribs(d: Deck):
 def nose_stubs(d: Deck):
     """Lower buttress stubs in the nose volume (tool 2): behind the nose
     edges, from the nose bottom up to the seam, merged with the nose into one
-    blue object so the clamp load passes from nose into stub. The stub runs
+    blue object so the load passes from nose into stub. The stub runs
     straight through and finishes flush with its red counterpart at the
     seam; in print it stands on the red stub below, so no wedge is needed."""
     inner = d.depth / 2 - d.wall
@@ -233,7 +233,7 @@ def nose_stubs(d: Deck):
 def usb_towers(d: Deck):
     """Two stiffening towers on the inner face of the back wall, outboard of
     the cover rib columns, from floor to seam: they back the pierced wall
-    against the cable clamp and any pull on it."""
+    against lateral loads at the cable exit."""
     y = d.depth / 2 - d.wall - d.usb_rib_proud / 2 + 0.25
     z = (d.floor + d.split) / 2
     towers = None

@@ -1,7 +1,6 @@
 # ADR 0015 · Trapped barrel jack on Sundae
 
-Status: accepted for Concept B, 2026-12-16. Implements
-[ADR 0013](0013-external-power.md).
+Status: superseded by [ADR 0041](0041-permanent-usb-c-power.md).
 
 ## Decision
 
