@@ -85,7 +85,9 @@ jeweils einen. Der konkrete Drucker kann abweichen. Die Einzeltasten in
 WEITERE DRUCKTEILE · 02_Teile
 
 Alle Dateien in 02_Teile einmal drucken. Die Bodenwanne passt zu
-PN532-Platinen mit 3-mm- und 5-mm-Bohrungen. Lochabstände prüfen
+PN532-Platinen: zwei M3×8-Schrauben von oben in HSE-Inserts in den
+Säulen der Bodenwanne fixieren die Platine; die beiden genutzten
+Bohrungen der Platine auf Ø3,4 mm öffnen. Lochabstände prüfen
 (27,8 × 25,2 mm). Bodenwanne und Kassettenauflage
 aus demselben Paket verwenden. Unter der Bodenwanne liegen vier 1,2 mm
 tiefe Mulden für selbstklebende Gummistreifen. Sie müssen flach drucken

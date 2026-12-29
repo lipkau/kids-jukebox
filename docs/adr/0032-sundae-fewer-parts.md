@@ -16,7 +16,7 @@ A player and its first cassette take 12 printed parts instead of 19, and 12 scre
   Two posts on the tray back it when the plug is pushed in.
 - **Controller ribs.** Two ribs under the lid hold the ESP32 in its cradle on the same bare strips the clamp used.
   They stop 0.2 mm above the board so that they never hold the seam open.
-- **One tray.** 2.5 mm pins fit PN532 boards with 3 mm and 5 mm holes.
+- **One tray.** ~~2.5 mm pins fit PN532 boards with 3 mm and 5 mm holes.~~ Superseded in part: the locating pins are replaced by M3 screw fastening, see [0038](0038-reader-screw-mount.md).
   A board with 5 mm holes can shift 1.25 mm, stays on its posts and stays under the floor's keepers.
   The reader moves 1 mm further back, so a shifted board cannot sit under the shoe channel and hold the floor up.
   Its centre is now 4 mm behind the tag's instead of 3 mm.

@@ -65,7 +65,6 @@ class Deck:
     # Some PN532 V3 sellers specify 3 mm holes on the same outline, so the pins fit
     # those. A board with 5 mm holes can shift and turn on them. The reader shift keeps
     # it clear of the shoe trench even then, so the floor always seats.
-    reader_pin_d: float = 2.5
     reader_shift: float = 19
     sticker_shift: float = 15
     reader_clear: float = 0.6

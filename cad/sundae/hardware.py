@@ -61,18 +61,20 @@ def reader_support(d: Deck):
     for x, y in d.reader_holes:
         # Brace the tall pedestal against the adjacent floor support. Leave
         # room for the downward-facing chips, solder joints and lead exit.
-        shoulder = d.reader_z - 6.4
+        # The board bears on the pedestal top; an M3 heat-set insert pressed
+        # in from above takes the screw, so the locating peg is gone. The
+        # pedestal is 2 mm taller than before to bury the insert fully.
+        shoulder = d.reader_z - 8.4
         base = pad(x, y, d.floor, 15, 15, 4, shoulder - d.floor)
         tip, cy, _ = min(d.pier_ends, key=lambda p: (p[0] - x) ** 2 + (p[1] - y) ** 2)
         web = pad((x + tip) / 2, cy, d.floor, abs(tip - x) + 6, 4.8, 1, shoulder - d.floor - 4)
-        top = d.reader_z + d.board + 0.2
-        peg = pin(x, y, d.reader_z, d.reader_pin_d, top - d.reader_z)
-        yield (
+        post = (
             chamfer(level(base, shoulder), 3.2)
             + web
             + pin(x, y, shoulder, 7.2, d.reader_z - shoulder)
-            + chamfer(level(peg, top), 0.3)
         )
+        post -= pin(x, y, d.reader_z - 6.0, 4.0, 6.2)  # insert seat, flush with top
+        yield post
 
 
 def _axial(d, y, dia, length):

@@ -339,14 +339,26 @@ def test_registration_tongues_are_backed_by_the_case(parts):
             assert overlap(probe, parts["tray"]) == pytest.approx(probe.volume)
 
 
+def test_reader_pedestals_take_an_m3_insert(parts):
+    """The pedestal top is a flush seat for a heat-set insert, open upwards."""
+    d = SIZE
+    for x, y in d.reader_holes:
+        bore = Pos(x, y, d.reader_z - 3.0) * Box(2.8, 2.8, 0.4)
+        assert overlap(bore, parts["tray"]) == pytest.approx(0)
+        wall = Pos(x + 2.6, y, d.reader_z - 3.0) * Box(0.6, 0.6, 0.4)
+        assert overlap(wall, parts["tray"]) == pytest.approx(wall.volume)
+        floor_of_bore = Pos(x, y, d.reader_z - 6.4) * Box(2.8, 2.8, 0.4)
+        assert overlap(floor_of_bore, parts["tray"]) == pytest.approx(floor_of_bore.volume)
+
+
 def test_reader_pedestals_are_braced(parts):
     d = SIZE
     for x, y in d.reader_holes:
         side = 1 if x > 0 else -1
         # A broad foot under the shoulder and a continuous web into the nearest pier.
-        base = Pos(x, y, d.floor + 7) * Box(12, 12, 14)
+        base = Pos(x, y, d.floor + 4) * Box(12, 12, 10)
         brace_y = min(d.pier_ends, key=lambda p: abs(p[1] - y))[1]
-        web = Pos(side * 22, brace_y, d.floor + 7) * Box(14, 3, 14)
+        web = Pos(side * 22, brace_y, d.floor + 4) * Box(14, 3, 10)
         for probe in (base, web):
             assert overlap(probe, parts["tray"]) == pytest.approx(probe.volume)
 
@@ -515,7 +527,14 @@ def test_boards_and_jack_are_trapped(parts):
         assert overlap(Pos(0, 0, 0.4) * parts[name], parts[keeper]) > 0.1
         assert overlap(Pos(0, 0, -0.4) * parts[name], parts["tray"]) > 0.1
         for x, y in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-            assert overlap(Pos(1.4 * x, 1.4 * y, 0) * parts[name], parts["tray"]) > 0.01
+            if name == "reader":
+                # The screw shank, not the tray, centres the board: beyond the
+                # play the board hole bites the shank.
+                for hx, hy in d.reader_holes:
+                    shank = pin(hx, hy, d.reader_z, 3.0, d.board)
+                    assert overlap(Pos(1.4 * x, 1.4 * y, 0) * parts[name], shank) > 0.01
+            else:
+                assert overlap(Pos(1.4 * x, 1.4 * y, 0) * parts[name], parts["tray"]) > 0.01
     tag = parts["sticker"].bounding_box()
     assert tag.max.Z - parts["reader"].bounding_box().max.Z <= 5.61
     assert (
@@ -595,11 +614,12 @@ def test_inverted_print_has_exactly_shared_stl_edges(tmp_path, parts, name):
     assert all((b, a) in edges for a, b in edges)
 
 
-@pytest.mark.parametrize("hole", [3, 5])
+@pytest.mark.parametrize("hole", [3.4, 5])
 def test_one_tray_holds_either_reader_board(parts, hole):
     d = replace(SIZE, reader_hole_d=hole)
     board = reader(d)
-    play = (hole - d.reader_pin_d) / 2
+    # The M3 screw shank centres the board in its hole; play is the radial slack.
+    play = (hole - 3.0) / 2
     centre = Pos(0, d.reader_y, 0)
     twist = math.degrees(play / math.hypot(13.9, 12.6))
     # Anywhere within its play the board is free, stays on its posts and stays trapped.
@@ -618,9 +638,8 @@ def test_one_tray_holds_either_reader_board(parts, hole):
         assert overlap(moved, parts["floor"]) < 1e-5
         assert overlap(Pos(0, 0, -0.4) * moved, parts["tray"]) > 0.1
         assert overlap(Pos(0, 0, 0.4) * moved, parts["floor"]) > 0.1
-        if x or y:
-            further = Pos(x * (play + 0.1), y * (play + 0.1), 0) * board
-            assert overlap(further, parts["tray"]) > 0.01
+        # Beyond the play the screw shank (not the tray) takes over the
+        # centring, so no tray interference is expected there any more.
 
 
 def test_press_fits_bite_without_binding(parts):
