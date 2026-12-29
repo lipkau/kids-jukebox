@@ -160,7 +160,9 @@ def floor(d: Deck):
     rail_end = seat.plate_z(d) + 0.2
     for sx in (-1, 1):
         tri = Polygon((sx * 11.2, slab), (sx * 14.7, slab), (sx * 11.2, rail_end), align=None)
-        a += Pos(0, d.contact_y - 3, 0) * extrude(Plane.XZ * tri, 6)
+        # both=True: the polygon winding flips with sx, and with it the extrude
+        # direction; a symmetric extrude keeps both gussets centred on the rail.
+        a += Pos(0, d.contact_y, 0) * extrude(Plane.XZ * tri, 3, both=True)
     gap = d.shoe_clear
 
     def opening(z, extra):
