@@ -4,6 +4,7 @@ from build123d import (
     Box,
     Circle,
     Cylinder,
+    Plane,
     Polygon,
     Pos,
     RectangleRounded,
@@ -77,7 +78,7 @@ def _cap(d, x, offset, z, height):
 
 
 def cover(d: Deck):
-    part = _shell(d, True) - usb_nose(d)
+    part = _shell(d, True) - usb_nose(d, top=d.split)
     underside = d.height - d.skin
     part -= Pos(0, 0, underside - 1) * extrude(mouth(d, d.border + d.liner_gap), d.skin + 2)
     for x in d.keys.values():
@@ -150,12 +151,27 @@ def cover_ribs(d: Deck):
     They stop short of the key-window rim: the TPU surround seats there."""
     y = d.depth / 2 - d.wall - d.usb_rib_proud / 2 + 0.25
     top = d.height - d.skin
+    inner = d.depth / 2 - d.wall
+    ramp = d.usb_rib_proud
     ribs = None
     for s in (-1, 1):
         box = Pos(s * (d.usb_slot_w / 2 + d.usb_rib_w / 2), y, (d.split + top) / 2) * Box(
             d.usb_rib_w, d.usb_rib_proud + 0.5, top - d.split
         )
-        ribs = box if ribs is None else ribs + box
+        # Gradual 45-degree flare at the column base: the first layers grow
+        # out of the wall instead of starting as a blunt ledge (FFF, not
+        # injection moulding). Below the seam the tray wall and its ledge fill
+        # the cavity, so the flare grows upward from the seam.
+        tri = Polygon(
+            (inner, d.split),
+            (inner - ramp, d.split + ramp),
+            (inner, d.split + ramp),
+            align=None,
+        )
+        pedestal = Pos(s * (d.usb_slot_w / 2 + d.usb_rib_w / 2), 0, 0) * extrude(
+            Plane.YZ * tri, amount=d.usb_rib_w / 2, both=True
+        )
+        ribs = box + pedestal if ribs is None else ribs + (box + pedestal)
     return ribs
 
 
@@ -174,7 +190,7 @@ def usb_towers(d: Deck):
     return towers
 
 
-def usb_nose(d: Deck):
+def usb_nose(d: Deck, top: float | None = None):
     """Cover skirt segment that closes the notch from above and traps the cable.
 
     Flush with the tray wall band at the notch (no proud faces), half a
@@ -183,7 +199,11 @@ def usb_nose(d: Deck):
     """
     y0, y1 = d.depth / 2 - d.wall, d.depth / 2
     bottom = usb_cable_z(d)
-    top = d.split
+    top = d.split if top is None else top
+    if top is None:
+        # 0.5 mm into the skirt: the nose volume and the body overlap across
+        # the seam and fuse into one solid; the body slot stops at the seam.
+        top = d.split + 0.5
     return Pos(d.usb_x, (y0 + y1) / 2, (bottom + top) / 2) * Box(
         d.usb_nose_w, y1 - y0, top - bottom
     ) - usb_channel(d)

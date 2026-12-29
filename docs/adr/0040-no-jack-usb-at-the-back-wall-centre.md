@@ -36,7 +36,13 @@ flat on one another, with the part heights unchanged.
 - Reinforcement on both halves: two towers (3 mm wide, 2.5 mm proud) on the
   tray's inner back wall, floor to seam; two buttress ribs (same section) on
   the cover's inner back skirt, tying the skirt to the lid underside - in
-  print orientation they stand on the lid, no support needed.
+  print orientation they stand on the lid, no support needed. Each rib base
+  grows out of the wall on a 45-degree flare (FFF self-supporting, no blunt
+  ledge): below the seam the tray wall and its ledge fill the cavity, so the
+  flare runs upward from the seam, not downward.
+- The nose volume overlaps the body 0.5 mm across the seam (the body slot
+  stops at the seam) so nose and shell fuse into one solid instead of
+  touching on a plane.
 - The ribs stop short of the key-window rim: the TPU surround seats at that
   rim in the cover and keeps the clearance there.
 - Power: USB-C is the permanent supply ([ADR 0041](0041-permanent-usb-c-power.md));
