@@ -109,9 +109,19 @@ def cover(d: Deck):
 
 def _register(d, length, side):
     width = 3.2
-    inside = d.seam_clearance + width
-    # Overlap the wall by 1 mm. Its outside edge stays clear of the seam round.
-    backing = pad(side * (1 - inside) / 2, 0, d.floor, inside + 1, length, 0.8, d.split - d.floor)
+    # The backing below the seam starts at the tab's inner face - the six
+    # noses read as one column from floor to rim - and runs into the wall so
+    # the two stay fused.
+    backing_w = width + d.wall - 0.18
+    backing = pad(
+        -side * (d.seam_clearance + width / 2) + side * 0.18 + side * (backing_w - width) / 2,
+        0,
+        d.floor,
+        backing_w,
+        length,
+        0.8,
+        d.split - d.floor,
+    )
     # 0.18 outward: the tab outer face sits 0.1 mm clear of the cover skirt
     # inner face (was 0.28, too wobbly to guide the cover).
     tab = pad(

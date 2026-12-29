@@ -12,6 +12,7 @@ supports. Owner wants a screw hole at each post location instead of the
 thin pin.
 
 Open questions to settle before cutting:
+
 - Screw size and direction: from below (head in the open tray underside,
   into a boss on the floor post) or from above into the board with a nut?
   Repo precedent is underside access (`screw_xys`, seat frame screws).
