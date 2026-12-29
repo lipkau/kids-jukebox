@@ -58,6 +58,8 @@ class Deck:
     sticker_shift: float = 15
     reader_clear: float = 0.6
     usb_x: float = 0.0  # back-wall centre: the cable clamps between tray and cover
+    usb_rib_w: float = 3.0
+    usb_rib_proud: float = 2.5
     usb_slot_w: float = 20.4
     usb_chan_d: float = 4.6
     usb_nose_w: float = 19.6

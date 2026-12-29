@@ -33,8 +33,11 @@ flat on one another, with the part heights unchanged.
 - The 0.7 mm seam round-over is removed from both shells in `_shell`; the bed
   chamfers stay. Tray top edge and cover skirt edge are now square and meet
   face-to-face at the seam. Part heights are unchanged.
-- The Mean Well PSU row in the concept doc stays for now: how the finished
-  player is powered without the jack is an open owner decision, not a CAD one.
+- Two reinforcement towers (3 mm wide, 2.5 mm proud) stand on the inner face
+  of the back wall, flush with the slot edges, from floor to seam. They back
+  the pierced wall against the cable clamp and any pull on it.
+- Power: USB-C is the permanent supply ([ADR 0041](0041-permanent-usb-c-power.md));
+  the Mean Well row left the bill of materials.
 
 ## Alternatives
 

@@ -53,7 +53,8 @@ The suggested Prusament colour and amount for every part are in the guide's
 - Print `key_deck` flat back down in solid PETG and keep its twelve square holes clear.
   They take snap-in **CHERRY MX2A-11NN** switches. No crossbars, glue or Omron sockets.
   The small channel underneath is for the optional Play light and needs no support.
-- The rear tray wall carries an open-top slot with a round cable channel; the
+- The back tray wall carries an open-top slot with a round cable channel at its
+  centre, backed by two reinforcement towers; the
   cover's nose (tool 2) closes the channel from above. Print the cover with
   both colours.
 - Check the six tray tongues at the case seam, both braced reader supports, the two cassette stops at the front of the well and the floor bridges.

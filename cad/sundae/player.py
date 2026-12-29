@@ -142,6 +142,21 @@ def usb_notch(d: Deck):
     return Pos(d.usb_x, y, seat + 10) * Box(d.usb_slot_w, d.wall + 2, 20) + usb_channel(d)
 
 
+def usb_towers(d: Deck):
+    """Two stiffening towers on the inner face of the back wall, flush with the
+    slot edges, from floor to seam: they back the pierced wall against the
+    cable clamp and any pull on it."""
+    y = d.depth / 2 - d.wall - d.usb_rib_proud / 2 + 0.25
+    z = (d.floor + d.split) / 2
+    towers = None
+    for s in (-1, 1):
+        box = Pos(s * (d.usb_slot_w / 2 + d.usb_rib_w / 2), y, z) * Box(
+            d.usb_rib_w, d.usb_rib_proud + 0.5, d.split - d.floor
+        )
+        towers = box if towers is None else towers + box
+    return towers
+
+
 def usb_nose(d: Deck):
     """Cover skirt segment that closes the notch from above and traps the cable.
 
@@ -158,7 +173,7 @@ def usb_nose(d: Deck):
 
 
 def tray(d: Deck):
-    part = _shell(d, False) + esp_support(d) - usb_notch(d)
+    part = _shell(d, False) + esp_support(d) - usb_notch(d) + usb_towers(d)
     for post in reader_support(d):
         part += post
     # The ledge is continuous with the wall below the seam. Only the short

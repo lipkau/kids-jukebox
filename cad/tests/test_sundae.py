@@ -504,6 +504,29 @@ def test_seam_edges_are_square_and_the_back_wall_is_closed(parts):
         assert overlap(probe, parts["tray"]) > probe.volume - 1e-6
 
 
+def test_reinforcement_towers_flank_the_usb_notch(parts):
+    d = SIZE
+    y_in = d.depth / 2 - d.wall
+    for s in (-1, 1):
+        x = s * (d.usb_slot_w / 2 + d.usb_rib_w / 2)
+        # Solid tower across the whole pierced-wall height.
+        core = Pos(x, y_in - d.usb_rib_proud / 2, (d.floor + d.split) / 2) * Box(
+            d.usb_rib_w - 1.0, d.usb_rib_proud - 1.0, d.split - d.floor - 2
+        )
+        assert overlap(core, parts["tray"]) > core.volume - 1e-6
+        # The cavity side of the tower stays clear.
+        gap = Pos(x, y_in - d.usb_rib_proud - 0.6, 15) * Box(2, 0.6, 4)
+        assert overlap(gap, parts["tray"]) < 1e-6
+    # Towers do not invade the cable channel or the nose.
+    cable = (
+        Pos(d.usb_x, d.depth / 2 - d.wall / 2, player.usb_cable_z(d))
+        * Rot(90, 0, 0)
+        * Cylinder(2.0, 12)
+    )
+    assert overlap(cable, parts["tray"]) < 1e-5
+    assert overlap(player.usb_nose(d), parts["tray"]) < 1e-5
+
+
 def test_usb_cable_drops_into_the_notch_and_is_trapped_by_the_nose(parts):
     d = SIZE
     y = d.depth / 2 - d.wall / 2
