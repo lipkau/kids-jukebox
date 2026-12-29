@@ -17,7 +17,7 @@ from build123d import (
 
 from . import seat
 from .dims import Deck
-from .hardware import esp_ribs, esp_support, jack_support, reader_support
+from .hardware import esp_ribs, esp_support, reader_support
 from .shapes import level, pad, pin
 from .transport import connector_cradle, connectors, plinth
 
@@ -31,7 +31,7 @@ def _shell(d, upper):
     outer = chamfer(level(outer, face), bevel)
     outer = fillet(level(outer, face), 1.6)
     outer = fillet(level(outer, face + (-bevel if upper else bevel)), 5.0)
-    outer = fillet(level(outer, d.split), 0.7)
+    # Seam edges stay square: tray top and cover skirt sit flat on each other.
     a, b = (start - 1, end - d.skin) if upper else (d.floor, end + 1)
     w = d.wall
     shell = outer - pad(0, 0, a, d.width - 2 * w, d.depth - 2 * w, d.corner - w, b - a)
@@ -158,7 +158,7 @@ def usb_nose(d: Deck):
 
 
 def tray(d: Deck):
-    part = jack_support(d, _shell(d, False)) + esp_support(d) - usb_notch(d)
+    part = _shell(d, False) + esp_support(d) - usb_notch(d)
     for post in reader_support(d):
         part += post
     # The ledge is continuous with the wall below the seam. Only the short

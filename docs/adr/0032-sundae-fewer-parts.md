@@ -1,5 +1,6 @@
 # ADR 0032 · Fold the small mounts into the large parts
 
+Partly superseded by [ADR 0040](0040-no-jack-usb-at-the-back-wall-centre.md): the jack fork is gone; there is no jack.
 Status: Concept B prototype, 2026-12-28.
 Supersedes the separate switch modules in [ADR 0017](0017-sundae-service.md), the jack bridge in [ADR 0025](0025-sundae-sourced-parts.md) and the TPU orientation teeth.
 Extends [ADR 0016](0016-sundae-keys.md) and [ADR 0031](0031-sundae-guided-shoe.md).

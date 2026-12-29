@@ -51,8 +51,6 @@ def hardware_parts(d: Deck):
     items = {
         "controller": hardware.controller(d),
         "reader": hardware.reader(d),
-        "jack": hardware.jack(d),
-        "plug": hardware.plug(d),
         **tape.label_parts(d),
         "mx_seat_shoe": seat.switch(d),
     }

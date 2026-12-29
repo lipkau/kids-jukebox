@@ -37,18 +37,7 @@ class Deck:
     # screw passes through the insert into this deeper blind end.
     pilot_depth: float = 15
     shell_screw: float = 30
-    jack_z: float = 14
     # The well floor's fork reaches down past the jack body to this height.
-    fork_tip: float = 8.8
-    jack_thread: float = 7.94
-    jack_shoulder: float = 10.8
-    jack_length: float = 5.7
-    jack_body: float = 8.4
-    jack_collar: float = 2.5
-    jack_mouth: float = 5.7
-    jack_pin: float = 2.0
-    insertion: float = 10.1
-    plug_length: float = 11
     # Headerless ESP32-DevKitC V4. The antenna points to +Y.
     esp_x: float = 75
     esp_y: float = 9
@@ -68,7 +57,7 @@ class Deck:
     reader_shift: float = 19
     sticker_shift: float = 15
     reader_clear: float = 0.6
-    usb_x: float = 75.0  # USB socket axis; the wall centre is taken by the jack
+    usb_x: float = 0.0  # back-wall centre: the cable clamps between tray and cover
     usb_slot_w: float = 20.4
     usb_chan_d: float = 4.6
     usb_nose_w: float = 19.6

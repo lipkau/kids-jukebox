@@ -25,6 +25,9 @@ place that closes the opening and traps the cable.
   floor) up and fused into the skirt above, with the same round channel cut
   out of its lower edge. With the cover on, the two channel halves close
   around the cable: it cannot drop, lift or slide sideways.
+- Centre correction: with the jack gone (ADR 0040) the back-wall centre is
+  free, so `usb_x = 0`: the cable leaves at the centre, clamped between tray
+  and cover.
 - Side correction after the first build: the pass-through was first cut in
   the -Y wall, but at `esp_x` that side is an open low deck, not a wall - the
   slot left only a stepped graze. The owner confirmed the cable leaves the

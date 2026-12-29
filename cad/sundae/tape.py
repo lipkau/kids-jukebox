@@ -18,7 +18,6 @@ from build123d import (
 
 from . import seat
 from .dims import Deck
-from .hardware import jack_fork
 from .player import mouth
 from .shapes import level, pad, pin
 
@@ -220,7 +219,7 @@ def floor(d: Deck):
             1.6,
             d.liner_floor + 2,
         )
-    return (a + jack_fork(d)).clean()
+    return a.clean()
 
 
 def _guide(d, offset, length):

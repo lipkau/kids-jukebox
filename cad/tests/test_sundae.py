@@ -24,13 +24,9 @@ from sundae.shapes import pin
 
 # Parts meant to deform where they meet: the jack's crush ribs. The
 # cassette's detent cams run in a clearance groove - a detent, not a press fit.
-PRESS_FITS = [
-    {"jack", "floor"},
-]
+PRESS_FITS = []
 # Designed interference per press-fit pair.
-PRESS_FIT_MAX = {
-    frozenset({"jack", "floor"}): 5,
-}
+PRESS_FIT_MAX = {}
 
 
 @pytest.fixture(scope="module")
@@ -493,6 +489,21 @@ def test_cover_exports_two_volumes_with_the_nose_on_tool_2(tmp_path, parts):
     assert extruders == [str(tool) for tool in PRINTS["cover"].tools] == ["4", "2"]
 
 
+def test_seam_edges_are_square_and_the_back_wall_is_closed(parts):
+    d = SIZE
+    y = d.depth / 2 - d.wall / 2
+    # Square tray top rim: material reaches the outer face right up to the seam.
+    col = Pos(30, d.depth / 2 - 0.15, d.split) * Box(0.3, 0.3, 2)
+    assert d.split - 0.1 < (col & parts["tray"]).bounding_box().max.Z
+    # Square cover skirt edge: it starts exactly at the seam, no round-over.
+    col = Pos(30, d.depth / 2 - 0.15, d.split) * Box(0.3, 0.3, 2)
+    assert d.split + 0.1 > (col & parts["cover"]).bounding_box().min.Z
+    # The back-wall centre is solid wall now: the jack window is gone.
+    for x in (-6, 6):
+        probe = Pos(x, y, 14) * Box(2, d.wall - 0.4, 2)
+        assert overlap(probe, parts["tray"]) > probe.volume - 1e-6
+
+
 def test_usb_cable_drops_into_the_notch_and_is_trapped_by_the_nose(parts):
     d = SIZE
     y = d.depth / 2 - d.wall / 2
@@ -574,11 +585,6 @@ def test_boards_and_jack_are_trapped(parts):
         abs(tag.center().Y - parts["reader"].bounding_box().center().Y) + d.sticker_d / 2
         < d.reader_d / 2
     )
-    assert d.plug_length - 0.5 > d.insertion
-    assert overlap(Pos(0, 0.3, 0) * parts["jack"], parts["tray"]) > 1
-    assert overlap(Pos(0, -0.6, 0) * parts["jack"], parts["floor"]) > 1
-    # The tray backs the fork, so plugging in cannot bend it away from the floor.
-    assert overlap(Pos(0, -0.45, 0) * parts["floor"], parts["tray"]) > 1
 
 
 def test_tilted_press_reaches_a_switch_before_overload():
